@@ -28,6 +28,7 @@ export default function Home({
   dailyMissions,
   onClaimReward,
   rouletteTickets = 0,
+  specialTickets = 0,
   useRouletteTicket
 }: {
   monkey: any;
@@ -41,7 +42,8 @@ export default function Home({
   dailyMissions?: DailyMission[];
   onClaimReward?: (id: string) => void;
   rouletteTickets?: number;
-  useRouletteTicket: () => void;
+  specialTickets?: number;
+  useRouletteTicket: (isSpecial?: boolean) => void;
 }) {
   const [showRouletteModal, setShowRouletteModal] = useState(false);
 
@@ -134,10 +136,10 @@ export default function Home({
                 title="ルーレット"
                 data-testid="button-open-roulette-header"
               >
-                <RotateCw className={`w-5 h-5 text-primary ${rouletteTickets > 0 ? "animate-[spin_4s_linear_infinite]" : ""}`} />
-                {rouletteTickets > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-sm">
-                    {rouletteTickets}
+                <RotateCw className={`w-5 h-5 text-primary ${(rouletteTickets > 0 || specialTickets > 0) ? "animate-[spin_4s_linear_infinite]" : ""}`} />
+                {(rouletteTickets > 0 || specialTickets > 0) && (
+                  <span className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-sm ${specialTickets > 0 ? "bg-purple-500" : "bg-primary"}`}>
+                    {rouletteTickets + specialTickets}
                   </span>
                 )}
               </button>
@@ -311,7 +313,7 @@ export default function Home({
                       <Button 
                         size="sm" 
                         className="h-6 px-2 text-[9px] gap-1"
-                        onClick={useRouletteTicket}
+                        onClick={() => setShowRouletteModal(true)}
                         data-testid="button-use-roulette"
                       >
                         <RotateCw className="w-2.5 h-2.5" />
@@ -396,7 +398,11 @@ export default function Home({
               </button>
               
               <div className="max-h-[90vh] overflow-y-auto overflow-x-hidden pb-4 scrollbar-none">
-                <Roulette tickets={rouletteTickets} useTicket={useRouletteTicket} />
+                <Roulette 
+                  tickets={rouletteTickets} 
+                  specialTickets={specialTickets}
+                  useTicket={useRouletteTicket} 
+                />
               </div>
             </motion.div>
           </motion.div>

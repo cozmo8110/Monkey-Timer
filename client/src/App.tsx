@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { Switch, Route } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -29,6 +30,7 @@ function Router({
   dailyMissions,
   handleClaimReward,
   rouletteTickets,
+  specialTickets,
   useRouletteTicket
 }: { 
   timerState: any, 
@@ -36,7 +38,8 @@ function Router({
   dailyMissions: DailyMission[],
   handleClaimReward: (id: string) => void,
   rouletteTickets: number,
-  useRouletteTicket: () => void
+  specialTickets: number,
+  useRouletteTicket: (isSpecial?: boolean) => void
 }) {
   return (
     <Switch>
@@ -53,6 +56,7 @@ function Router({
           dailyMissions={dailyMissions}
           onClaimReward={handleClaimReward}
           rouletteTickets={rouletteTickets}
+          specialTickets={specialTickets}
           useRouletteTicket={useRouletteTicket}
         />
       </Route>
@@ -62,7 +66,11 @@ function Router({
       <Route path="/history" component={History} />
       <Route path="/encyclopedia" component={Wordbook} />
       <Route path="/roulette">
-        <Roulette tickets={rouletteTickets} useTicket={useRouletteTicket} />
+        <Roulette 
+          tickets={rouletteTickets} 
+          specialTickets={specialTickets}
+          useTicket={useRouletteTicket} 
+        />
       </Route>
       <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
@@ -82,12 +90,15 @@ function App() {
   
   // Gift box state
   const [showGiftBox, setShowGiftBox] = useState(false);
-  const [currentGiftBox, setCurrentGiftBox] = useState<{ type: GiftBoxType; words: string[]; tickets?: number } | null>(null);
+  const [currentGiftBox, setCurrentGiftBox] = useState<{ type: GiftBoxType; words: string[]; tickets?: number; isSpecial?: boolean } | null>(null);
   const [longWords, setLongWords] = useState<string[]>([]);
 
   // Roulette tickets
   const [rouletteTickets, setRouletteTickets] = useState(() => {
     return parseInt(localStorage.getItem("monkey_roulette_tickets") || "0");
+  });
+  const [specialTickets, setSpecialTickets] = useState(() => {
+    return parseInt(localStorage.getItem("monkey_special_tickets") || "0");
   });
 
   // Load 7+ letter words from dictionary
@@ -136,15 +147,21 @@ function App() {
 
     // Roulette ticket logic: 10% chance
     let tickets = 0;
-    if (Math.random() < 0.9) {
-      tickets = Math.random() < 0.8 ? 5 : 1;
+    let isSpecial = false;
+    if (Math.random() < 0.1) {
+      if (Math.random() < 0.2) {
+        isSpecial = true;
+        tickets = 1;
+      } else {
+        tickets = 1;
+      }
     }
 
-    setCurrentGiftBox({ type: boxType, words: selectedWords, tickets });
+    setCurrentGiftBox({ type: boxType, words: selectedWords, tickets, isSpecial });
     setShowGiftBox(true);
   }, [longWords]);
 
-  const handleClaimWords = useCallback((words: string[], tickets: number = 0) => {
+  const handleClaimWords = useCallback((words: string[], tickets: number = 0, isSpecial: boolean = false) => {
     // Add words to localStorage found words
     const savedWords = localStorage.getItem("monkey_found_words");
     let foundWords: string[] = [];
@@ -163,21 +180,38 @@ function App() {
     window.dispatchEvent(new Event("monkey_words_updated"));
 
     if (tickets > 0) {
+      if (isSpecial) {
+        setSpecialTickets(prev => {
+          const next = prev + tickets;
+          localStorage.setItem("monkey_special_tickets", next.toString());
+          return next;
+        });
+      } else {
+        setRouletteTickets(prev => {
+          const next = prev + tickets;
+          localStorage.setItem("monkey_roulette_tickets", next.toString());
+          return next;
+        });
+      }
+    }
+  }, []);
+
+  const useRouletteTicket = useCallback((isSpecial: boolean = false) => {
+    if (isSpecial) {
+      if (specialTickets <= 0) return;
+      setSpecialTickets(prev => {
+        const next = prev - 1;
+        localStorage.setItem("monkey_special_tickets", next.toString());
+        return next;
+      });
+    } else {
+      if (rouletteTickets <= 0) return;
       setRouletteTickets(prev => {
-        const next = prev + tickets;
+        const next = prev - 1;
         localStorage.setItem("monkey_roulette_tickets", next.toString());
         return next;
       });
     }
-  }, []);
-
-  const useRouletteTicket = useCallback(() => {
-    if (rouletteTickets <= 0) return;
-    setRouletteTickets(prev => {
-      const next = prev - 1;
-      localStorage.setItem("monkey_roulette_tickets", next.toString());
-      return next;
-    });
     
     // 20% each for legendary, diamond, gold, silver, bronze
     const rand = Math.random();
@@ -188,7 +222,8 @@ function App() {
     else if (rand < 0.8) boxType = "silver";
     else boxType = "bronze";
 
-    const wordCount = GIFT_BOX_WORD_COUNTS[boxType];
+    const multiplier = isSpecial ? 10 : 1;
+    const wordCount = GIFT_BOX_WORD_COUNTS[boxType] * multiplier;
     const selectedWords: string[] = [];
     const usedIndices = new Set<number>();
 
@@ -202,7 +237,7 @@ function App() {
 
     setCurrentGiftBox({ type: boxType, words: selectedWords, tickets: 0 });
     setShowGiftBox(true);
-  }, [rouletteTickets, longWords]);
+  }, [rouletteTickets, specialTickets, longWords]);
 
   // Daily mission state
   const [dailyMissions, setDailyMissions] = useState<DailyMission[]>([]);
@@ -347,7 +382,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <SidebarProvider style={style as React.CSSProperties}>
-            <div className="flex h-screen w-full overflow-hidden">
+            <div className="flex h-screen w-full overflow-hidden relative">
               <AppSidebar />
               <div className="flex flex-col flex-1 overflow-hidden">
                 <header className="flex items-center justify-between p-2 border-b bg-background">
@@ -363,22 +398,34 @@ function App() {
                     dailyMissions={dailyMissions} 
                     handleClaimReward={handleClaimReward} 
                     rouletteTickets={rouletteTickets}
+                    specialTickets={specialTickets}
                     useRouletteTicket={useRouletteTicket}
                   />
                 </main>
               </div>
+              
+              <AnimatePresence>
+                {showGiftBox && currentGiftBox && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+                  >
+                    <GiftBox
+                      isVisible={showGiftBox}
+                      boxType={currentGiftBox.type}
+                      words={currentGiftBox.words}
+                      tickets={currentGiftBox.tickets}
+                      isSpecialTicket={currentGiftBox.isSpecial}
+                      onClose={() => setShowGiftBox(false)}
+                      onClaimWords={(words, tickets) => handleClaimWords(words, tickets, currentGiftBox.isSpecial)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
             <Toaster />
-            {currentGiftBox && (
-              <GiftBox
-                isVisible={showGiftBox}
-                boxType={currentGiftBox.type}
-                words={currentGiftBox.words}
-                tickets={currentGiftBox.tickets}
-                onClose={() => setShowGiftBox(false)}
-                onClaimWords={handleClaimWords}
-              />
-            )}
           </SidebarProvider>
         </TooltipProvider>
       </QueryClientProvider>
