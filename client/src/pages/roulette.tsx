@@ -7,11 +7,11 @@ import { GIFT_BOX_WORD_COUNTS, type GiftBoxType } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
 const BOX_OPTIONS: { type: GiftBoxType; color: string; bgColor: string; icon: any; label: string }[] = [
-  { type: "legendary", color: "text-purple-400", bgColor: "bg-purple-900/40", icon: Crown, label: "レジェンダリー" },
-  { type: "diamond", color: "text-cyan-400", bgColor: "bg-cyan-900/40", icon: Gem, label: "ダイヤモンド" },
-  { type: "gold", color: "text-yellow-400", bgColor: "bg-yellow-900/40", icon: Trophy, label: "ゴールド" },
-  { type: "silver", color: "text-gray-300", bgColor: "bg-gray-800/40", icon: Medal, label: "シルバー" },
-  { type: "bronze", color: "text-orange-400", bgColor: "bg-orange-900/40", icon: Award, label: "ブロンズ" },
+  { type: "legendary", color: "text-purple-500", bgColor: "bg-purple-100 dark:bg-purple-900/30", icon: Crown, label: "レジェンダリー" },
+  { type: "diamond", color: "text-cyan-500", bgColor: "bg-cyan-100 dark:bg-cyan-900/30", icon: Gem, label: "ダイヤモンド" },
+  { type: "gold", color: "text-yellow-600", bgColor: "bg-yellow-100 dark:bg-yellow-900/30", icon: Trophy, label: "ゴールド" },
+  { type: "silver", color: "text-gray-500", bgColor: "bg-gray-100 dark:bg-gray-800/30", icon: Medal, label: "シルバー" },
+  { type: "bronze", color: "text-orange-500", bgColor: "bg-orange-100 dark:bg-orange-900/30", icon: Award, label: "ブロンズ" },
 ];
 
 export default function Roulette({
@@ -75,7 +75,6 @@ export default function Roulette({
                 className={`absolute top-0 right-0 w-1/2 h-1/2 origin-bottom-left ${opt.bgColor}`}
                 style={{ 
                   transform: `rotate(${rotate}deg) skewY(${skew}deg)`,
-                  border: "1px solid rgba(255,255,255,0.03)"
                 }}
               />
             );
@@ -91,7 +90,7 @@ export default function Roulette({
               >
                 <div className="absolute top-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
                   <opt.icon className={`w-6 h-6 ${opt.color}`} />
-                  <span className="text-[10px] font-bold text-white tracking-wider drop-shadow-sm">{opt.label}</span>
+                  <span className={`text-[10px] font-bold tracking-wider ${opt.color}`}>{opt.label}</span>
                 </div>
               </div>
             );
