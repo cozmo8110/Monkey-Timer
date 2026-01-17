@@ -1,0 +1,481 @@
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+
+const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+
+// Point values based on word length
+const POINT_VALUES: Record<number, number> = {
+  2: 1,
+  3: 3,
+  4: 10,
+  5: 25,
+  6: 50,
+  7: 100,
+  8: 200,
+  9: 400,
+  10: 800,
+};
+
+const getPointsForWord = (word: string): number => {
+  const len = word.length;
+  if (len >= 10) return POINT_VALUES[10];
+  return POINT_VALUES[len] || len * 100;
+};
+
+// Upgrade definitions
+export interface Upgrade {
+  id: string;
+  name: string;
+  description: string;
+  baseCost: number;
+  costMultiplier: number;
+  maxLevel: number;
+  effect: (level: number) => number;
+  effectDescription: (level: number) => string;
+}
+
+export const UPGRADES: Upgrade[] = [
+  {
+    id: "speed",
+    name: "採掘速度",
+    description: "1秒あたりの文字生成数を増加",
+    baseCost: 50,
+    costMultiplier: 1.5,
+    maxLevel: 20,
+    effect: (level) => 5 + level * 5, // 5, 10, 15, 20... chars/sec
+    effectDescription: (level) => `${5 + level * 5}文字/秒`,
+  },
+  {
+    id: "multiplier",
+    name: "ポイント倍率",
+    description: "獲得ポイントを増加",
+    baseCost: 200,
+    costMultiplier: 2,
+    maxLevel: 10,
+    effect: (level) => 1 + level * 0.5, // 1x, 1.5x, 2x...
+    effectDescription: (level) => `${(1 + level * 0.5).toFixed(1)}倍`,
+  },
+  {
+    id: "autoMiner",
+    name: "オート採掘",
+    description: "一時停止中も自動で採掘",
+    baseCost: 1000,
+    costMultiplier: 3,
+    maxLevel: 5,
+    effect: (level) => level * 2, // 0, 2, 4, 6, 8, 10 chars/sec when paused
+    effectDescription: (level) => level === 0 ? "無効" : `${level * 2}文字/秒`,
+  },
+  {
+    id: "wordRadar",
+    name: "単語レーダー",
+    description: "長い単語のポイントボーナス",
+    baseCost: 500,
+    costMultiplier: 2.5,
+    maxLevel: 5,
+    effect: (level) => level * 10, // 0%, 10%, 20%, 30%, 40%, 50% bonus for 5+ char words
+    effectDescription: (level) => level === 0 ? "無効" : `5文字以上+${level * 10}%`,
+  },
+];
+
+// Mission definitions
+export interface Mission {
+  id: string;
+  name: string;
+  description: string;
+  target: number;
+  reward: number;
+  type: "words" | "points" | "wordLengthExact" | "wordLengthMin" | "speed";
+  param?: number; // For wordLength missions, specifies the length
+}
+
+export const MISSIONS: Mission[] = [
+  { id: "m1", name: "初めての発掘", description: "単語を5個発見する", target: 5, reward: 25, type: "words" },
+  { id: "m2", name: "単語コレクター", description: "単語を25個発見する", target: 25, reward: 100, type: "words" },
+  { id: "m3", name: "単語マスター", description: "単語を100個発見する", target: 100, reward: 500, type: "words" },
+  { id: "m4", name: "ポイントハンター", description: "100ポイント獲得", target: 100, reward: 50, type: "points" },
+  { id: "m5", name: "ポイントマニア", description: "1000ポイント獲得", target: 1000, reward: 300, type: "points" },
+  { id: "m6", name: "4文字の達人", description: "4文字単語を10個発見", target: 10, reward: 150, type: "wordLengthExact", param: 4 },
+  { id: "m7", name: "5文字の達人", description: "5文字単語を5個発見", target: 5, reward: 200, type: "wordLengthExact", param: 5 },
+  { id: "m8", name: "長文発見者", description: "6文字以上の単語を発見", target: 1, reward: 100, type: "wordLengthMin", param: 6 },
+  { id: "m9", name: "スピードスター", description: "採掘速度を20文字/秒に", target: 20, reward: 200, type: "speed" },
+  { id: "m10", name: "究極の発掘者", description: "単語を500個発見する", target: 500, reward: 2000, type: "words" },
+];
+
+interface GameState {
+  points: number;
+  totalPointsEarned: number;
+  upgradeLevels: Record<string, number>;
+  completedMissions: string[];
+  missionProgress: Record<string, number>;
+  wordsFoundByLength: Record<number, number>;
+}
+
+const DEFAULT_GAME_STATE: GameState = {
+  points: 0,
+  totalPointsEarned: 0,
+  upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0 },
+  completedMissions: [],
+  missionProgress: {},
+  wordsFoundByLength: {},
+};
+
+export function useMiningGame() {
+  const [isRunning, setIsRunning] = useState(false);
+  const [currentText, setCurrentText] = useState("");
+  const [wordsMinedSession, setWordsMinedSession] = useState<string[]>([]);
+  const [allTimeFoundWords, setAllTimeFoundWords] = useState<Set<string>>(new Set());
+  const [dictionary, setDictionary] = useState<Set<string>>(new Set());
+  const [totalDictionaryCount, setTotalDictionaryCount] = useState(0);
+  const [miningSpeed, setMiningSpeed] = useState(0);
+  const [totalAttempts, setTotalAttempts] = useState(0);
+  const [recentlyFound, setRecentlyFound] = useState<{ word: string; points: number } | null>(null);
+  const [gameState, setGameState] = useState<GameState>(DEFAULT_GAME_STATE);
+  const [newMissionComplete, setNewMissionComplete] = useState<Mission | null>(null);
+  
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const autoMinerRef = useRef<NodeJS.Timeout | null>(null);
+  const attemptsInLastSecond = useRef(0);
+  const lastSecondRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Load saved data
+  useEffect(() => {
+    const savedWords = localStorage.getItem("monkey_found_words");
+    if (savedWords) {
+      try {
+        setAllTimeFoundWords(new Set(JSON.parse(savedWords)));
+      } catch (e) {
+        console.error("Failed to parse saved words");
+      }
+    }
+    
+    const savedGame = localStorage.getItem("mining_game_state");
+    if (savedGame) {
+      try {
+        const parsed = JSON.parse(savedGame);
+        setGameState({ ...DEFAULT_GAME_STATE, ...parsed });
+      } catch (e) {
+        console.error("Failed to parse game state");
+      }
+    }
+  }, []);
+
+  // Save data
+  useEffect(() => {
+    if (allTimeFoundWords.size > 0) {
+      localStorage.setItem("monkey_found_words", JSON.stringify(Array.from(allTimeFoundWords)));
+    }
+  }, [allTimeFoundWords]);
+
+  useEffect(() => {
+    localStorage.setItem("mining_game_state", JSON.stringify(gameState));
+  }, [gameState]);
+
+  // Load dictionary
+  useEffect(() => {
+    fetch("https://raw.githubusercontent.com/dwyl/english-words/master/words_dictionary.json")
+      .then(res => res.json())
+      .then(data => {
+        const words = Object.keys(data).filter(w => w.length >= 2);
+        setDictionary(new Set(words));
+        setTotalDictionaryCount(words.length);
+      })
+      .catch(err => console.error("Failed to load dictionary:", err));
+  }, []);
+
+  // Calculate current stats based on upgrades
+  const currentSpeed = useMemo(() => {
+    const speedUpgrade = UPGRADES.find(u => u.id === "speed")!;
+    return speedUpgrade.effect(gameState.upgradeLevels.speed || 0);
+  }, [gameState.upgradeLevels.speed]);
+
+  const pointMultiplier = useMemo(() => {
+    const multiplierUpgrade = UPGRADES.find(u => u.id === "multiplier")!;
+    return multiplierUpgrade.effect(gameState.upgradeLevels.multiplier || 0);
+  }, [gameState.upgradeLevels.multiplier]);
+
+  const autoMinerSpeed = useMemo(() => {
+    const autoUpgrade = UPGRADES.find(u => u.id === "autoMiner")!;
+    return autoUpgrade.effect(gameState.upgradeLevels.autoMiner || 0);
+  }, [gameState.upgradeLevels.autoMiner]);
+
+  const wordRadarBonus = useMemo(() => {
+    const radarUpgrade = UPGRADES.find(u => u.id === "wordRadar")!;
+    return radarUpgrade.effect(gameState.upgradeLevels.wordRadar || 0);
+  }, [gameState.upgradeLevels.wordRadar]);
+
+  const getUpgradeCost = useCallback((upgradeId: string): number => {
+    const upgrade = UPGRADES.find(u => u.id === upgradeId);
+    if (!upgrade) return Infinity;
+    const level = gameState.upgradeLevels[upgradeId] || 0;
+    if (level >= upgrade.maxLevel) return Infinity;
+    return Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, level));
+  }, [gameState.upgradeLevels]);
+
+  const canAffordUpgrade = useCallback((upgradeId: string): boolean => {
+    return gameState.points >= getUpgradeCost(upgradeId);
+  }, [gameState.points, getUpgradeCost]);
+
+  const purchaseUpgrade = useCallback((upgradeId: string): boolean => {
+    const cost = getUpgradeCost(upgradeId);
+    if (gameState.points < cost) return false;
+    
+    const upgrade = UPGRADES.find(u => u.id === upgradeId);
+    if (!upgrade) return false;
+    
+    const currentLevel = gameState.upgradeLevels[upgradeId] || 0;
+    if (currentLevel >= upgrade.maxLevel) return false;
+
+    setGameState(prev => ({
+      ...prev,
+      points: prev.points - cost,
+      upgradeLevels: {
+        ...prev.upgradeLevels,
+        [upgradeId]: currentLevel + 1,
+      },
+    }));
+    return true;
+  }, [gameState.points, gameState.upgradeLevels, getUpgradeCost]);
+
+  // Award points and update mission progress in a single state update
+  const awardPointsAndUpdateMissions = useCallback((word: string, basePoints: number, radarBonus: number) => {
+    setGameState(prev => {
+      // Calculate final points with multiplier and radar bonus
+      let finalPoints = Math.floor(basePoints * pointMultiplier);
+      
+      // Apply word radar bonus for 5+ character words
+      if (word.length >= 5 && radarBonus > 0) {
+        finalPoints = Math.floor(finalPoints * (1 + radarBonus / 100));
+      }
+
+      const newProgress = { ...prev.missionProgress };
+      const newCompleted = [...prev.completedMissions];
+      const newWordsFoundByLength = { ...prev.wordsFoundByLength };
+      let bonusPoints = 0;
+
+      // Update word length tracking
+      const len = word.length;
+      newWordsFoundByLength[len] = (newWordsFoundByLength[len] || 0) + 1;
+
+      // Calculate new total points for mission tracking
+      const newTotalPointsEarned = prev.totalPointsEarned + finalPoints;
+
+      MISSIONS.forEach(mission => {
+        if (newCompleted.includes(mission.id)) return;
+
+        let progress = newProgress[mission.id] || 0;
+
+        switch (mission.type) {
+          case "words":
+            progress += 1;
+            break;
+          case "points":
+            progress = newTotalPointsEarned;
+            break;
+          case "wordLengthExact":
+            if (word.length === (mission.param || 0)) {
+              progress += 1;
+            }
+            break;
+          case "wordLengthMin":
+            if (word.length >= (mission.param || 0)) {
+              progress += 1;
+            }
+            break;
+          case "speed":
+            progress = currentSpeed;
+            break;
+        }
+
+        newProgress[mission.id] = progress;
+
+        if (progress >= mission.target && !newCompleted.includes(mission.id)) {
+          newCompleted.push(mission.id);
+          bonusPoints += mission.reward;
+          setNewMissionComplete(mission);
+          setTimeout(() => setNewMissionComplete(null), 3000);
+        }
+      });
+
+      return {
+        ...prev,
+        points: prev.points + finalPoints + bonusPoints,
+        totalPointsEarned: newTotalPointsEarned + bonusPoints,
+        missionProgress: newProgress,
+        completedMissions: newCompleted,
+        wordsFoundByLength: newWordsFoundByLength,
+      };
+    });
+  }, [currentSpeed, pointMultiplier]);
+
+  const mine = useCallback(() => {
+    const char = LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
+    
+    setCurrentText(prev => {
+      const next = (prev + char).slice(-20);
+      
+      if (dictionary.size > 0) {
+        for (let len = 2; len <= Math.min(next.length, 15); len++) {
+          const word = next.slice(-len).toLowerCase();
+          if (dictionary.has(word)) {
+            setWordsMinedSession(sessionWords => {
+              if (!sessionWords.includes(word)) {
+                const basePoints = getPointsForWord(word);
+                const displayPoints = Math.floor(basePoints * pointMultiplier * (word.length >= 5 && wordRadarBonus > 0 ? (1 + wordRadarBonus / 100) : 1));
+                
+                setRecentlyFound({ word, points: displayPoints });
+                setTimeout(() => setRecentlyFound(null), 1500);
+                
+                // Single consolidated update for points and missions
+                awardPointsAndUpdateMissions(word, basePoints, wordRadarBonus);
+                
+                return [word, ...sessionWords].slice(0, 100);
+              }
+              return sessionWords;
+            });
+
+            setAllTimeFoundWords(prevAll => {
+              if (!prevAll.has(word)) {
+                const nextAll = new Set(prevAll);
+                nextAll.add(word);
+                return nextAll;
+              }
+              return prevAll;
+            });
+          }
+        }
+      }
+      
+      return next;
+    });
+
+    setTotalAttempts(prev => prev + 1);
+    attemptsInLastSecond.current += 1;
+  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions]);
+
+  const start = useCallback(() => {
+    setIsRunning(true);
+  }, []);
+
+  const pause = useCallback(() => {
+    setIsRunning(false);
+  }, []);
+
+  const reset = useCallback(() => {
+    setIsRunning(false);
+    setCurrentText("");
+    setWordsMinedSession([]);
+    setTotalAttempts(0);
+    setMiningSpeed(0);
+    attemptsInLastSecond.current = 0;
+  }, []);
+
+  // Main mining interval
+  useEffect(() => {
+    if (isRunning) {
+      const interval = Math.floor(1000 / currentSpeed);
+      intervalRef.current = setInterval(mine, Math.max(interval, 10));
+    } else if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [isRunning, mine, currentSpeed]);
+
+  // Auto-miner interval (works when paused)
+  useEffect(() => {
+    if (!isRunning && autoMinerSpeed > 0) {
+      const interval = Math.floor(1000 / autoMinerSpeed);
+      autoMinerRef.current = setInterval(mine, Math.max(interval, 50));
+    } else if (autoMinerRef.current) {
+      clearInterval(autoMinerRef.current);
+      autoMinerRef.current = null;
+    }
+
+    return () => {
+      if (autoMinerRef.current) {
+        clearInterval(autoMinerRef.current);
+      }
+    };
+  }, [isRunning, autoMinerSpeed, mine]);
+
+  // Speed tracking
+  useEffect(() => {
+    if (isRunning || autoMinerSpeed > 0) {
+      lastSecondRef.current = setInterval(() => {
+        setMiningSpeed(attemptsInLastSecond.current);
+        attemptsInLastSecond.current = 0;
+      }, 1000);
+    } else if (lastSecondRef.current) {
+      clearInterval(lastSecondRef.current);
+      lastSecondRef.current = null;
+    }
+
+    return () => {
+      if (lastSecondRef.current) {
+        clearInterval(lastSecondRef.current);
+      }
+    };
+  }, [isRunning, autoMinerSpeed]);
+
+  // Update speed-based missions when speed changes
+  useEffect(() => {
+    MISSIONS.filter(m => m.type === "speed").forEach(mission => {
+      if (!gameState.completedMissions.includes(mission.id) && currentSpeed >= mission.target) {
+        setGameState(prev => {
+          if (prev.completedMissions.includes(mission.id)) return prev;
+          setNewMissionComplete(mission);
+          setTimeout(() => setNewMissionComplete(null), 3000);
+          return {
+            ...prev,
+            completedMissions: [...prev.completedMissions, mission.id],
+            points: prev.points + mission.reward,
+            totalPointsEarned: prev.totalPointsEarned + mission.reward,
+            missionProgress: { ...prev.missionProgress, [mission.id]: currentSpeed },
+          };
+        });
+      }
+    });
+  }, [currentSpeed, gameState.completedMissions]);
+
+  return {
+    isRunning,
+    currentText,
+    wordsMinedSession,
+    allTimeFoundWordsCount: allTimeFoundWords.size,
+    allTimeFoundWords: Array.from(allTimeFoundWords),
+    dictionary: Array.from(dictionary),
+    totalDictionaryCount,
+    miningSpeed,
+    totalAttempts,
+    recentlyFound,
+    
+    // Game state
+    points: gameState.points,
+    totalPointsEarned: gameState.totalPointsEarned,
+    upgradeLevels: gameState.upgradeLevels,
+    completedMissions: gameState.completedMissions,
+    missionProgress: gameState.missionProgress,
+    wordsFoundByLength: gameState.wordsFoundByLength,
+    
+    // Computed values
+    currentSpeed,
+    pointMultiplier,
+    autoMinerSpeed,
+    wordRadarBonus,
+    newMissionComplete,
+    
+    // Upgrade functions
+    getUpgradeCost,
+    canAffordUpgrade,
+    purchaseUpgrade,
+    
+    // Actions
+    start,
+    pause,
+    reset,
+  };
+}

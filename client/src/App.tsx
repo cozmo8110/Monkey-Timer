@@ -9,7 +9,7 @@ import Home from "@/pages/home";
 import Mining from "@/pages/mining";
 import NotFound from "@/pages/not-found";
 import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
-import { useMonkeyMining } from "@/hooks/use-monkey-mining";
+import { useMiningGame } from "@/hooks/use-mining-game";
 import { useTimer } from "@/hooks/use-timer";
 // @ts-ignore
 import missionCompleteMp3 from "@assets/gta-san-andreas-mission-complete-sound-hq_4ZVTov6_1768627936480.mp3";
@@ -55,7 +55,7 @@ function App() {
   
   const monkey = useMonkeyTyping(targetText, monkeyType);
   const timer = useTimer();
-  const mining = useMonkeyMining();
+  const mining = useMiningGame();
 
   const timerState = {
     monkey,
