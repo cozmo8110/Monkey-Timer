@@ -196,50 +196,73 @@ function App() {
     }
   }, []);
 
-  const useRouletteTicket = useCallback((isSpecial: boolean = false, forcedType?: GiftBoxType) => {
+  const useRouletteTicket = useCallback((isSpecial: boolean = false, forcedType?: GiftBoxType, bulk: boolean = false) => {
+    let ticketsToUse = 1;
+    if (bulk) {
+      ticketsToUse = isSpecial ? specialTickets : rouletteTickets;
+    }
+    
+    if (ticketsToUse <= 0) return;
+
     if (isSpecial) {
-      if (specialTickets <= 0) return;
       setSpecialTickets(prev => {
-        const next = prev - 1;
+        const next = prev - ticketsToUse;
         localStorage.setItem("monkey_special_tickets", next.toString());
         return next;
       });
     } else {
-      if (rouletteTickets <= 0) return;
       setRouletteTickets(prev => {
-        const next = prev - 1;
+        const next = prev - ticketsToUse;
         localStorage.setItem("monkey_roulette_tickets", next.toString());
         return next;
       });
     }
     
-    let boxType: GiftBoxType;
-    if (forcedType) {
-      boxType = forcedType;
-    } else {
-      // Fallback
-      const rand = Math.random();
-      if (rand < 0.2) boxType = "legendary";
-      else if (rand < 0.4) boxType = "diamond";
-      else if (rand < 0.6) boxType = "gold";
-      else if (rand < 0.8) boxType = "silver";
-      else boxType = "bronze";
-    }
-
-    const multiplier = isSpecial ? 10 : 1;
-    const wordCount = GIFT_BOX_WORD_COUNTS[boxType] * multiplier;
-    const selectedWords: string[] = [];
-    const usedIndices = new Set<number>();
-
-    while (selectedWords.length < wordCount && usedIndices.size < longWords.length) {
-      const idx = Math.floor(Math.random() * longWords.length);
-      if (!usedIndices.has(idx)) {
-        usedIndices.add(idx);
-        selectedWords.push(longWords[idx]);
+    // Result generation
+    const results: { type: GiftBoxType; words: string[] }[] = [];
+    
+    for (let i = 0; i < ticketsToUse; i++) {
+      let boxType: GiftBoxType;
+      if (forcedType) {
+        boxType = forcedType;
+      } else {
+        const rand = Math.random();
+        if (rand < 0.2) boxType = "legendary";
+        else if (rand < 0.4) boxType = "diamond";
+        else if (rand < 0.6) boxType = "gold";
+        else if (rand < 0.8) boxType = "silver";
+        else boxType = "bronze";
       }
+
+      const multiplier = isSpecial ? 10 : 1;
+      const wordCount = GIFT_BOX_WORD_COUNTS[boxType] * multiplier;
+      const selectedWords: string[] = [];
+      const usedIndices = new Set<number>();
+
+      while (selectedWords.length < wordCount && usedIndices.size < longWords.length) {
+        const idx = Math.floor(Math.random() * longWords.length);
+        if (!usedIndices.has(idx)) {
+          usedIndices.add(idx);
+          selectedWords.push(longWords[idx]);
+        }
+      }
+      results.push({ type: boxType, words: selectedWords });
     }
 
-    setCurrentGiftBox({ type: boxType, words: selectedWords, tickets: 0 });
+    // Combine all words for a single "giant" gift box if bulk
+    if (bulk) {
+      const allWords = results.flatMap(r => r.words);
+      // Determine the "best" box type for display
+      const bestType = results.some(r => r.type === "legendary") ? "legendary" :
+                     results.some(r => r.type === "diamond") ? "diamond" :
+                     results.some(r => r.type === "gold") ? "gold" :
+                     results.some(r => r.type === "silver") ? "silver" : "bronze";
+      
+      setCurrentGiftBox({ type: bestType, words: allWords, tickets: 0 });
+    } else {
+      setCurrentGiftBox({ type: results[0].type, words: results[0].words, tickets: 0 });
+    }
+    
     setShowGiftBox(true);
   }, [rouletteTickets, specialTickets, longWords]);
 
