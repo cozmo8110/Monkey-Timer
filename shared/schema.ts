@@ -15,7 +15,7 @@ export const insertTypingSessionSchema = typingSessionSchema.omit({ id: true, cr
 export type TypingSession = z.infer<typeof typingSessionSchema>;
 export type InsertTypingSession = z.infer<typeof insertTypingSessionSchema>;
 
-export const giftBoxTypes = ["diamond", "gold", "silver", "bronze"] as const;
+export const giftBoxTypes = ["legendary", "diamond", "gold", "silver", "bronze"] as const;
 export type GiftBoxType = typeof giftBoxTypes[number];
 
 export const giftBoxSchema = z.object({
@@ -27,6 +27,7 @@ export const giftBoxSchema = z.object({
 export type GiftBox = z.infer<typeof giftBoxSchema>;
 
 export const GIFT_BOX_WORD_COUNTS: Record<GiftBoxType, number> = {
+  legendary: 50,
   diamond: 20,
   gold: 10,
   silver: 5,

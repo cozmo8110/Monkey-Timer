@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Gift, Gem, Medal, Award, Trophy, X, Sparkles } from "lucide-react";
+import { Gift, Gem, Medal, Award, Trophy, X, Sparkles, Crown } from "lucide-react";
 import type { GiftBoxType } from "@shared/schema";
 
 const BOX_CONFIG: Record<GiftBoxType, { 
@@ -14,6 +14,14 @@ const BOX_CONFIG: Record<GiftBoxType, {
   label: string;
   labelJa: string;
 }> = {
+  legendary: { 
+    icon: Crown, 
+    color: "text-purple-400", 
+    bgColor: "bg-gradient-to-br from-purple-600/30 to-fuchsia-600/30",
+    borderColor: "border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.5)]",
+    label: "Legendary",
+    labelJa: "レジェンダリー"
+  },
   diamond: { 
     icon: Gem, 
     color: "text-cyan-400", 
