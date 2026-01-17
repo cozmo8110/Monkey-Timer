@@ -9,10 +9,11 @@ import { EstimatedTime } from "@/components/estimated-time";
 import { Celebration } from "@/components/celebration";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Banana, History, Brain, Zap, Shuffle } from "lucide-react";
+import { Sparkles, Banana, History, Brain, Zap, Shuffle, BookOpen, Trophy } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Progress } from "@/components/ui/progress";
 
 const MONKEY_TYPES: { type: MonkeyType; name: string; description: string; icon: typeof Banana }[] = [
   { type: "normal", name: "ノーマル猿", description: "英語小文字のみ", icon: Banana },
@@ -223,6 +224,36 @@ export default function Home() {
             isRunning={monkey.isRunning}
             isCompleted={monkey.isCompleted}
           />
+
+          <Card className="bg-primary/5 border-primary/20 overflow-hidden" data-testid="word-collection-card">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-primary/10">
+                    <BookOpen className="w-8 h-8 text-primary" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold flex items-center gap-2">
+                      単語図鑑
+                      <Badge variant="outline" className="ml-2 font-mono">
+                        {monkey.allTimeFoundWordsCount} / {monkey.totalDictionaryCount}
+                      </Badge>
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      猿がこれまでに発見した実在する英単語のコレクション
+                    </p>
+                  </div>
+                </div>
+                <div className="w-full md:w-64 space-y-2">
+                  <div className="flex justify-between text-xs font-medium">
+                    <span>コンプリート率</span>
+                    <span>{((monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100).toFixed(4)}%</span>
+                  </div>
+                  <Progress value={(monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100} className="h-2" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card className="p-6" data-testid="typing-log-card">
