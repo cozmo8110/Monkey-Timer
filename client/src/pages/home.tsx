@@ -33,31 +33,10 @@ export default function Home() {
 
   useEffect(() => {
     if (monkey.isCompleted) {
-      // Play timer completion sound (tri-tone chime)
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      
-      const playTone = (freq: number, startTime: number, duration: number) => {
-        const oscillator = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(freq, startTime);
-
-        gainNode.gain.setValueAtTime(0, startTime);
-        gainNode.gain.linearRampToValueAtTime(0.1, startTime + 0.05);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
-
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-
-        oscillator.start(startTime);
-        oscillator.stop(startTime + duration);
-      };
-
-      const now = audioCtx.currentTime;
-      playTone(523.25, now, 0.5);       // C5
-      playTone(659.25, now + 0.3, 0.5); // E5
-      playTone(783.99, now + 0.6, 0.8); // G5
+      // Play mission complete sound
+      const audio = new Audio((window as any).MISSION_COMPLETE_SOUND);
+      audio.volume = 0.5;
+      audio.play().catch(err => console.error("Audio play failed:", err));
 
       if (Notification.permission === "granted") {
         new Notification("猿がタイピングを完了しました！", {
