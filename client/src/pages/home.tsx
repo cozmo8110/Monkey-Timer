@@ -37,8 +37,14 @@ export default function Home({
     setHasStarted(true);
     monkey.start();
     timer.start();
-    if (Notification.permission === "default") {
-      Notification.requestPermission();
+    
+    // Safety check for Notification API
+    if (typeof window !== "undefined" && "Notification" in window) {
+      if (Notification.permission === "default") {
+        Notification.requestPermission().catch(err => {
+          console.warn("Notification request permission failed:", err);
+        });
+      }
     }
   }, [targetText, monkey, timer, setHasStarted]);
 
@@ -48,11 +54,16 @@ export default function Home({
       audio.volume = 1.0;
       audio.play().catch(err => console.error("Audio play failed:", err));
 
-      if (Notification.permission === "granted") {
-        new Notification("猿がタイピングを完了しました！", {
-          body: `「${targetText}」を打ち出しました！`,
-          icon: "/favicon.png"
-        });
+      // Safety check for Notification API and permission
+      if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("猿がタイピングを完了しました！", {
+            body: `「${targetText}」を打ち出しました！`,
+            icon: "/favicon.png"
+          });
+        } catch (err) {
+          console.error("Failed to show notification:", err);
+        }
       }
     }
   }, [monkey.isCompleted, targetText]);
