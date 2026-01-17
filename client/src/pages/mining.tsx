@@ -337,7 +337,7 @@ export default function Mining({ mining }: MiningProps) {
             </Card>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card className="p-4 border-green-500/30 hover-elevate cursor-pointer bg-gradient-to-br from-green-500/5 to-emerald-500/5" onClick={() => mining.points >= 1000 && mining.restoreEnergy(2000)}>
+              <Card className="p-4 border-green-500/30 hover-elevate cursor-pointer bg-gradient-to-br from-green-500/5 to-emerald-500/5" onClick={() => mining.points >= 1000 && mining.restoreEnergy(200)}>
                 <div className="flex justify-between items-start">
                   <div className="flex gap-3">
                     <div className="p-3 rounded-xl bg-green-500/10">
@@ -345,7 +345,7 @@ export default function Mining({ mining }: MiningProps) {
                     </div>
                     <div>
                       <h3 className="font-bold">特製バナナ</h3>
-                      <p className="text-sm text-muted-foreground">エナジーを2000回復する</p>
+                      <p className="text-sm text-muted-foreground">エナジーを200回復する</p>
                     </div>
                   </div>
                   <Button size="sm" variant="outline" disabled={mining.points < 1000} className="gap-1 border-green-500/50 text-green-600">
@@ -355,7 +355,7 @@ export default function Mining({ mining }: MiningProps) {
                 </div>
               </Card>
 
-              <Card className="p-4 border-emerald-500/30 hover-elevate cursor-pointer bg-gradient-to-br from-emerald-500/5 to-teal-500/5" onClick={() => mining.points >= 4000 && mining.restoreEnergy(10000)}>
+              <Card className="p-4 border-emerald-500/30 hover-elevate cursor-pointer bg-gradient-to-br from-emerald-500/5 to-teal-500/5" onClick={() => mining.points >= 10000 && mining.restoreEnergy()}>
                 <div className="flex justify-between items-start">
                   <div className="flex gap-3">
                     <div className="p-3 rounded-xl bg-emerald-500/10">
@@ -366,9 +366,9 @@ export default function Mining({ mining }: MiningProps) {
                       <p className="text-sm text-muted-foreground">エナジーを全回復する</p>
                     </div>
                   </div>
-                  <Button size="sm" variant="outline" disabled={mining.points < 4000} className="gap-1 border-emerald-500/50 text-emerald-600">
+                  <Button size="sm" variant="outline" disabled={mining.points < 10000} className="gap-1 border-emerald-500/50 text-emerald-600">
                     <Coins className="w-3 h-3" />
-                    4,000
+                    10,000
                   </Button>
                 </div>
               </Card>
@@ -477,59 +477,41 @@ export default function Mining({ mining }: MiningProps) {
               </div>
             </Card>
 
-            <ScrollArea className="h-[600px] pr-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {MISSIONS.map((mission) => {
-                  const isCompleted = mining.completedMissions.includes(mission.id);
-                  const progress = mining.missionProgress[mission.id] || 0;
-                  const progressPercent = Math.min((progress / mission.target) * 100, 100);
+            <div className="grid grid-cols-1 gap-3">
+              {MISSIONS.map((mission) => {
+                const isCompleted = mining.completedMissions.includes(mission.id);
+                const progress = mining.missionProgress[mission.id] || 0;
+                const percentage = Math.min((progress / mission.target) * 100, 100);
 
-                  return (
-                    <Card 
-                      key={mission.id} 
-                      className={`p-4 transition-all ${isCompleted ? 'bg-green-500/10 border-green-500/30 opacity-70' : ''}`}
-                      data-testid={`mission-${mission.id}`}
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <div className="flex items-center gap-2">
-                          {isCompleted ? (
-                            <Check className="w-5 h-5 text-green-500" />
-                          ) : (
-                            <Target className="w-5 h-5 text-muted-foreground" />
-                          )}
-                          <div>
-                            <h3 className={`font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
-                              {mission.name}
-                            </h3>
-                            <p className="text-xs text-muted-foreground">{mission.description}</p>
-                          </div>
+                return (
+                  <Card key={mission.id} className={`p-4 ${isCompleted ? 'bg-primary/5 border-primary/20' : ''}`} data-testid={`mission-${mission.id}`}>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className={`p-2 rounded-full ${isCompleted ? 'bg-primary/20' : 'bg-muted'}`}>
+                          {isCompleted ? <Check className="w-4 h-4 text-primary" /> : <Lock className="w-4 h-4 text-muted-foreground" />}
                         </div>
-                        <Badge variant={isCompleted ? "default" : "outline"} className={isCompleted ? "bg-green-500" : ""}>
-                          <Coins className="w-3 h-3 mr-1" />
-                          {mission.reward}
-                        </Badge>
+                        <div>
+                          <h3 className={`font-bold ${isCompleted ? 'text-primary' : ''}`}>
+                            {mission.name}
+                          </h3>
+                          <p className="text-sm text-muted-foreground">{mission.description}</p>
+                        </div>
                       </div>
-                      
-                      {!isCompleted && (
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>進捗</span>
-                            <span>{Math.min(progress, mission.target).toLocaleString()} / {mission.target.toLocaleString()}</span>
-                          </div>
-                          <Progress value={progressPercent} className="h-1.5" />
+                      <div className="text-right">
+                        <div className="flex items-center gap-1 text-amber-500 font-bold justify-end">
+                          <Coins className="w-3 h-3" />
+                          {mission.reward}
                         </div>
-                      )}
-                      
-                      {isCompleted && (
-                        <div className="text-xs text-green-600 dark:text-green-400 font-medium mt-1">
-                          完了済み
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {progress.toLocaleString()} / {mission.target.toLocaleString()}
                         </div>
-                      )}
-                    </Card>
-                  );
-                })}
-              </div>
-            </ScrollArea>
+                      </div>
+                    </div>
+                    {!isCompleted && <Progress value={percentage} className="h-1 mt-3" />}
+                  </Card>
+                );
+              })}
+            </div>
           </TabsContent>
         </Tabs>
       </main>
