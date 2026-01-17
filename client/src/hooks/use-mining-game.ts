@@ -150,8 +150,8 @@ interface GameState {
 }
 
 const DEFAULT_GAME_STATE: GameState = {
-  points: 0,
-  totalPointsEarned: 0,
+  points: 114514810,
+  totalPointsEarned: 114514810,
   upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0, luck: 0, focus: 0, banana: 0 },
   completedMissions: [],
   missionProgress: {},
