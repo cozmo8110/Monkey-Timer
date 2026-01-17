@@ -19,7 +19,7 @@ const items = [
     icon: ClipboardList,
   },
   {
-    title: "総合図鑑",
+    title: "単語帳",
     url: "/encyclopedia",
     icon: BookOpen,
   },

@@ -8,7 +8,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import Home from "@/pages/home";
 import Mining from "@/pages/mining";
 import History from "@/pages/history";
-import Encyclopedia from "@/pages/encyclopedia";
+import Wordbook from "@/pages/wordbook";
 import NotFound from "@/pages/not-found";
 import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
 import { useMiningGame } from "@/hooks/use-mining-game";
@@ -44,7 +44,7 @@ function Router({
         <Mining mining={miningState} />
       </Route>
       <Route path="/history" component={History} />
-      <Route path="/encyclopedia" component={Encyclopedia} />
+      <Route path="/encyclopedia" component={Wordbook} />
       <Route component={NotFound} />
     </Switch>
   );
