@@ -354,9 +354,34 @@ function App() {
     localStorage.setItem("monkey_focus_history", JSON.stringify([newSession, ...history]));
   }, [generateGiftBox, updateMissionProgress]);
 
+  const handleMiningTicketFound = useCallback((isSpecial: boolean) => {
+    if (isSpecial) {
+      setSpecialTickets(prev => {
+        const next = prev + 1;
+        localStorage.setItem("monkey_special_tickets", next.toString());
+        return next;
+      });
+    } else {
+      setRouletteTickets(prev => {
+        const next = prev + 1;
+        localStorage.setItem("monkey_roulette_tickets", next.toString());
+        return next;
+      });
+    }
+    
+    // Show toast
+    import("@/hooks/use-toast").then(({ toast }) => {
+      toast({
+        title: isSpecial ? "SPチケット発見！" : "チケット発見！",
+        description: `猿が採掘中に${isSpecial ? "スペシャルチケット" : "ルーレットチケット"}を掘り当てました！`,
+        variant: isSpecial ? "default" : "default",
+      });
+    });
+  }, []);
+
   const monkey = useMonkeyTyping(targetText, monkeyType);
   const timer = useTimer(handleFocusComplete);
-  const mining = useMiningGame();
+  const mining = useMiningGame(handleMiningTicketFound);
 
   // Track typing progress
   useEffect(() => {
