@@ -146,7 +146,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
-      const interval = monkeyType === "genius" ? 50 : 10;
+      const interval = monkeyType === "genius" ? 30 : 10;
       intervalRef.current = setInterval(typeNextChar, interval);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);

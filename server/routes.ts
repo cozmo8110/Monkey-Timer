@@ -79,17 +79,17 @@ export async function registerRoutes(
         return res.status(400).json({ error: "targetText is required" });
       }
 
-      const prompt = `You are a genius monkey participating in the Infinite Monkey Theorem experiment.
-Target text length: ${targetText.length}
-Target text start: "${targetText.substring(0, 10)}..."
-Current typed progress: "${currentAttempt}"
-Last character was correct: ${isCorrect}
+      const prompt = `You are an INFINITELY INTELLIGENT genius monkey. Your goal is to type the TARGET TEXT perfectly.
+TARGET TEXT: "${targetText}"
+Current progress you have typed: "${currentAttempt}"
+Was your last character correct? ${isCorrect}
 
-Predict the next few characters or the rest of the text based on the target.
-Output ONLY the predicted text, no explanations.`;
+Based on the TARGET TEXT, what are the EXACT NEXT CHARACTERS you must type to complete the match? 
+Even if you failed before, look at the TARGET TEXT and provide the next sequence.
+Output ONLY the next characters needed, no explanations, no quotes, no extra text.`;
 
       const result = await model.generateContent(prompt);
-      const prediction = result.response.text().trim() || "";
+      const prediction = result.response.text().trim().replace(/^["']|["']$/g, "") || "";
       res.json({ prediction });
     } catch (error) {
       console.error("Genius prediction error:", error);
