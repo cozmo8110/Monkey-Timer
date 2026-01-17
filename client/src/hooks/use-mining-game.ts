@@ -434,6 +434,17 @@ export function useMiningGame() {
     setTotalAttempts(0);
     setMiningSpeed(0);
     attemptsInLastSecond.current = 0;
+    
+    // Reset points and progress but keep dictionary and allTimeFoundWords
+    setGameState(prev => ({
+      ...DEFAULT_GAME_STATE,
+      points: 0,
+      totalPointsEarned: 0,
+      upgradeLevels: { ...DEFAULT_GAME_STATE.upgradeLevels },
+      completedMissions: [],
+      missionProgress: {},
+      wordsFoundByLength: {},
+    }));
   }, []);
 
   const hardReset = useCallback(() => {
