@@ -147,6 +147,7 @@ interface GameState {
   completedMissions: string[];
   missionProgress: Record<string, number>;
   wordsFoundByLength: Record<number, number>;
+  energy: number;
 }
 
 const DEFAULT_GAME_STATE: GameState = {
@@ -156,7 +157,10 @@ const DEFAULT_GAME_STATE: GameState = {
   completedMissions: [],
   missionProgress: {},
   wordsFoundByLength: {},
+  energy: 10000,
 };
+
+const MAX_ENERGY = 10000;
 
 export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   const [isRunning, setIsRunning] = useState(false);
@@ -358,12 +362,26 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   }, [currentSpeed, pointMultiplier]);
 
   const mine = useCallback(() => {
+    if (gameState.energy <= 0) {
+      setIsRunning(false);
+      return;
+    }
+
     const luckLevel = gameState.upgradeLevels.luck || 0;
     
     // Calculate batch size based on 100ms interval (1/10th of per-second speed)
     const effectiveSpeed = isRunning ? currentSpeed : autoMinerSpeed;
-    const batchSize = Math.max(1, Math.floor(effectiveSpeed / 10));
+    let batchSize = Math.max(1, Math.floor(effectiveSpeed / 10));
     
+    // Consume energy (1 char = 1 energy)
+    batchSize = Math.min(batchSize, gameState.energy);
+    if (batchSize <= 0) return;
+
+    setGameState(prev => ({
+      ...prev,
+      energy: Math.max(0, prev.energy - batchSize)
+    }));
+
     setCurrentText(prev => {
       let next = prev;
       
@@ -450,6 +468,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
       completedMissions: [],
       missionProgress: {},
       wordsFoundByLength: {},
+      energy: MAX_ENERGY,
     }));
   }, []);
 
@@ -576,5 +595,13 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     pause,
     reset,
     hardReset,
+    restoreEnergy: (amount: number = MAX_ENERGY) => {
+      setGameState(prev => ({
+        ...prev,
+        energy: Math.min(MAX_ENERGY, prev.energy + amount)
+      }));
+    },
+    energy: gameState.energy,
+    maxEnergy: MAX_ENERGY,
   };
 }

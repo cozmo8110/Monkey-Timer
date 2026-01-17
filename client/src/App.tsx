@@ -332,6 +332,9 @@ function App() {
     generateGiftBox();
     updateMissionProgress("pomodoro_count", 1);
     
+    // Restore mining energy on pomodoro complete
+    mining.restoreEnergy();
+
     // Record focus session
     const saved = localStorage.getItem("monkey_focus_history");
     let history: any[] = [];
