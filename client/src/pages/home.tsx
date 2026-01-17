@@ -11,6 +11,10 @@ import { Banana, History, Sparkles, BookOpen, Clock } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 
+import { type FocusSession, type DailyMission } from "@shared/schema";
+import { CheckCircle2, Gift } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
 export default function Home({
   monkey,
   timer,
@@ -19,7 +23,9 @@ export default function Home({
   targetText,
   setTargetText,
   hasStarted,
-  setHasStarted
+  setHasStarted,
+  dailyMissions,
+  onClaimReward
 }: {
   monkey: any;
   timer: any;
@@ -29,6 +35,8 @@ export default function Home({
   setTargetText: (text: string) => void;
   hasStarted: boolean;
   setHasStarted: (val: boolean) => void;
+  dailyMissions?: DailyMission[];
+  onClaimReward?: (id: string) => void;
 }) {
 
   const handleStart = useCallback(() => {
@@ -266,6 +274,42 @@ export default function Home({
                 </div>
               </div>
             </Card>
+
+            {dailyMissions && dailyMissions.length > 0 && (
+              <Card className="p-3">
+                <h3 className="text-[10px] font-bold text-muted-foreground mb-2 flex items-center gap-2 uppercase tracking-wider">
+                  <Sparkles className="w-3 h-3" />
+                  デイリーミッション
+                </h3>
+                <div className="space-y-3">
+                  {dailyMissions.map((mission) => (
+                    <div key={mission.id} className="space-y-1">
+                      <div className="flex justify-between items-center text-[10px]">
+                        <span className="font-medium truncate pr-2">{mission.description}</span>
+                        <span className="text-muted-foreground whitespace-nowrap">{mission.current}/{mission.target}</span>
+                      </div>
+                      <div className="flex gap-2 items-center">
+                        <Progress value={(mission.current / mission.target) * 100} className="h-1 flex-1" />
+                        {mission.completed && !mission.rewardClaimed && (
+                          <Button 
+                            size="sm" 
+                            variant="default"
+                            className="h-5 px-2 text-[9px] shrink-0 animate-pulse"
+                            onClick={() => onClaimReward?.(mission.id)}
+                          >
+                            <Gift className="w-2.5 h-2.5 mr-1" />
+                            受取
+                          </Button>
+                        )}
+                        {mission.rewardClaimed && (
+                          <CheckCircle2 className="w-3 h-3 text-green-500 shrink-0" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
 
             {targetText && (
               <Card className="p-3 bg-muted/30">
