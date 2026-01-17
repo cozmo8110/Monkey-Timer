@@ -359,44 +359,55 @@ export function useMiningGame() {
 
   const mine = useCallback(() => {
     const luckLevel = gameState.upgradeLevels.luck || 0;
-    let char = LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
     
-    // Luck effect: subtly increase chance of vowels for more words
-    if (luckLevel > 0 && Math.random() < (luckLevel * 0.05)) {
-      const vowels = "aeiou";
-      char = vowels[Math.floor(Math.random() * vowels.length)];
-    }
+    // Batch character generation to reduce React updates
+    const batchSize = Math.max(1, Math.floor(currentSpeed / 10));
+    let lastFoundWord = null;
+    let foundAnyWord = false;
 
     setCurrentText(prev => {
-      const next = (prev + char).slice(-20);
+      let next = prev;
       
-      if (dictionary.size > 0) {
-        for (let len = 2; len <= Math.min(next.length, 15); len++) {
-          const word = next.slice(-len).toLowerCase();
-          if (dictionary.has(word)) {
-            setWordsMinedSession(sessionWords => {
-              if (!sessionWords.includes(word)) {
-                const basePoints = getPointsForWord(word);
-                const displayPoints = Math.floor(basePoints * pointMultiplier * (word.length >= 5 && wordRadarBonus > 0 ? (1 + wordRadarBonus / 100) : 1));
-                
-                setRecentlyFound({ word, points: displayPoints });
-                setTimeout(() => setRecentlyFound(null), 1500);
-                
-                awardPointsAndUpdateMissions(word, basePoints, wordRadarBonus);
-                
-                return [word, ...sessionWords].slice(0, 100);
-              }
-              return sessionWords;
-            });
+      for (let i = 0; i < batchSize; i++) {
+        let char = LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
+        if (luckLevel > 0 && Math.random() < (luckLevel * 0.05)) {
+          const vowels = "aeiou";
+          char = vowels[Math.floor(Math.random() * vowels.length)];
+        }
+        
+        next = (next + char).slice(-20);
 
-            setAllTimeFoundWords(prevAll => {
-              if (!prevAll.has(word)) {
-                const nextAll = new Set(prevAll);
-                nextAll.add(word);
-                return nextAll;
-              }
-              return prevAll;
-            });
+        if (dictionary.size > 0) {
+          for (let len = 2; len <= Math.min(next.length, 15); len++) {
+            const word = next.slice(-len).toLowerCase();
+            if (dictionary.has(word)) {
+              foundAnyWord = true;
+              lastFoundWord = word;
+              
+              setWordsMinedSession(sessionWords => {
+                if (!sessionWords.includes(word)) {
+                  const basePoints = getPointsForWord(word);
+                  const displayPoints = Math.floor(basePoints * pointMultiplier * (word.length >= 5 && wordRadarBonus > 0 ? (1 + wordRadarBonus / 100) : 1));
+                  
+                  setRecentlyFound({ word, points: displayPoints });
+                  setTimeout(() => setRecentlyFound(null), 1500);
+                  
+                  awardPointsAndUpdateMissions(word, basePoints, wordRadarBonus);
+                  
+                  return [word, ...sessionWords].slice(0, 100);
+                }
+                return sessionWords;
+              });
+
+              setAllTimeFoundWords(prevAll => {
+                if (!prevAll.has(word)) {
+                  const nextAll = new Set(prevAll);
+                  nextAll.add(word);
+                  return nextAll;
+                }
+                return prevAll;
+              });
+            }
           }
         }
       }
@@ -404,9 +415,9 @@ export function useMiningGame() {
       return next;
     });
 
-    setTotalAttempts(prev => prev + 1);
-    attemptsInLastSecond.current += 1;
-  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck]);
+    setTotalAttempts(prev => prev + batchSize);
+    attemptsInLastSecond.current += batchSize;
+  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck, currentSpeed]);
 
   const start = useCallback(() => {
     setIsRunning(true);

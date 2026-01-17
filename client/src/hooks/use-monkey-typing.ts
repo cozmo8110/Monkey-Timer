@@ -103,99 +103,87 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     }
   }, [targetText, matchedLength]);
 
-  const typeNextChar = useCallback(() => {
+  const typeNextBatch = useCallback(() => {
     if (!targetText || isCompleted) return;
 
+    // Type 10 characters per batch to increase perceived speed and reduce React updates
+    const batchSize = 10;
+    
     setCurrentAttempt((prev) => {
-      let newAttempt: string;
+      let newAttempt = "";
+      let foundMatch = false;
+      let finalMatchLength = 0;
 
-      if (monkeyType === "genius" && geniusPrediction) {
-        // Genius monkey types the whole prediction at once
-        newAttempt = geniusPrediction;
-      } else {
-        // All other monkeys also type the target length at once
-        newAttempt = "";
+      for (let b = 0; b < batchSize; b++) {
+        let currentBatchAttempt = "";
         for (let i = 0; i < targetText.length; i++) {
           const char = generateRandomChar();
-          newAttempt += char;
+          currentBatchAttempt += char;
         }
-        // Log only the first char for history to keep it clean, 
-        // or a snippet if you prefer, but let's keep one random char per batch for visual
-        const randomLogChar = newAttempt[Math.floor(Math.random() * newAttempt.length)];
-        setTypingLog((prevLog) => [randomLogChar, ...prevLog].slice(0, 100));
-      }
 
-      const match = checkMatch(newAttempt, targetText);
-
-      // Extract real words from the attempt (English words, 2+ chars)
-      const words = newAttempt.match(/[a-zA-Z]{2,}/g);
-      if (words && dictionary.size > 0) {
-        const lowerWords = words.map(w => w.toLowerCase()).filter(w => dictionary.has(w));
+        const match = checkMatch(currentBatchAttempt, targetText);
         
-        if (lowerWords.length > 0) {
-          setFoundWords(prev => {
-            const newSessionWords = lowerWords.filter(w => !prev.includes(w));
-            if (newSessionWords.length > 0) {
-              return [...prev, ...newSessionWords].slice(-50);
-            }
-            return prev;
-          });
-
-          setAllTimeFoundWords(prev => {
-            const next = new Set(prev);
-            let changed = false;
-            lowerWords.forEach(w => {
-              if (!next.has(w)) {
-                next.add(w);
-                changed = true;
-              }
+        // Extract real words from the attempt
+        const words = currentBatchAttempt.match(/[a-zA-Z]{2,}/g);
+        if (words && dictionary.size > 0) {
+          const lowerWords = words.map(w => w.toLowerCase()).filter(w => dictionary.has(w));
+          if (lowerWords.length > 0) {
+            setAllTimeFoundWords(prevWords => {
+              const next = new Set(prevWords);
+              let changed = false;
+              lowerWords.forEach(w => {
+                if (!next.has(w)) {
+                  next.add(w);
+                  changed = true;
+                }
+              });
+              return changed ? next : prevWords;
             });
-            return changed ? next : prev;
-          });
+          }
         }
-      }
 
-      if (match === newAttempt.length && match > 0) {
-        // Still matching the prefix
-        setMatchedLength(match);
-        if (match > longestMatch) {
-          setLongestMatch(match);
-        }
         if (match === targetText.length) {
           setIsCompleted(true);
           setIsRunning(false);
+          foundMatch = true;
+          finalMatchLength = match;
+          newAttempt = currentBatchAttempt;
+          break;
         }
-        return newAttempt;
-      } else {
-        // Mistake made
-        setTotalAttempts((t) => t + 1);
-        attemptsInLastSecond.current += 1;
-        
-        if (monkeyType === "genius") {
-          const correctPrefix = targetText.substring(0, matchedLength);
-          const feedback = `Mistake in prediction. Predicted: "${newAttempt}", but target is "${targetText}". Correct prefix was: "${correctPrefix}"`;
-          lastFeedbackRef.current = feedback;
-          fetchGeniusPrediction(feedback, correctPrefix);
+
+        if (match > finalMatchLength) {
+          finalMatchLength = match;
+          newAttempt = currentBatchAttempt;
         }
-        
-        setMatchedLength(0);
-        geniusIndexRef.current = 0;
-        return "";
       }
+
+      setTotalAttempts((t) => t + batchSize);
+      attemptsInLastSecond.current += batchSize;
+      
+      if (!foundMatch) {
+        setMatchedLength(finalMatchLength);
+        if (finalMatchLength > longestMatch) {
+          setLongestMatch(finalMatchLength);
+        }
+      } else {
+        setMatchedLength(targetText.length);
+        setLongestMatch(targetText.length);
+      }
+
+      // Visual log update (just one char from the last batch for performance)
+      const logChar = newAttempt[Math.floor(Math.random() * newAttempt.length)];
+      setTypingLog((prevLog) => [logChar, ...prevLog].slice(0, 50));
+
+      return foundMatch ? newAttempt : "";
     });
-  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, monkeyType, geniusPrediction, fetchGeniusPrediction, matchedLength]);
+  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, dictionary]);
 
   const start = useCallback(() => {
     if (!targetText || isCompleted) return;
     setIsRunning(true);
     setCurrentAttempt("");
     setMatchedLength(0);
-    geniusIndexRef.current = 0;
-    
-    if (monkeyType === "genius") {
-      fetchGeniusPrediction();
-    }
-  }, [targetText, isCompleted, monkeyType, fetchGeniusPrediction]);
+  }, [targetText, isCompleted]);
 
   const pause = useCallback(() => {
     setIsRunning(false);
@@ -210,16 +198,14 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     setIsCompleted(false);
     setAttemptsPerSecond(0);
     setTypingLog([]);
-    setGeniusPrediction("");
     attemptsInLastSecond.current = 0;
-    geniusIndexRef.current = 0;
   }, []);
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
-      // Super fast typing: 2ms interval = 500 chars/sec
-      const interval = 2;
-      intervalRef.current = setInterval(typeNextChar, interval);
+      // 10ms interval with 10 chars per batch = 1000 chars/sec
+      const interval = 10;
+      intervalRef.current = setInterval(typeNextBatch, interval);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -230,7 +216,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         clearInterval(intervalRef.current);
       }
     };
-  }, [isRunning, isCompleted, typeNextChar]);
+  }, [isRunning, isCompleted, typeNextBatch]);
 
   useEffect(() => {
     if (isRunning) {
