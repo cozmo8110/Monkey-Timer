@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Gift, Gem, Medal, Award, Trophy, X, Sparkles, Crown } from "lucide-react";
+import { Gift, Gem, Medal, Award, Trophy, X, Sparkles, Crown, Ticket } from "lucide-react";
 import type { GiftBoxType } from "@shared/schema";
 
 const BOX_CONFIG: Record<GiftBoxType, { 
@@ -60,11 +60,12 @@ interface GiftBoxProps {
   isVisible: boolean;
   boxType: GiftBoxType;
   words: string[];
+  tickets?: number;
   onClose: () => void;
-  onClaimWords: (words: string[]) => void;
+  onClaimWords: (words: string[], tickets: number) => void;
 }
 
-export function GiftBox({ isVisible, boxType, words, onClose, onClaimWords }: GiftBoxProps) {
+export function GiftBox({ isVisible, boxType, words, tickets = 0, onClose, onClaimWords }: GiftBoxProps) {
   const [isOpened, setIsOpened] = useState(false);
   const [showWords, setShowWords] = useState(false);
 
@@ -84,7 +85,7 @@ export function GiftBox({ isVisible, boxType, words, onClose, onClaimWords }: Gi
   };
 
   const handleClaim = () => {
-    onClaimWords(words);
+    onClaimWords(words, tickets);
     onClose();
   };
 
@@ -143,6 +144,12 @@ export function GiftBox({ isVisible, boxType, words, onClose, onClaimWords }: Gi
                 >
                   <div className="text-sm text-muted-foreground mb-3">
                     {words.length}個の7文字以上の単語を獲得！
+                    {tickets > 0 && (
+                      <div className="flex items-center justify-center gap-1 mt-1 text-primary font-bold">
+                        <Ticket className="w-4 h-4" />
+                        ルーレットチケット × {tickets}
+                      </div>
+                    )}
                   </div>
                   
                   {showWords && (

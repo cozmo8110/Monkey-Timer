@@ -12,7 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 
 import { type FocusSession, type DailyMission } from "@shared/schema";
-import { CheckCircle2, Gift } from "lucide-react";
+import { CheckCircle2, Gift, Ticket, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Home({
@@ -25,7 +25,9 @@ export default function Home({
   hasStarted,
   setHasStarted,
   dailyMissions,
-  onClaimReward
+  onClaimReward,
+  rouletteTickets,
+  useRouletteTicket
 }: {
   monkey: any;
   timer: any;
@@ -37,6 +39,8 @@ export default function Home({
   setHasStarted: (val: boolean) => void;
   dailyMissions?: DailyMission[];
   onClaimReward?: (id: string) => void;
+  rouletteTickets?: number;
+  useRouletteTicket?: () => void;
 }) {
 
   const handleStart = useCallback(() => {
@@ -277,10 +281,29 @@ export default function Home({
 
             {dailyMissions && dailyMissions.length > 0 && (
               <Card className="p-3">
-                <h3 className="text-[10px] font-bold text-muted-foreground mb-2 flex items-center gap-2 uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" />
-                  デイリーミッション
-                </h3>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-[10px] font-bold text-muted-foreground flex items-center gap-2 uppercase tracking-wider">
+                    <Sparkles className="w-3 h-3" />
+                    デイリーミッション
+                  </h3>
+                  {rouletteTickets !== undefined && rouletteTickets > 0 && (
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-bold text-primary">
+                        <Ticket className="w-3 h-3" />
+                        {rouletteTickets}
+                      </div>
+                      <Button 
+                        size="sm" 
+                        className="h-6 px-2 text-[9px] gap-1"
+                        onClick={useRouletteTicket}
+                        data-testid="button-use-roulette"
+                      >
+                        <RotateCw className="w-2.5 h-2.5" />
+                        ルーレット
+                      </Button>
+                    </div>
+                  )}
+                </div>
                 <div className="space-y-3">
                   {dailyMissions.map((mission) => (
                     <div key={mission.id} className="space-y-1">
