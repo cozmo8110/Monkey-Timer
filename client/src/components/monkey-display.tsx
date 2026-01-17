@@ -104,13 +104,13 @@ export function MonkeyDisplay({
           {renderMonkeyIcon()}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-semibold mb-1" data-testid="text-monkey-title">猿のタイプライター</h3>
+          <h3 className="text-lg font-semibold mb-1" data-testid="text-monkey-title">打ち出された文章</h3>
           <p className="text-sm text-muted-foreground" data-testid="text-monkey-status">
             {isCompleted 
-              ? "信じられない！猿がやり遂げました！" 
+              ? "完成しました！" 
               : isRunning 
-                ? "猛烈にタイピング中..." 
-                : "開始を待っています..."}
+                ? "ランダムに生成中..." 
+                : "待機中..."}
           </p>
         </div>
       </div>

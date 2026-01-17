@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useMonkeyTyping } from "@/hooks/use-monkey-typing";
 import { useTimer } from "@/hooks/use-timer";
@@ -25,7 +25,22 @@ export default function Home() {
     setHasStarted(true);
     monkey.start();
     timer.start();
+    // Notification permission request
+    if (Notification.permission === "default") {
+      Notification.requestPermission();
+    }
   }, [targetText, monkey, timer]);
+
+  useEffect(() => {
+    if (monkey.isCompleted) {
+      if (Notification.permission === "granted") {
+        new Notification("猿がタイピングを完了しました！", {
+          body: `「${targetText}」を打ち出しました！`,
+          icon: "/favicon.png"
+        });
+      }
+    }
+  }, [monkey.isCompleted, targetText]);
 
   const handlePause = useCallback(() => {
     monkey.pause();
@@ -95,14 +110,57 @@ export default function Home() {
           />
 
           <div className="grid md:grid-cols-2 gap-6">
-            <TimerDisplay
-              formattedTime={timer.formattedTime}
-              isRunning={monkey.isRunning}
-              onStart={handleStart}
-              onPause={handlePause}
-              onReset={handleReset}
-              disabled={!targetText.trim()}
-            />
+            <div className="space-y-6">
+              <TimerDisplay
+                formattedTime={timer.formattedTime}
+                isRunning={monkey.isRunning}
+                onStart={handleStart}
+                onPause={handlePause}
+                onReset={handleReset}
+                disabled={!targetText.trim()}
+              />
+              <Card className="p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
+                <div className="flex flex-col items-center justify-center space-y-4">
+                  <div className="text-sm font-medium text-muted-foreground">猿が猛烈にタイピング中...</div>
+                  <div className="relative">
+                    <motion.div
+                      animate={monkey.isRunning ? {
+                        x: [0, -2, 2, -2, 2, 0],
+                        y: [0, 1, -1, 1, -1, 0]
+                      } : {}}
+                      transition={{ duration: 0.1, repeat: Infinity }}
+                      className="text-6xl"
+                    >
+                      🐵
+                    </motion.div>
+                    <motion.div
+                      animate={monkey.isRunning ? {
+                        opacity: [0, 1, 0],
+                        scale: [0.8, 1.2, 0.8],
+                        x: [-20, 20, -10, 30],
+                        y: [-10, -30, -20, -40]
+                      } : { opacity: 0 }}
+                      transition={{ duration: 0.5, repeat: Infinity }}
+                      className="absolute top-0 right-0 text-xl"
+                    >
+                      ✨
+                    </motion.div>
+                  </div>
+                  <div className="flex gap-1">
+                    {[1, 2, 3].map((i) => (
+                      <motion.div
+                        key={i}
+                        animate={monkey.isRunning ? {
+                          y: [0, -10, 0],
+                        } : {}}
+                        transition={{ duration: 0.2, repeat: Infinity, delay: i * 0.1 }}
+                        className="w-8 h-2 bg-primary/20 rounded-full"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            </div>
             <EstimatedTime
               targetText={targetText}
               attemptsPerSecond={monkey.attemptsPerSecond}
