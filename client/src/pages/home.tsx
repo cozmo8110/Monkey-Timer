@@ -11,9 +11,10 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Banana, History, Brain, Zap, Shuffle, BookOpen, Trophy } from "lucide-react";
+import { Sparkles, Banana, History, Brain, Zap, Shuffle, BookOpen, Trophy, Pickaxe } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
+import { Link } from "wouter";
 
 const MONKEY_TYPES: { type: MonkeyType; name: string; description: string; icon: typeof Banana }[] = [
   { type: "normal", name: "ノーマル猿", description: "英語小文字のみ", icon: Banana },
@@ -97,10 +98,12 @@ export default function Home() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className="hidden md:flex items-center gap-1" data-testid="badge-focus-timer">
-              <Sparkles className="w-3 h-3" />
-              集中タイマー
-            </Badge>
+            <Link href="/mining">
+              <Button variant="outline" size="sm" className="gap-2" data-testid="link-mining">
+                <Pickaxe className="w-4 h-4" />
+                マイニングモード
+              </Button>
+            </Link>
             <ThemeToggle />
           </div>
         </div>
