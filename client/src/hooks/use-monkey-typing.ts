@@ -15,7 +15,18 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   const [attemptsPerSecond, setAttemptsPerSecond] = useState(0);
   const [typingLog, setTypingLog] = useState<string[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
+  const [dictionary, setDictionary] = useState<Set<string>>(new Set());
   const [geniusPrediction, setGeniusPrediction] = useState("");
+
+  useEffect(() => {
+    // Load a common English word list
+    fetch("https://raw.githubusercontent.com/dwyl/english-words/master/words_dictionary.json")
+      .then(res => res.json())
+      .then(data => {
+        setDictionary(new Set(Object.keys(data).filter(w => w.length >= 3)));
+      })
+      .catch(err => console.error("Failed to load dictionary:", err));
+  }, []);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const attemptsInLastSecond = useRef(0);
   const lastSecondRef = useRef<NodeJS.Timeout | null>(null);
@@ -95,13 +106,15 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
       const match = checkMatch(newAttempt, targetText);
 
-      // Extract words from the attempt (English words, 3+ chars)
+      // Extract real words from the attempt (English words, 3+ chars)
       const words = newAttempt.match(/[a-zA-Z]{3,}/g);
-      if (words) {
+      if (words && dictionary.size > 0) {
         setFoundWords(prev => {
-          const newWords = words.filter(w => !prev.includes(w.toLowerCase()));
+          const newWords = words
+            .map(w => w.toLowerCase())
+            .filter(w => dictionary.has(w) && !prev.includes(w));
           if (newWords.length > 0) {
-            return [...prev, ...newWords.map(w => w.toLowerCase())].slice(-50);
+            return [...prev, ...newWords].slice(-50);
           }
           return prev;
         });
