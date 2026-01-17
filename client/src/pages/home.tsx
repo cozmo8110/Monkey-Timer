@@ -8,7 +8,9 @@ import { EstimatedTime } from "@/components/estimated-time";
 import { Celebration } from "@/components/celebration";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Banana } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Sparkles, Banana, History } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function Home() {
   const [targetText, setTargetText] = useState("");
@@ -115,6 +117,31 @@ export default function Home() {
             isRunning={monkey.isRunning}
             isCompleted={monkey.isCompleted}
           />
+
+          <Card className="p-6" data-testid="typing-log-card">
+            <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+              <History className="w-4 h-4" />
+              タイピング履歴 (最近の100文字)
+            </h3>
+            <ScrollArea className="h-32 rounded-md border border-border p-4 bg-muted/20">
+              <div className="flex flex-wrap gap-1 font-mono text-sm" data-testid="typing-log-content">
+                {monkey.typingLog.length === 0 ? (
+                  <span className="text-muted-foreground italic">まだ履歴はありません</span>
+                ) : (
+                  monkey.typingLog.map((char, i) => (
+                    <motion.span
+                      key={`${i}-${char}`}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="inline-block min-w-[0.8rem] text-center"
+                    >
+                      {char === " " ? "␣" : char}
+                    </motion.span>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+          </Card>
 
           {targetText && (
             <div className="bg-muted/30 rounded-lg p-4 border border-border">

@@ -10,6 +10,7 @@ export function useMonkeyTyping(targetText: string) {
   const [isRunning, setIsRunning] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [attemptsPerSecond, setAttemptsPerSecond] = useState(0);
+  const [typingLog, setTypingLog] = useState<string[]>([]);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const attemptsInLastSecond = useRef(0);
   const lastSecondRef = useRef<NodeJS.Timeout | null>(null);
@@ -37,6 +38,8 @@ export function useMonkeyTyping(targetText: string) {
       const newChar = generateRandomChar();
       const newAttempt = prev + newChar;
       const match = checkMatch(newAttempt, targetText);
+
+      setTypingLog((prevLog) => [newChar, ...prevLog].slice(0, 100));
 
       if (match === newAttempt.length && match > 0) {
         setMatchedLength(match);
@@ -76,6 +79,7 @@ export function useMonkeyTyping(targetText: string) {
     setLongestMatch(0);
     setIsCompleted(false);
     setAttemptsPerSecond(0);
+    setTypingLog([]);
     attemptsInLastSecond.current = 0;
   }, []);
 
@@ -120,6 +124,7 @@ export function useMonkeyTyping(targetText: string) {
     isRunning,
     isCompleted,
     attemptsPerSecond,
+    typingLog,
     start,
     pause,
     reset,
