@@ -1,5 +1,5 @@
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import { Timer, Pickaxe, ClipboardList, BookOpen } from "lucide-react";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { Timer, Pickaxe, ClipboardList, BookOpen, Settings } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const items = [
@@ -22,6 +22,11 @@ const items = [
     title: "単語帳",
     url: "/encyclopedia",
     icon: BookOpen,
+  },
+  {
+    title: "設定",
+    url: "/settings",
+    icon: Settings,
   },
 ];
 
