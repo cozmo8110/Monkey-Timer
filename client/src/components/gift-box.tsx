@@ -61,11 +61,12 @@ interface GiftBoxProps {
   boxType: GiftBoxType;
   words: string[];
   tickets?: number;
+  isSpecialTicket?: boolean;
   onClose: () => void;
-  onClaimWords: (words: string[], tickets: number) => void;
+  onClaimWords: (words: string[], tickets: number, isSpecial?: boolean) => void;
 }
 
-export function GiftBox({ isVisible, boxType, words, tickets = 0, onClose, onClaimWords }: GiftBoxProps) {
+export function GiftBox({ isVisible, boxType, words, tickets = 0, isSpecialTicket = false, onClose, onClaimWords }: GiftBoxProps) {
   const [isOpened, setIsOpened] = useState(false);
   const [showWords, setShowWords] = useState(false);
 
@@ -86,7 +87,7 @@ export function GiftBox({ isVisible, boxType, words, tickets = 0, onClose, onCla
   };
 
   const handleClaim = () => {
-    onClaimWords(words, tickets);
+    onClaimWords(words, tickets, isSpecialTicket);
     onClose();
   };
 
@@ -146,9 +147,14 @@ export function GiftBox({ isVisible, boxType, words, tickets = 0, onClose, onCla
                   <div className="text-sm text-muted-foreground mb-3">
                     {words.length}個の7文字以上の単語を獲得！
                     {tickets > 0 && (
-                      <div className="flex items-center justify-center gap-1 mt-1 text-primary font-bold">
-                        <Ticket className="w-4 h-4" />
-                        ルーレットチケット × {tickets}
+                      <div className="flex flex-col items-center gap-1 mt-1 font-bold">
+                        <div className={`flex items-center gap-1 ${isSpecialTicket ? "text-purple-500" : "text-primary"}`}>
+                          <Ticket className="w-4 h-4" />
+                          {isSpecialTicket ? "スペシャルチケット" : "ルーレットチケット"} × {tickets}
+                        </div>
+                        {isSpecialTicket && (
+                          <div className="text-[10px] text-purple-400">報酬が10倍になります！</div>
+                        )}
                       </div>
                     )}
                   </div>
