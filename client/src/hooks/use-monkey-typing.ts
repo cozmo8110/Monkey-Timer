@@ -15,15 +15,36 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   const [attemptsPerSecond, setAttemptsPerSecond] = useState(0);
   const [typingLog, setTypingLog] = useState<string[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
+  const [allTimeFoundWords, setAllTimeFoundWords] = useState<Set<string>>(new Set());
   const [dictionary, setDictionary] = useState<Set<string>>(new Set());
+  const [totalDictionaryCount, setTotalDictionaryCount] = useState(0);
   const [geniusPrediction, setGeniusPrediction] = useState("");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("monkey_found_words");
+    if (saved) {
+      try {
+        setAllTimeFoundWords(new Set(JSON.parse(saved)));
+      } catch (e) {
+        console.error("Failed to parse saved words");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (allTimeFoundWords.size > 0) {
+      localStorage.setItem("monkey_found_words", JSON.stringify(Array.from(allTimeFoundWords)));
+    }
+  }, [allTimeFoundWords]);
 
   useEffect(() => {
     // Load a common English word list
     fetch("https://raw.githubusercontent.com/dwyl/english-words/master/words_dictionary.json")
       .then(res => res.json())
       .then(data => {
-        setDictionary(new Set(Object.keys(data).filter(w => w.length >= 3)));
+        const words = Object.keys(data).filter(w => w.length >= 3);
+        setDictionary(new Set(words));
+        setTotalDictionaryCount(words.length);
       })
       .catch(err => console.error("Failed to load dictionary:", err));
   }, []);
@@ -109,15 +130,29 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
       // Extract real words from the attempt (English words, 3+ chars)
       const words = newAttempt.match(/[a-zA-Z]{3,}/g);
       if (words && dictionary.size > 0) {
-        setFoundWords(prev => {
-          const newWords = words
-            .map(w => w.toLowerCase())
-            .filter(w => dictionary.has(w) && !prev.includes(w));
-          if (newWords.length > 0) {
-            return [...prev, ...newWords].slice(-50);
-          }
-          return prev;
-        });
+        const lowerWords = words.map(w => w.toLowerCase()).filter(w => dictionary.has(w));
+        
+        if (lowerWords.length > 0) {
+          setFoundWords(prev => {
+            const newSessionWords = lowerWords.filter(w => !prev.includes(w));
+            if (newSessionWords.length > 0) {
+              return [...prev, ...newSessionWords].slice(-50);
+            }
+            return prev;
+          });
+
+          setAllTimeFoundWords(prev => {
+            const next = new Set(prev);
+            let changed = false;
+            lowerWords.forEach(w => {
+              if (!next.has(w)) {
+                next.add(w);
+                changed = true;
+              }
+            });
+            return changed ? next : prev;
+          });
+        }
       }
 
       if (match === newAttempt.length && match > 0) {
@@ -224,6 +259,8 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     attemptsPerSecond,
     typingLog,
     foundWords,
+    allTimeFoundWordsCount: allTimeFoundWords.size,
+    totalDictionaryCount,
     start,
     pause,
     reset,
