@@ -6,12 +6,12 @@ import { Ticket, RotateCw, Sparkles, Trophy, Gem, Medal, Award, Crown } from "lu
 import { GIFT_BOX_WORD_COUNTS, type GiftBoxType } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
-const BOX_OPTIONS: { type: GiftBoxType; color: string; icon: any; label: string }[] = [
-  { type: "legendary", color: "text-purple-400", icon: Crown, label: "レジェンダリー" },
-  { type: "diamond", color: "text-cyan-400", icon: Gem, label: "ダイヤモンド" },
-  { type: "gold", color: "text-yellow-400", icon: Trophy, label: "ゴールド" },
-  { type: "silver", color: "text-gray-300", icon: Medal, label: "シルバー" },
-  { type: "bronze", color: "text-orange-400", icon: Award, label: "ブロンズ" },
+const BOX_OPTIONS: { type: GiftBoxType; color: string; bgColor: string; icon: any; label: string }[] = [
+  { type: "legendary", color: "text-purple-400", bgColor: "bg-purple-900/40", icon: Crown, label: "レジェンダリー" },
+  { type: "diamond", color: "text-cyan-400", bgColor: "bg-cyan-900/40", icon: Gem, label: "ダイヤモンド" },
+  { type: "gold", color: "text-yellow-400", bgColor: "bg-yellow-900/40", icon: Trophy, label: "ゴールド" },
+  { type: "silver", color: "text-gray-300", bgColor: "bg-gray-800/40", icon: Medal, label: "シルバー" },
+  { type: "bronze", color: "text-orange-400", bgColor: "bg-orange-900/40", icon: Award, label: "ブロンズ" },
 ];
 
 export default function Roulette({
@@ -38,7 +38,7 @@ export default function Roulette({
     setTimeout(() => {
       setIsSpinning(false);
       useTicket();
-    }, 3000);
+    }, 5000);
   };
 
   return (
@@ -64,23 +64,36 @@ export default function Roulette({
           ref={wheelRef}
           className="w-full h-full rounded-full border-4 md:border-8 border-primary/20 bg-background shadow-[0_0_50px_rgba(var(--primary),0.2)] overflow-hidden relative"
           animate={{ rotate: rotation }}
-          transition={{ duration: 3, ease: [0.12, 0, 0.39, 0] }}
+          transition={{ duration: 5, ease: [0.15, 0, 0.1, 1] }}
         >
           {BOX_OPTIONS.map((opt, i) => {
             const angle = 360 / BOX_OPTIONS.length;
             const rotate = i * angle;
+            // Create a wedge shape for each segment
+            const skew = 90 - angle;
             return (
               <div
                 key={opt.type}
+                className={`absolute top-0 right-0 w-1/2 h-1/2 origin-bottom-left ${opt.bgColor}`}
+                style={{ 
+                  transform: `rotate(${rotate}deg) skewY(${skew}deg)`,
+                  border: "1px solid rgba(255,255,255,0.05)"
+                }}
+              />
+            );
+          })}
+          {BOX_OPTIONS.map((opt, i) => {
+            const angle = 360 / BOX_OPTIONS.length;
+            const rotate = i * angle + (angle / 2);
+            return (
+              <div
+                key={`${opt.type}-content`}
                 className="absolute inset-0 origin-center"
                 style={{ transform: `rotate(${rotate}deg)` }}
               >
-                <div 
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-full bg-border/30"
-                />
                 <div className="absolute top-6 md:top-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 md:gap-2">
-                  <opt.icon className={`w-5 h-5 md:w-8 md:h-8 ${opt.color}`} />
-                  <span className="text-[8px] md:text-[10px] font-bold uppercase tracking-tighter whitespace-nowrap">{opt.label}</span>
+                  <opt.icon className={`w-5 h-5 md:w-8 md:h-8 ${opt.color} drop-shadow-md`} />
+                  <span className="text-[8px] md:text-[10px] font-bold uppercase tracking-tighter whitespace-nowrap text-white drop-shadow-md">{opt.label}</span>
                 </div>
               </div>
             );
