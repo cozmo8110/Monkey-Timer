@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { motion } from "framer-motion";
 import { useMonkeyTyping } from "@/hooks/use-monkey-typing";
 import { useTimer } from "@/hooks/use-timer";
 import { TextInput } from "@/components/text-input";
