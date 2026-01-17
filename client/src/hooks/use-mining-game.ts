@@ -157,10 +157,10 @@ const DEFAULT_GAME_STATE: GameState = {
   completedMissions: [],
   missionProgress: {},
   wordsFoundByLength: {},
-  energy: 10000,
+  energy: 1000,
 };
 
-const MAX_ENERGY = 10000;
+const BASE_MAX_ENERGY = 1000;
 
 export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   const [isRunning, setIsRunning] = useState(false);
@@ -177,6 +177,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const autoMinerRef = useRef<NodeJS.Timeout | null>(null);
+  const autoMinerBufferRef = useRef(0);
   const attemptsInLastSecond = useRef(0);
   const lastSecondRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -256,6 +257,18 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     const radarUpgrade = UPGRADES.find(u => u.id === "wordRadar")!;
     return radarUpgrade.effect(gameState.upgradeLevels.wordRadar || 0);
   }, [gameState.upgradeLevels.wordRadar]);
+
+  const maxEnergy = useMemo(() => {
+    const totalLevels = Object.values(gameState.upgradeLevels).reduce((a, b) => a + b, 0);
+    return BASE_MAX_ENERGY + (totalLevels * 50);
+  }, [gameState.upgradeLevels]);
+
+  const restoreEnergy = useCallback((amount: number = maxEnergy) => {
+    setGameState(prev => ({
+      ...prev,
+      energy: Math.min(maxEnergy, prev.energy + amount)
+    }));
+  }, [maxEnergy]);
 
   const getUpgradeCost = useCallback((upgradeId: string): number => {
     const upgrade = UPGRADES.find(u => u.id === upgradeId);
@@ -362,7 +375,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   }, [currentSpeed, pointMultiplier]);
 
   const mine = useCallback(() => {
-    if (gameState.energy <= 0) {
+    if (isRunning && gameState.energy <= 0) {
       setIsRunning(false);
       return;
     }
@@ -371,10 +384,14 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     
     // Calculate batch size based on 100ms interval (1/10th of per-second speed)
     const effectiveSpeed = isRunning ? currentSpeed : autoMinerSpeed;
-    let batchSize = Math.max(1, Math.floor(effectiveSpeed / 10));
     
-    // Consume energy (1 char = 1 energy) only if manually running
+    // For auto-mining, we use exactly 1/10th of the speed to avoid over-typing
+    // For manual mining, we also use 1/10th.
+    let batchSize = effectiveSpeed / 10;
+    
+    // If it's manual mining, we consume energy and handle floor
     if (isRunning) {
+      batchSize = Math.max(1, Math.floor(batchSize));
       batchSize = Math.min(batchSize, gameState.energy);
       if (batchSize <= 0) return;
 
@@ -382,6 +399,13 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
         ...prev,
         energy: Math.max(0, prev.energy - batchSize)
       }));
+    } else {
+      // Auto-mining: handle fractional characters across calls
+      // to maintain exact average speed
+      autoMinerBufferRef.current += batchSize;
+      if (autoMinerBufferRef.current < 1) return;
+      batchSize = Math.floor(autoMinerBufferRef.current);
+      autoMinerBufferRef.current -= batchSize;
     }
 
     setCurrentText(prev => {
@@ -412,11 +436,11 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
                   
                   awardPointsAndUpdateMissions(word, basePoints, wordRadarBonus);
                   
-                  // Rare chance to find tickets (0.5% for regular, 0.1% for special)
+                  // Rare chance to find tickets (0.1% for regular, 0.02% for special)
                   const ticketRand = Math.random();
-                  if (ticketRand < 0.001) { // 0.1% for SP
+                  if (ticketRand < 0.0002) { // 0.02% for SP
                     if (onTicketFound) onTicketFound(true);
-                  } else if (ticketRand < 0.005) { // 0.5% for Normal
+                  } else if (ticketRand < 0.001) { // 0.1% for Normal
                     if (onTicketFound) onTicketFound(false);
                   }
                   
@@ -443,7 +467,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
 
     setTotalAttempts(prev => prev + batchSize);
     attemptsInLastSecond.current += batchSize;
-  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck, currentSpeed, autoMinerSpeed, isRunning, onTicketFound]);
+  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck, currentSpeed, autoMinerSpeed, isRunning, onTicketFound, gameState.energy]);
 
   const start = useCallback(() => {
     setIsRunning(true);
@@ -470,7 +494,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
       completedMissions: [],
       missionProgress: {},
       wordsFoundByLength: {},
-      energy: MAX_ENERGY,
+      energy: BASE_MAX_ENERGY,
     }));
   }, []);
 
@@ -597,13 +621,8 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     pause,
     reset,
     hardReset,
-    restoreEnergy: (amount: number = MAX_ENERGY) => {
-      setGameState(prev => ({
-        ...prev,
-        energy: Math.min(MAX_ENERGY, prev.energy + amount)
-      }));
-    },
+    restoreEnergy,
     energy: gameState.energy,
-    maxEnergy: MAX_ENERGY,
+    maxEnergy,
   };
 }
