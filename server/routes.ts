@@ -73,22 +73,21 @@ export async function registerRoutes(
 
   app.post("/api/genius-predict", async (req, res) => {
     try {
-      const { targetText } = req.body;
+      const { targetText, feedback } = req.body;
       if (!targetText) {
         return res.status(400).json({ error: "targetText is required" });
       }
 
+      const systemPrompt = `You are a genius monkey who can predict text. Given a target text and feedback on previous attempts, predict the next part. Output ONLY the predicted text, nothing else.`;
+      const userPrompt = `Target text length: ${targetText.length}. First letter: "${targetText[0]}". 
+Previous feedback: ${feedback || "None"}.
+Provide your best prediction for the text.`;
+
       const response = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
-          {
-            role: "system",
-            content: `You are a genius monkey who can predict text. Given a target text, predict what it might be by combining common words and phrases. Output ONLY the predicted text, nothing else. The prediction should be your best guess at what the target text might be based on common patterns and phrases.`
-          },
-          {
-            role: "user",
-            content: `Predict this text (${targetText.length} characters): The first letter is "${targetText[0]}". Give me your best prediction of what this text might be.`
-          }
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
         ],
         max_tokens: 100,
         temperature: 0.7,

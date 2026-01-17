@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 
 export type MonkeyType = "normal" | "baka" | "genius";
 
-const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz ";
 const FULL_KEYBOARD = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;':\",./<>?`~ ";
 
 export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "normal") {
@@ -20,6 +20,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   const lastSecondRef = useRef<NodeJS.Timeout | null>(null);
   const geniusIndexRef = useRef(0);
   const isFetchingRef = useRef(false);
+  const lastFeedbackRef = useRef("");
 
   const generateRandomChar = useCallback(() => {
     if (monkeyType === "normal") {
@@ -44,14 +45,14 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     return matchLength;
   }, []);
 
-  const fetchGeniusPrediction = useCallback(async () => {
+  const fetchGeniusPrediction = useCallback(async (feedback?: string) => {
     if (isFetchingRef.current || !targetText) return;
     isFetchingRef.current = true;
     try {
       const response = await fetch("/api/genius-predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetText }),
+        body: JSON.stringify({ targetText, feedback }),
       });
       if (response.ok) {
         const data = await response.json();
@@ -101,11 +102,18 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         setTotalAttempts((t) => t + 1);
         attemptsInLastSecond.current += 1;
         setMatchedLength(0);
+        
+        if (monkeyType === "genius") {
+          const feedback = `Failed attempt: "${newAttempt}". Correct up to: "${targetText.substring(0, match)}"`;
+          lastFeedbackRef.current = feedback;
+          fetchGeniusPrediction(feedback);
+        }
+        
         geniusIndexRef.current = 0;
         return "";
       }
     });
-  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, monkeyType, geniusPrediction]);
+  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, monkeyType, geniusPrediction, fetchGeniusPrediction]);
 
   const start = useCallback(() => {
     if (!targetText || isCompleted) return;
