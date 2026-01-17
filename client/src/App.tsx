@@ -85,7 +85,10 @@ function App() {
   }, []);
 
   const generateGiftBox = useCallback(() => {
-    if (longWords.length === 0) return;
+    if (longWords.length === 0) {
+      console.warn("Dictionary not loaded yet, cannot generate gift box");
+      return;
+    }
     
     // Random box type with weighted probability (bronze most common, diamond rarest)
     const rand = Math.random();
@@ -206,9 +209,11 @@ function App() {
 
   const handleClaimReward = useCallback((missionId: string) => {
     setDailyMissions(prev => {
+      if (!Array.isArray(prev)) return [];
       const next = prev.map(m => {
         if (m.id === missionId && m.completed && !m.rewardClaimed) {
-          generateGiftBox();
+          // Wrap in setTimeout to avoid state update during render/conflict
+          setTimeout(() => generateGiftBox(), 0);
           return { ...m, rewardClaimed: true };
         }
         return m;

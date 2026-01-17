@@ -17,7 +17,7 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
     onPomodoroWorkCompleteRef.current = onPomodoroWorkComplete;
   }, [onPomodoroWorkComplete]);
 
-  const POMODORO_WORK_TIME = 25 * 60 * 1000; // 25 minutes
+  const POMODORO_WORK_TIME = 1 * 0.1 * 1000; // 25 minutes
   const POMODORO_BREAK_TIME = 5 * 60 * 1000; // 5 minutes
 
   const start = useCallback(() => {
