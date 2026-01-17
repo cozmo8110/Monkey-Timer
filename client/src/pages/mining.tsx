@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UPGRADES, MISSIONS, type Upgrade, type Mission } from "@/hooks/use-mining-game";
 import { 
   Pickaxe, 
   Play, 
@@ -13,37 +16,51 @@ import {
   Sparkles, 
   Zap, 
   BookOpen,
-  Timer
+  Timer,
+  ShoppingBag,
+  Target,
+  Coins,
+  TrendingUp,
+  Award,
+  Check,
+  Lock,
+  Gauge
 } from "lucide-react";
 import { Link } from "wouter";
 
 interface MiningProps {
-  mining: any;
+  mining: ReturnType<typeof import("@/hooks/use-mining-game").useMiningGame>;
 }
 
 export default function Mining({ mining }: MiningProps) {
+  const [activeTab, setActiveTab] = useState("mining");
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="p-2 rounded-full bg-amber-500/20" data-testid="icon-mining-header">
-              <Pickaxe className="w-6 h-6 text-amber-500" />
+              <Pickaxe className="w-5 h-5 text-amber-500" />
             </div>
             <div>
-              <h1 className="text-xl md:text-2xl font-bold tracking-tight" data-testid="app-title">
+              <h1 className="text-lg md:text-xl font-bold tracking-tight" data-testid="app-title">
                 モンキーマイニング
               </h1>
-              <p className="text-xs md:text-sm text-muted-foreground" data-testid="text-subtitle">
-                猿が単語を発掘中...
-              </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 bg-amber-500/10 px-3 py-1.5 rounded-full border border-amber-500/30">
+              <Coins className="w-4 h-4 text-amber-500" />
+              <span className="font-bold text-amber-600 dark:text-amber-400" data-testid="points-display">
+                {mining.points.toLocaleString()}
+              </span>
+            </div>
             <Link href="/">
-              <Button variant="outline" size="sm" className="gap-2" data-testid="link-timer">
+              <Button variant="outline" size="sm" className="gap-1" data-testid="link-timer">
                 <Timer className="w-4 h-4" />
-                タイマーモード
+                <span className="hidden sm:inline">タイマー</span>
               </Button>
             </Link>
             <ThemeToggle />
@@ -51,197 +68,351 @@ export default function Mining({ mining }: MiningProps) {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-8" data-testid="main-content">
-        <div className="space-y-6">
-          <div className="text-center mb-8">
-            <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-description">
-              猿が永遠にキーボードをたたき続けます。偶然生まれる英単語を発掘してコレクションを増やしましょう！
-            </p>
-          </div>
+      <main className="max-w-5xl mx-auto px-4 py-6" data-testid="main-content">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="mining" className="gap-2" data-testid="tab-mining">
+              <Pickaxe className="w-4 h-4" />
+              採掘
+            </TabsTrigger>
+            <TabsTrigger value="shop" className="gap-2" data-testid="tab-shop">
+              <ShoppingBag className="w-4 h-4" />
+              ショップ
+            </TabsTrigger>
+            <TabsTrigger value="missions" className="gap-2" data-testid="tab-missions">
+              <Target className="w-4 h-4" />
+              ミッション
+            </TabsTrigger>
+          </TabsList>
 
-          <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/30" data-testid="mining-control-card">
-            <div className="flex flex-col items-center gap-6">
-              <div className="relative">
-                <motion.div
-                  animate={mining.isRunning ? { rotate: [0, -10, 10, -10, 0] } : {}}
-                  transition={{ duration: 0.3, repeat: Infinity }}
-                  className="p-6 rounded-full bg-amber-500/20"
-                >
-                  <Pickaxe className="w-16 h-16 text-amber-500" />
-                </motion.div>
-                <AnimatePresence>
-                  {mining.recentlyFound && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 0, scale: 0.5 }}
-                      animate={{ opacity: 1, y: -60, scale: 1.2 }}
-                      exit={{ opacity: 0, y: -100 }}
-                      className="absolute left-1/2 -translate-x-1/2 top-0"
-                    >
-                      <Badge variant="default" className="bg-green-500 text-white font-bold text-lg px-3 py-1">
-                        {mining.recentlyFound}
-                      </Badge>
-                    </motion.div>
+          <TabsContent value="mining" className="space-y-6">
+            <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/30" data-testid="mining-control-card">
+              <div className="flex flex-col items-center gap-5">
+                <div className="relative">
+                  <motion.div
+                    animate={mining.isRunning ? { rotate: [0, -10, 10, -10, 0] } : {}}
+                    transition={{ duration: 0.3, repeat: Infinity }}
+                    className="p-5 rounded-full bg-amber-500/20"
+                  >
+                    <Pickaxe className="w-12 h-12 text-amber-500" />
+                  </motion.div>
+                  <AnimatePresence>
+                    {mining.recentlyFound && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 0, scale: 0.5 }}
+                        animate={{ opacity: 1, y: -50, scale: 1.1 }}
+                        exit={{ opacity: 0, y: -80 }}
+                        className="absolute left-1/2 -translate-x-1/2 top-0 whitespace-nowrap"
+                      >
+                        <Badge variant="default" className="bg-green-500 text-white font-bold px-2 py-1">
+                          {mining.recentlyFound.word} +{mining.recentlyFound.points}
+                        </Badge>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <AnimatePresence>
+                    {mining.newMissionComplete && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.5 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.5 }}
+                        className="absolute -right-20 top-0 whitespace-nowrap"
+                      >
+                        <Badge variant="default" className="bg-purple-500 text-white font-bold px-2 py-1 gap-1">
+                          <Award className="w-3 h-3" />
+                          ミッション完了!
+                        </Badge>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <div className="font-mono text-lg md:text-xl tracking-wider text-center min-h-[2.5rem] flex items-center bg-background/30 px-4 py-2 rounded border border-amber-500/20" data-testid="mining-current-text">
+                  {mining.currentText || "---"}
+                </div>
+
+                <div className="flex gap-3">
+                  {!mining.isRunning ? (
+                    <Button size="lg" onClick={mining.start} className="gap-2" data-testid="button-start-mining">
+                      <Play className="w-4 h-4" />
+                      採掘開始
+                    </Button>
+                  ) : (
+                    <Button size="lg" variant="outline" onClick={mining.pause} className="gap-2" data-testid="button-pause-mining">
+                      <Pause className="w-4 h-4" />
+                      一時停止
+                    </Button>
                   )}
-                </AnimatePresence>
-              </div>
-
-              <div className="font-mono text-xl md:text-2xl tracking-wider text-center min-h-[3rem] flex items-center bg-background/30 px-4 py-2 rounded border border-amber-500/20 max-w-full overflow-hidden" data-testid="mining-current-text">
-                {mining.currentText || "---"}
-              </div>
-
-              <div className="flex gap-4">
-                {!mining.isRunning ? (
-                  <Button size="lg" onClick={mining.start} className="gap-2" data-testid="button-start-mining">
-                    <Play className="w-5 h-5" />
-                    マイニング開始
+                  <Button size="icon" variant="ghost" onClick={mining.reset} data-testid="button-reset-mining">
+                    <RotateCcw className="w-4 h-4" />
                   </Button>
-                ) : (
-                  <Button size="lg" variant="outline" onClick={mining.pause} className="gap-2" data-testid="button-pause-mining">
-                    <Pause className="w-5 h-5" />
-                    一時停止
-                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 w-full text-center">
+                  <div className="p-3 rounded-lg bg-background/50">
+                    <div className="text-xl font-bold text-amber-500">{mining.miningSpeed}</div>
+                    <div className="text-[10px] text-muted-foreground">文字/秒</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-background/50">
+                    <div className="text-xl font-bold text-primary">{mining.currentSpeed}</div>
+                    <div className="text-[10px] text-muted-foreground">最大速度</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-background/50">
+                    <div className="text-xl font-bold text-green-500">{mining.wordsMinedSession.length}</div>
+                    <div className="text-[10px] text-muted-foreground">今回発掘</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-background/50">
+                    <div className="text-xl font-bold text-blue-500">{mining.allTimeFoundWordsCount}</div>
+                    <div className="text-[10px] text-muted-foreground">累計単語</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-background/50 col-span-2 md:col-span-1">
+                    <div className="text-xl font-bold text-purple-500">{mining.pointMultiplier.toFixed(1)}x</div>
+                    <div className="text-[10px] text-muted-foreground">倍率</div>
+                  </div>
+                </div>
+
+                {mining.autoMinerSpeed > 0 && !mining.isRunning && (
+                  <div className="text-sm text-muted-foreground flex items-center gap-2">
+                    <Gauge className="w-4 h-4 text-green-500 animate-pulse" />
+                    オート採掘中: {mining.autoMinerSpeed}文字/秒
+                  </div>
                 )}
-                <Button size="lg" variant="ghost" onClick={mining.reset} className="gap-2" data-testid="button-reset-mining">
-                  <RotateCcw className="w-5 h-5" />
-                </Button>
               </div>
+            </Card>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full text-center">
-                <div className="p-4 rounded-lg bg-background/50">
-                  <div className="text-2xl font-bold text-amber-500">{mining.miningSpeed}</div>
-                  <div className="text-xs text-muted-foreground">発掘速度/秒</div>
-                </div>
-                <div className="p-4 rounded-lg bg-background/50">
-                  <div className="text-2xl font-bold text-primary">{mining.totalAttempts.toLocaleString()}</div>
-                  <div className="text-xs text-muted-foreground">総試行回数</div>
-                </div>
-                <div className="p-4 rounded-lg bg-background/50">
-                  <div className="text-2xl font-bold text-green-500">{mining.wordsMinedSession.length}</div>
-                  <div className="text-xs text-muted-foreground">今回発掘</div>
-                </div>
-                <div className="p-4 rounded-lg bg-background/50">
-                  <div className="text-2xl font-bold text-blue-500">{mining.allTimeFoundWordsCount}</div>
-                  <div className="text-xs text-muted-foreground">累計単語数</div>
-                </div>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card className="p-4" data-testid="session-words-card">
+                <h3 className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
+                  <Zap className="w-4 h-4" />
+                  今回発掘した単語
+                </h3>
+                <ScrollArea className="h-32 rounded-md border border-border p-3 bg-muted/20">
+                  <div className="flex flex-wrap gap-1.5" data-testid="session-words-content">
+                    {mining.wordsMinedSession.length === 0 ? (
+                      <span className="text-muted-foreground italic text-sm">まだ単語は見つかっていません</span>
+                    ) : (
+                      mining.wordsMinedSession.slice(0, 30).map((word: string, i: number) => (
+                        <Badge key={`${i}-${word}`} variant="outline" className="bg-background text-xs">
+                          {word}
+                        </Badge>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </Card>
+
+              <Card className="p-4" data-testid="recent-discoveries-card">
+                <h3 className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  全期間の発見
+                </h3>
+                <ScrollArea className="h-32 rounded-md border border-border p-3 bg-muted/20">
+                  <div className="flex flex-wrap gap-1.5" data-testid="all-time-words-content">
+                    {mining.allTimeFoundWords.length === 0 ? (
+                      <span className="text-muted-foreground italic text-sm">まだ単語は見つかっていません</span>
+                    ) : (
+                      mining.allTimeFoundWords.slice(-30).reverse().map((word: string, i: number) => (
+                        <Badge key={`${i}-${word}`} variant="secondary" className="text-xs">
+                          {word}
+                        </Badge>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </Card>
             </div>
-          </Card>
 
-          <Card className="bg-primary/5 border-primary/20 overflow-hidden" data-testid="word-collection-card">
-            <CardContent className="p-6">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-primary/10">
-                    <BookOpen className="w-8 h-8 text-primary" />
+            <Card className="bg-primary/5 border-primary/20" data-testid="word-collection-card">
+              <CardContent className="p-4">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <BookOpen className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-bold">単語図鑑</h2>
+                      <p className="text-xs text-muted-foreground">
+                        {mining.allTimeFoundWordsCount} / {mining.totalDictionaryCount} 単語発見
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-xl font-bold flex items-center gap-2">
-                      単語図鑑
-                      <Badge variant="outline" className="ml-2 font-mono">
-                        {mining.allTimeFoundWordsCount} / {mining.totalDictionaryCount}
-                      </Badge>
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                      猿がこれまでに発見した実在する英単語のコレクション
-                    </p>
+                  <div className="w-full md:w-48 space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span>コンプリート率</span>
+                      <span>{((mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100).toFixed(3)}%</span>
+                    </div>
+                    <Progress value={(mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100} className="h-1.5" />
                   </div>
                 </div>
-                <div className="w-full md:w-64 space-y-2">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span>コンプリート率</span>
-                    <span>{((mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100).toFixed(4)}%</span>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="shop" className="space-y-4">
+            <Card className="p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border-purple-500/30">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ShoppingBag className="w-8 h-8 text-purple-500" />
+                  <div>
+                    <h2 className="text-lg font-bold">アップグレードショップ</h2>
+                    <p className="text-sm text-muted-foreground">ポイントを使って採掘を強化しよう</p>
                   </div>
-                  <Progress value={(mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100} className="h-2" />
+                </div>
+                <div className="flex items-center gap-2 bg-amber-500/20 px-4 py-2 rounded-full">
+                  <Coins className="w-5 h-5 text-amber-500" />
+                  <span className="font-bold text-xl text-amber-600 dark:text-amber-400">
+                    {mining.points.toLocaleString()}
+                  </span>
                 </div>
               </div>
+            </Card>
 
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                {[2, 3, 4, 5, 6, "7+"].map((len) => {
-                  const isPlus = len === "7+";
-                  const foundCount = mining.allTimeFoundWords.filter((w: string) => isPlus ? w.length >= 7 : w.length === len).length;
-                  const totalCount = mining.dictionary.filter((w: string) => isPlus ? w.length >= 7 : w.length === (len as number)).length;
-                  const percentage = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {UPGRADES.map((upgrade) => {
+                const currentLevel = mining.upgradeLevels[upgrade.id] || 0;
+                const cost = mining.getUpgradeCost(upgrade.id);
+                const canAfford = mining.canAffordUpgrade(upgrade.id);
+                const isMaxLevel = currentLevel >= upgrade.maxLevel;
 
-                  return (
-                    <div key={len.toString()} className="space-y-1">
-                      <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                        <span>{len}文字</span>
-                        <span>{foundCount} / {totalCount}</span>
+                return (
+                  <Card key={upgrade.id} className={`p-4 transition-all ${canAfford && !isMaxLevel ? 'hover-elevate cursor-pointer border-green-500/50' : ''}`} data-testid={`upgrade-${upgrade.id}`}>
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <h3 className="font-bold flex items-center gap-2">
+                          {upgrade.name}
+                          <Badge variant="outline" className="text-xs">
+                            Lv.{currentLevel} / {upgrade.maxLevel}
+                          </Badge>
+                        </h3>
+                        <p className="text-sm text-muted-foreground">{upgrade.description}</p>
                       </div>
-                      <Progress value={percentage} className="h-1" />
-                      <div className="text-[10px] text-right text-muted-foreground/70">
-                        {percentage.toFixed(2)}%
+                      <div className="text-right">
+                        <div className="text-xs text-muted-foreground">現在の効果</div>
+                        <div className="font-bold text-primary">{upgrade.effectDescription(currentLevel)}</div>
                       </div>
                     </div>
-                  );
-                })}
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="text-sm">
+                        {!isMaxLevel && (
+                          <>
+                            <span className="text-muted-foreground">次のレベル: </span>
+                            <span className="font-medium text-green-600 dark:text-green-400">
+                              {upgrade.effectDescription(currentLevel + 1)}
+                            </span>
+                          </>
+                        )}
+                        {isMaxLevel && <span className="text-amber-500 font-medium">最大レベル達成!</span>}
+                      </div>
+                      <Button
+                        size="sm"
+                        disabled={!canAfford || isMaxLevel}
+                        onClick={() => mining.purchaseUpgrade(upgrade.id)}
+                        className="gap-1"
+                        data-testid={`button-buy-${upgrade.id}`}
+                      >
+                        {isMaxLevel ? (
+                          <Check className="w-4 h-4" />
+                        ) : (
+                          <>
+                            <Coins className="w-3 h-3" />
+                            {cost.toLocaleString()}
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                    
+                    <Progress value={(currentLevel / upgrade.maxLevel) * 100} className="h-1 mt-3" />
+                  </Card>
+                );
+              })}
+            </div>
+
+            <Card className="p-4 bg-muted/30">
+              <h3 className="font-medium mb-2 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                ポイント獲得表
+              </h3>
+              <div className="grid grid-cols-4 md:grid-cols-9 gap-2 text-center text-sm">
+                {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(len => (
+                  <div key={len} className="p-2 rounded bg-background">
+                    <div className="font-bold">{len}文字</div>
+                    <div className="text-muted-foreground text-xs">
+                      +{len === 2 ? 1 : len === 3 ? 3 : len === 4 ? 10 : len === 5 ? 25 : len === 6 ? 50 : len === 7 ? 100 : len === 8 ? 200 : len === 9 ? 400 : 800}pt
+                    </div>
+                  </div>
+                ))}
               </div>
-            </CardContent>
-          </Card>
+            </Card>
+          </TabsContent>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="p-6" data-testid="session-words-card">
-              <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
-                <Zap className="w-4 h-4" />
-                今回発掘した単語
-              </h3>
-              <ScrollArea className="h-48 rounded-md border border-border p-4 bg-muted/20">
-                <div className="flex flex-wrap gap-2" data-testid="session-words-content">
-                  {mining.wordsMinedSession.length === 0 ? (
-                    <span className="text-muted-foreground italic">まだ単語は見つかっていません</span>
-                  ) : (
-                    mining.wordsMinedSession.map((word: string, i: number) => (
-                      <motion.div
-                        key={`${i}-${word}`}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                      >
-                        <Badge variant="outline" className="bg-background">
-                          {word}
-                        </Badge>
-                      </motion.div>
-                    ))
-                  )}
+          <TabsContent value="missions" className="space-y-4">
+            <Card className="p-4 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border-blue-500/30">
+              <div className="flex items-center gap-3">
+                <Target className="w-8 h-8 text-blue-500" />
+                <div>
+                  <h2 className="text-lg font-bold">ミッション</h2>
+                  <p className="text-sm text-muted-foreground">
+                    達成: {mining.completedMissions.length} / {MISSIONS.length}
+                  </p>
                 </div>
-              </ScrollArea>
+              </div>
             </Card>
 
-            <Card className="p-6" data-testid="recent-discoveries-card">
-              <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
-                <Sparkles className="w-4 h-4" />
-                最近の発見 (全期間)
-              </h3>
-              <ScrollArea className="h-48 rounded-md border border-border p-4 bg-muted/20">
-                <div className="flex flex-wrap gap-2" data-testid="all-time-words-content">
-                  {mining.allTimeFoundWords.length === 0 ? (
-                    <span className="text-muted-foreground italic">まだ単語は見つかっていません</span>
-                  ) : (
-                    mining.allTimeFoundWords.slice(-50).reverse().map((word: string, i: number) => (
-                      <motion.div
-                        key={`${i}-${word}`}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                      >
-                        <Badge variant="secondary">
-                          {word}
-                        </Badge>
-                      </motion.div>
-                    ))
-                  )}
-                </div>
-              </ScrollArea>
-            </Card>
-          </div>
-        </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {MISSIONS.map((mission) => {
+                const isCompleted = mining.completedMissions.includes(mission.id);
+                const progress = mining.missionProgress[mission.id] || 0;
+                const progressPercent = Math.min((progress / mission.target) * 100, 100);
+
+                return (
+                  <Card 
+                    key={mission.id} 
+                    className={`p-4 transition-all ${isCompleted ? 'bg-green-500/10 border-green-500/30' : ''}`}
+                    data-testid={`mission-${mission.id}`}
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="flex items-center gap-2">
+                        {isCompleted ? (
+                          <Check className="w-5 h-5 text-green-500" />
+                        ) : (
+                          <Target className="w-5 h-5 text-muted-foreground" />
+                        )}
+                        <div>
+                          <h3 className={`font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
+                            {mission.name}
+                          </h3>
+                          <p className="text-xs text-muted-foreground">{mission.description}</p>
+                        </div>
+                      </div>
+                      <Badge variant={isCompleted ? "default" : "outline"} className={isCompleted ? "bg-green-500" : ""}>
+                        <Coins className="w-3 h-3 mr-1" />
+                        {mission.reward}
+                      </Badge>
+                    </div>
+                    
+                    {!isCompleted && (
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>進捗</span>
+                          <span>{Math.min(progress, mission.target)} / {mission.target}</span>
+                        </div>
+                        <Progress value={progressPercent} className="h-1.5" />
+                      </div>
+                    )}
+                    
+                    {isCompleted && (
+                      <div className="text-xs text-green-600 dark:text-green-400 font-medium mt-1">
+                        完了済み
+                      </div>
+                    )}
+                  </Card>
+                );
+              })}
+            </div>
+          </TabsContent>
+        </Tabs>
       </main>
-
-      <footer className="border-t border-border mt-12">
-        <div className="max-w-4xl mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
-          <p data-testid="text-footer">
-            猿がランダムにタイピングして単語を発掘します。どこまでコンプリートできるかな？
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }
