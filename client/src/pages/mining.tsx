@@ -29,7 +29,8 @@ import {
   Gem,
   Brain,
   Banana,
-  ZapIcon
+  ZapIcon,
+  Trash2
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -56,6 +57,16 @@ export default function Mining({ mining }: MiningProps) {
           </div>
           
           <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-destructive gap-1"
+              onClick={mining.hardReset}
+              data-testid="button-hard-reset"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span className="hidden sm:inline">リセット</span>
+            </Button>
             <div className="flex items-center gap-2 bg-amber-500/10 px-3 py-1.5 rounded-full border border-amber-500/30">
               <Coins className="w-4 h-4 text-amber-500" />
               <span className="font-bold text-amber-600 dark:text-amber-400" data-testid="points-display">

@@ -425,6 +425,15 @@ export function useMiningGame() {
     attemptsInLastSecond.current = 0;
   }, []);
 
+  const hardReset = useCallback(() => {
+    if (confirm("全てのゲームデータ（所持ポイント、強化、ミッション進捗、発見した単語）を完全に消去しますか？この操作は取り消せません。")) {
+      localStorage.removeItem("monkey_found_words");
+      localStorage.removeItem("mining_game_state");
+      // Page reload is the simplest way to clear all state and re-initialize from defaults
+      window.location.reload();
+    }
+  }, []);
+
   // Main mining interval
   useEffect(() => {
     if (isRunning) {
@@ -534,5 +543,6 @@ export function useMiningGame() {
     start,
     pause,
     reset,
+    hardReset,
   };
 }
