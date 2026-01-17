@@ -121,28 +121,32 @@ export default function Home({
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant={timer.mode === "normal" ? "default" : "outline"}
-              size="sm"
+          <div className="flex items-center bg-muted p-1 rounded-lg">
+            <button
               onClick={() => timer.mode !== "normal" && timer.toggleMode()}
               disabled={monkey.isRunning}
-              className="gap-2"
-              data-testid="button-mode-normal"
+              className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${
+                timer.mode === "normal"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
             >
-              通常モード
-            </Button>
-            <Button
-              variant={timer.mode === "pomodoro" ? "default" : "outline"}
-              size="sm"
+              通常
+            </button>
+            <button
               onClick={() => timer.mode !== "pomodoro" && timer.toggleMode()}
               disabled={monkey.isRunning}
-              className="gap-2"
-              data-testid="button-mode-pomodoro"
+              className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all flex items-center gap-2 ${
+                timer.mode === "pomodoro"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
             >
-              <Clock className="w-4 h-4" />
+              <Clock className="w-3.5 h-3.5" />
               ポモドーロ
-            </Button>
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
             <ThemeToggle />
           </div>
         </div>
@@ -158,78 +162,73 @@ export default function Home({
             </p>
           </div>
 
-          <TextInput
-            value={targetText}
-            onChange={handleTextChange}
-            onClear={handleClearText}
-            disabled={monkey.isRunning}
-            placeholder={timer.mode === "pomodoro" ? "目標（任意）を入力して、猿と一緒に集中しましょう" : "目標テキストを入力してください"}
-          />
+          <div className="flex flex-col items-center gap-8 py-12">
+            <div className="w-full max-w-2xl space-y-8">
+              <div className="space-y-4">
+                <TimerDisplay
+                  formattedTime={timer.formattedTime}
+                  isRunning={monkey.isRunning}
+                  onStart={handleStart}
+                  onPause={handlePause}
+                  onReset={handleReset}
+                  disabled={timer.mode !== "pomodoro" && !targetText.trim()}
+                />
+                {timer.mode === "pomodoro" && (
+                  <div className="flex justify-center">
+                    <Badge variant="outline" className={`px-4 py-1 text-base font-semibold border-2 ${
+                      timer.pomodoroState === "work" 
+                        ? "text-primary border-primary/20 bg-primary/5" 
+                        : "text-green-600 border-green-200 bg-green-50 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/30"
+                    }`}>
+                      {timer.pomodoroState === "work" ? "集中フェーズ (25分)" : "休憩フェーズ (5分)"}
+                    </Badge>
+                  </div>
+                )}
+              </div>
 
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-6">
-              <TimerDisplay
-                formattedTime={timer.formattedTime}
-                isRunning={monkey.isRunning}
-                onStart={handleStart}
-                onPause={handlePause}
-                onReset={handleReset}
-                disabled={timer.mode !== "pomodoro" && !targetText.trim()}
+              <TextInput
+                value={targetText}
+                onChange={handleTextChange}
+                onClear={handleClearText}
+                disabled={monkey.isRunning}
+                placeholder={timer.mode === "pomodoro" ? "集中したい目標をメモ（任意）" : "猿に打たせるテキストを入力..."}
               />
-              {timer.mode === "pomodoro" && (
-                <div className="text-center">
-                  <Badge variant="secondary" className="px-3 py-1">
-                    {timer.pomodoroState === "work" ? "集中フェーズ (25分)" : "休憩フェーズ (5分)"}
-                  </Badge>
-                </div>
-              )}
-              <Card className="p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
-                <div className="flex flex-col items-center justify-center space-y-4">
-                  <div className="text-sm font-medium text-muted-foreground">猿が猛烈にタイピング中...</div>
-                  <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border bg-muted/10 flex items-center justify-center">
-                    <motion.div
-                      animate={monkey.isRunning ? {
-                        y: [0, -15, 0],
-                        scale: [1, 1.2, 1],
-                        rotate: [0, -5, 5, -5, 0],
-                        filter: ["brightness(1)", "brightness(1.5)", "brightness(1)"]
-                      } : {
-                        y: [0, -5, 0]
-                      }}
-                      transition={{ 
-                        duration: monkey.isRunning ? 0.1 : 2, 
-                        repeat: Infinity 
-                      }}
-                      className="flex flex-col items-center gap-2"
-                    >
-                      <span className={`text-8xl select-none ${monkey.isRunning ? 'animate-bounce' : ''}`} role="img" aria-label="monkey">
-                        {monkey.isRunning ? "🐵" : "🐵"}
-                      </span>
-                      <span className={`text-sm font-bold ${monkey.isRunning ? 'text-primary' : 'text-muted-foreground'}`}>
-                        {monkey.isRunning ? "爆速タイピング中！！！" : "待機中..."}
-                      </span>
-                    </motion.div>
-                  </div>
-                  <div className="flex gap-1">
-                    {[1, 2, 3].map((i) => (
-                      <motion.div
-                        key={i}
-                        animate={monkey.isRunning ? {
-                          y: [0, -10, 0],
-                        } : {}}
-                        transition={{ duration: 0.2, repeat: Infinity, delay: i * 0.1 }}
-                        className="w-8 h-2 bg-primary/20 rounded-full"
-                      />
-                    ))}
-                  </div>
-                </div>
-              </Card>
             </div>
-            <EstimatedTime
-              targetText={targetText}
-              attemptsPerSecond={monkey.attemptsPerSecond}
-            />
+
+            <Card className="w-full max-w-md p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
+              <div className="flex flex-col items-center justify-center space-y-4">
+                <div className="relative w-full aspect-square max-w-[200px] flex items-center justify-center">
+                  <motion.div
+                    animate={monkey.isRunning ? {
+                      y: [0, -10, 0],
+                      scale: [1, 1.05, 1],
+                      rotate: [0, -2, 2, -2, 0],
+                    } : {
+                      y: [0, -2, 0]
+                    }}
+                    transition={{ 
+                      duration: monkey.isRunning ? 0.2 : 2, 
+                      repeat: Infinity 
+                    }}
+                    className="flex flex-col items-center gap-2"
+                  >
+                    <span className="text-9xl select-none" role="img" aria-label="monkey">
+                      🐵
+                    </span>
+                  </motion.div>
+                </div>
+                <div className="text-center space-y-1">
+                  <div className={`text-lg font-bold ${monkey.isRunning ? 'text-primary animate-pulse' : 'text-muted-foreground'}`}>
+                    {monkey.isRunning ? "爆速タイピング中！" : "準備中..."}
+                  </div>
+                  {monkey.attemptsPerSecond > 0 && (
+                    <div className="text-xs text-muted-foreground font-mono">
+                      {monkey.attemptsPerSecond.toLocaleString()} keys/s
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Card>
           </div>
 
           <MonkeyDisplay

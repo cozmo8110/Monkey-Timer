@@ -21,27 +21,26 @@ export function TimerDisplay({
   disabled = false,
 }: TimerDisplayProps) {
   return (
-    <Card className="p-6 text-center" data-testid="timer-display">
-      <h3 className="text-sm font-medium text-muted-foreground mb-2" data-testid="label-elapsed-time">経過時間</h3>
+    <div className="text-center space-y-4" data-testid="timer-display">
       <motion.div
         key={formattedTime}
-        initial={{ scale: 0.95 }}
-        animate={{ scale: 1 }}
-        className="font-mono text-4xl md:text-5xl font-bold tracking-wider mb-4"
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="font-mono text-7xl md:text-9xl font-black tracking-tighter tabular-nums text-primary drop-shadow-sm"
         data-testid="timer-value"
       >
         {formattedTime}
       </motion.div>
-      <div className="flex justify-center gap-2">
+      <div className="flex justify-center items-center gap-4">
         {!isRunning ? (
           <Button
             onClick={onStart}
             disabled={disabled}
             size="lg"
-            className="gap-2"
+            className="h-16 px-8 text-xl rounded-full gap-3 shadow-lg hover:scale-105 transition-transform"
             data-testid="button-start"
           >
-            <Play className="w-4 h-4" />
+            <Play className="w-6 h-6 fill-current" />
             開始
           </Button>
         ) : (
@@ -49,10 +48,10 @@ export function TimerDisplay({
             onClick={onPause}
             variant="secondary"
             size="lg"
-            className="gap-2"
+            className="h-16 px-8 text-xl rounded-full gap-3 shadow-md hover:scale-105 transition-transform"
             data-testid="button-pause"
           >
-            <Pause className="w-4 h-4" />
+            <Pause className="w-6 h-6 fill-current" />
             一時停止
           </Button>
         )}
@@ -60,11 +59,12 @@ export function TimerDisplay({
           onClick={onReset}
           variant="outline"
           size="icon"
+          className="h-14 w-14 rounded-full border-2 hover:bg-destructive/10 hover:text-destructive hover:border-destructive transition-colors"
           data-testid="button-reset"
         >
-          <RotateCcw className="w-4 h-4" />
+          <RotateCcw className="w-6 h-6" />
         </Button>
       </div>
-    </Card>
+    </div>
   );
 }

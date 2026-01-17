@@ -57,7 +57,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   const lastFeedbackRef = useRef("");
 
   const generateRandomChar = useCallback(() => {
-    if (monkeyType === "normal") {
+    if (monkeyType === "normal" || monkeyType === "pomodoro") {
       return LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
     } else if (monkeyType === "baka") {
       return FULL_KEYBOARD[Math.floor(Math.random() * FULL_KEYBOARD.length)];
@@ -105,7 +105,11 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   }, [targetText, matchedLength]);
 
   const typeNextBatch = useCallback(() => {
-    if (!targetText || isCompleted || isPausedByPomodoro) return;
+    // In pomodoro mode, only type during work sessions
+    if (monkeyType === "pomodoro" && isPausedByPomodoro) return;
+    
+    if (!targetText && monkeyType !== "pomodoro") return;
+    if (isCompleted) return;
 
     // Type 10 characters per batch to increase perceived speed and reduce React updates
     const batchSize = 10;
@@ -117,12 +121,13 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
       for (let b = 0; b < batchSize; b++) {
         let currentBatchAttempt = "";
-        for (let i = 0; i < targetText.length; i++) {
+        const effectiveTarget = targetText || "dummy text to keep monkey typing";
+        for (let i = 0; i < effectiveTarget.length; i++) {
           const char = generateRandomChar();
           currentBatchAttempt += char;
         }
 
-        const match = checkMatch(currentBatchAttempt, targetText);
+        const match = targetText ? checkMatch(currentBatchAttempt, targetText) : 0;
         
         // Extract real words from the attempt
         const words = currentBatchAttempt.match(/[a-zA-Z]{2,}/g);
@@ -143,7 +148,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
           }
         }
 
-        if (match === targetText.length) {
+        if (targetText && match === targetText.length) {
           setIsCompleted(true);
           setIsRunning(false);
           foundMatch = true;
@@ -161,23 +166,25 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
       setTotalAttempts((t) => t + batchSize);
       attemptsInLastSecond.current += batchSize;
       
-      if (!foundMatch) {
-        setMatchedLength(finalMatchLength);
-        if (finalMatchLength > longestMatch) {
-          setLongestMatch(finalMatchLength);
+      if (targetText) {
+        if (!foundMatch) {
+          setMatchedLength(finalMatchLength);
+          if (finalMatchLength > longestMatch) {
+            setLongestMatch(finalMatchLength);
+          }
+        } else {
+          setMatchedLength(targetText.length);
+          setLongestMatch(targetText.length);
         }
-      } else {
-        setMatchedLength(targetText.length);
-        setLongestMatch(targetText.length);
       }
 
       // Visual log update (just one char from the last batch for performance)
-      const logChar = newAttempt[Math.floor(Math.random() * newAttempt.length)];
+      const logChar = newAttempt[Math.floor(Math.random() * newAttempt.length)] || generateRandomChar();
       setTypingLog((prevLog) => [logChar, ...prevLog].slice(0, 50));
 
       return foundMatch ? newAttempt : "";
     });
-  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, dictionary]);
+  }, [targetText, monkeyType, isPausedByPomodoro, generateRandomChar, checkMatch, longestMatch, isCompleted, dictionary]);
 
   const start = useCallback(() => {
     if (!targetText || isCompleted) return;
