@@ -112,12 +112,27 @@ export default function Home({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/mining">
-              <Button variant="outline" size="sm" className="gap-2" data-testid="link-mining">
-                <Pickaxe className="w-4 h-4" />
-                マイニングモード
-              </Button>
-            </Link>
+            <Button
+              variant={timer.mode === "normal" ? "default" : "outline"}
+              size="sm"
+              onClick={() => timer.mode !== "normal" && timer.toggleMode()}
+              disabled={monkey.isRunning}
+              className="gap-2"
+              data-testid="button-mode-normal"
+            >
+              通常モード
+            </Button>
+            <Button
+              variant={timer.mode === "pomodoro" ? "default" : "outline"}
+              size="sm"
+              onClick={() => timer.mode !== "pomodoro" && timer.toggleMode()}
+              disabled={monkey.isRunning}
+              className="gap-2"
+              data-testid="button-mode-pomodoro"
+            >
+              <Clock className="w-4 h-4" />
+              ポモドーロ
+            </Button>
             <ThemeToggle />
           </div>
         </div>
@@ -181,39 +196,13 @@ export default function Home({
                 onReset={handleReset}
                 disabled={!targetText.trim()}
               />
-              <Card className="p-4 bg-muted/30">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" />
-                    <span className="text-sm font-medium">タイマーモード</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant={timer.mode === "normal" ? "default" : "outline"}
-                      onClick={() => timer.mode !== "normal" && timer.toggleMode()}
-                      disabled={monkey.isRunning}
-                    >
-                      通常
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={timer.mode === "pomodoro" ? "default" : "outline"}
-                      onClick={() => timer.mode !== "pomodoro" && timer.toggleMode()}
-                      disabled={monkey.isRunning}
-                    >
-                      ポモドーロ
-                    </Button>
-                  </div>
+              {timer.mode === "pomodoro" && (
+                <div className="text-center">
+                  <Badge variant="secondary" className="px-3 py-1">
+                    {timer.pomodoroState === "work" ? "集中フェーズ (25分)" : "休憩フェーズ (5分)"}
+                  </Badge>
                 </div>
-                {timer.mode === "pomodoro" && (
-                  <div className="mt-2 text-center">
-                    <Badge variant="secondary" className="px-3 py-1">
-                      {timer.pomodoroState === "work" ? "作業フェーズ (25分)" : "休憩フェーズ (5分)"}
-                    </Badge>
-                  </div>
-                )}
-              </Card>
+              )}
               <Card className="p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
                 <div className="flex flex-col items-center justify-center space-y-4">
                   <div className="text-sm font-medium text-muted-foreground">猿が猛烈にタイピング中...</div>
