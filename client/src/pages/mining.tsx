@@ -26,7 +26,10 @@ import {
   Lock,
   Gauge,
   Keyboard,
-  Gem
+  Gem,
+  Brain,
+  Banana,
+  ZapIcon
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -88,19 +91,15 @@ export default function Mining({ mining }: MiningProps) {
           </TabsList>
 
           <TabsContent value="mining" className="space-y-6">
-            <Card className={`p-6 border-amber-500/30 transition-all duration-500 ${mining.keyboardVariant === 'diamond' ? 'bg-gradient-to-br from-blue-500/20 via-cyan-400/20 to-indigo-500/20 border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.3)]' : 'bg-gradient-to-br from-amber-500/10 to-orange-500/10'}`} data-testid="mining-control-card">
+            <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/30" data-testid="mining-control-card">
               <div className="flex flex-col items-center gap-5">
                 <div className="relative">
                   <motion.div
                     animate={mining.isRunning ? { rotate: [0, -10, 10, -10, 0] } : {}}
                     transition={{ duration: 0.3, repeat: Infinity }}
-                    className={`p-5 rounded-full ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-500/20' : 'bg-amber-500/20'}`}
+                    className="p-5 rounded-full bg-amber-500/20"
                   >
-                    {mining.keyboardVariant === 'diamond' ? (
-                      <Gem className="w-12 h-12 text-cyan-400 animate-pulse" />
-                    ) : (
-                      <Pickaxe className="w-12 h-12 text-amber-500" />
-                    )}
+                    <Pickaxe className="w-12 h-12 text-amber-500" />
                   </motion.div>
                   <AnimatePresence>
                     {mining.recentlyFound && (
@@ -133,18 +132,18 @@ export default function Mining({ mining }: MiningProps) {
                   </AnimatePresence>
                 </div>
 
-                <div className={`font-mono text-lg md:text-xl tracking-wider text-center min-h-[2.5rem] flex items-center px-4 py-2 rounded border transition-colors ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/40 border-cyan-400/40 text-cyan-300' : 'bg-background/30 border-amber-500/20'}`} data-testid="mining-current-text">
+                <div className="font-mono text-lg md:text-xl tracking-wider text-center min-h-[2.5rem] flex items-center bg-background/30 px-4 py-2 rounded border border-amber-500/20" data-testid="mining-current-text">
                   {mining.currentText || "---"}
                 </div>
 
                 <div className="flex gap-3">
                   {!mining.isRunning ? (
-                    <Button size="lg" onClick={mining.start} className={`gap-2 ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-600 hover:bg-cyan-500 text-white' : ''}`} data-testid="button-start-mining">
+                    <Button size="lg" onClick={mining.start} className="gap-2" data-testid="button-start-mining">
                       <Play className="w-4 h-4" />
                       採掘開始
                     </Button>
                   ) : (
-                    <Button size="lg" variant="outline" onClick={mining.pause} className={`gap-2 ${mining.keyboardVariant === 'diamond' ? 'border-cyan-400 text-cyan-400 hover:bg-cyan-400/10' : ''}`} data-testid="button-pause-mining">
+                    <Button size="lg" variant="outline" onClick={mining.pause} className="gap-2" data-testid="button-pause-mining">
                       <Pause className="w-4 h-4" />
                       一時停止
                     </Button>
@@ -155,23 +154,23 @@ export default function Mining({ mining }: MiningProps) {
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3 w-full text-center">
-                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
-                    <div className={`text-xl font-bold ${mining.keyboardVariant === 'diamond' ? 'text-cyan-400' : 'text-amber-500'}`}>{mining.miningSpeed}</div>
+                  <div className="p-3 rounded-lg bg-background/50">
+                    <div className="text-xl font-bold text-amber-500">{mining.miningSpeed}</div>
                     <div className="text-[10px] text-muted-foreground">文字/秒</div>
                   </div>
-                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
+                  <div className="p-3 rounded-lg bg-background/50">
                     <div className="text-xl font-bold text-primary">{mining.currentSpeed}</div>
                     <div className="text-[10px] text-muted-foreground">最大速度</div>
                   </div>
-                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
+                  <div className="p-3 rounded-lg bg-background/50">
                     <div className="text-xl font-bold text-green-500">{mining.wordsMinedSession.length}</div>
                     <div className="text-[10px] text-muted-foreground">今回発掘</div>
                   </div>
-                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
+                  <div className="p-3 rounded-lg bg-background/50">
                     <div className="text-xl font-bold text-blue-500">{mining.allTimeFoundWordsCount}</div>
                     <div className="text-[10px] text-muted-foreground">累計単語</div>
                   </div>
-                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'} col-span-2 md:col-span-1`}>
+                  <div className="p-3 rounded-lg bg-background/50 col-span-2 md:col-span-1">
                     <div className="text-xl font-bold text-purple-500">{mining.pointMultiplier.toFixed(1)}x</div>
                     <div className="text-[10px] text-muted-foreground">倍率</div>
                   </div>
@@ -260,7 +259,7 @@ export default function Mining({ mining }: MiningProps) {
                   {[2, 3, 4, 5, 6, "7+"].map((len) => {
                     const isPlus = len === "7+";
                     const foundCount = mining.allTimeFoundWords.filter(w => isPlus ? w.length >= 7 : w.length === len).length;
-                    const totalCount = mining.totalDictionaryCount ? Math.floor(mining.totalDictionaryCount / 6) : 0; // Approximate for visualization
+                    const totalCount = mining.totalDictionaryCount ? Math.floor(mining.totalDictionaryCount / 6) : 0; 
                     const percentage = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
 
                     return (
@@ -312,10 +311,12 @@ export default function Mining({ mining }: MiningProps) {
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex gap-3">
                         <div className={`p-2 rounded-lg bg-muted flex items-center justify-center h-10 w-10`}>
-                          {upgrade.id === 'keyboard' ? <Keyboard className="w-5 h-5" /> : 
-                           upgrade.id === 'speed' ? <Gauge className="w-5 h-5" /> :
+                           {upgrade.id === 'speed' ? <Gauge className="w-5 h-5" /> :
                            upgrade.id === 'multiplier' ? <TrendingUp className="w-5 h-5" /> :
                            upgrade.id === 'autoMiner' ? <Zap className="w-5 h-5" /> :
+                           upgrade.id === 'luck' ? <Sparkles className="w-5 h-5" /> :
+                           upgrade.id === 'focus' ? <Brain className="w-5 h-5" /> :
+                           upgrade.id === 'banana' ? <Banana className="w-5 h-5" /> :
                            <Target className="w-5 h-5" />}
                         </div>
                         <div>
@@ -401,57 +402,59 @@ export default function Mining({ mining }: MiningProps) {
               </div>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {MISSIONS.map((mission) => {
-                const isCompleted = mining.completedMissions.includes(mission.id);
-                const progress = mining.missionProgress[mission.id] || 0;
-                const progressPercent = Math.min((progress / mission.target) * 100, 100);
+            <ScrollArea className="h-[600px] pr-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {MISSIONS.map((mission) => {
+                  const isCompleted = mining.completedMissions.includes(mission.id);
+                  const progress = mining.missionProgress[mission.id] || 0;
+                  const progressPercent = Math.min((progress / mission.target) * 100, 100);
 
-                return (
-                  <Card 
-                    key={mission.id} 
-                    className={`p-4 transition-all ${isCompleted ? 'bg-green-500/10 border-green-500/30' : ''}`}
-                    data-testid={`mission-${mission.id}`}
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="flex items-center gap-2">
-                        {isCompleted ? (
-                          <Check className="w-5 h-5 text-green-500" />
-                        ) : (
-                          <Target className="w-5 h-5 text-muted-foreground" />
-                        )}
-                        <div>
-                          <h3 className={`font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
-                            {mission.name}
-                          </h3>
-                          <p className="text-xs text-muted-foreground">{mission.description}</p>
+                  return (
+                    <Card 
+                      key={mission.id} 
+                      className={`p-4 transition-all ${isCompleted ? 'bg-green-500/10 border-green-500/30 opacity-70' : ''}`}
+                      data-testid={`mission-${mission.id}`}
+                    >
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center gap-2">
+                          {isCompleted ? (
+                            <Check className="w-5 h-5 text-green-500" />
+                          ) : (
+                            <Target className="w-5 h-5 text-muted-foreground" />
+                          )}
+                          <div>
+                            <h3 className={`font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
+                              {mission.name}
+                            </h3>
+                            <p className="text-xs text-muted-foreground">{mission.description}</p>
+                          </div>
                         </div>
+                        <Badge variant={isCompleted ? "default" : "outline"} className={isCompleted ? "bg-green-500" : ""}>
+                          <Coins className="w-3 h-3 mr-1" />
+                          {mission.reward}
+                        </Badge>
                       </div>
-                      <Badge variant={isCompleted ? "default" : "outline"} className={isCompleted ? "bg-green-500" : ""}>
-                        <Coins className="w-3 h-3 mr-1" />
-                        {mission.reward}
-                      </Badge>
-                    </div>
-                    
-                    {!isCompleted && (
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>進捗</span>
-                          <span>{Math.min(progress, mission.target)} / {mission.target}</span>
+                      
+                      {!isCompleted && (
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-xs text-muted-foreground">
+                            <span>進捗</span>
+                            <span>{Math.min(progress, mission.target).toLocaleString()} / {mission.target.toLocaleString()}</span>
+                          </div>
+                          <Progress value={progressPercent} className="h-1.5" />
                         </div>
-                        <Progress value={progressPercent} className="h-1.5" />
-                      </div>
-                    )}
-                    
-                    {isCompleted && (
-                      <div className="text-xs text-green-600 dark:text-green-400 font-medium mt-1">
-                        完了済み
-                      </div>
-                    )}
-                  </Card>
-                );
-              })}
-            </div>
+                      )}
+                      
+                      {isCompleted && (
+                        <div className="text-xs text-green-600 dark:text-green-400 font-medium mt-1">
+                          完了済み
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
+            </ScrollArea>
           </TabsContent>
         </Tabs>
       </main>
