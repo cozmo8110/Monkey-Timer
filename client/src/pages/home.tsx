@@ -200,7 +200,7 @@ export default function Home({
                       className="flex flex-col items-center gap-2"
                     >
                       <span className={`text-8xl select-none ${monkey.isRunning ? 'animate-bounce' : ''}`} role="img" aria-label="monkey">
-                        {monkey.isRunning ? "🐒" : "🐵"}
+                        {monkey.isRunning ? "🐵" : "🐵"}
                       </span>
                       <span className={`text-sm font-bold ${monkey.isRunning ? 'text-primary' : 'text-muted-foreground'}`}>
                         {monkey.isRunning ? "爆速タイピング中！！！" : "待機中..."}
