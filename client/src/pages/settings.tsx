@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, AlertTriangle } from "lucide-react";
+import { Trash2, AlertTriangle, Bell, Volume2, Moon, Sun, Monitor, Languages } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from "@/components/theme-provider";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -13,29 +16,65 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useState, useEffect } from "react";
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
+  
+  // Settings state (persisted in localStorage)
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    return localStorage.getItem("monkey_sound_enabled") !== "false";
+  });
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
+    return localStorage.getItem("monkey_notifications_enabled") === "true";
+  });
+  const [language, setLanguage] = useState(() => {
+    return localStorage.getItem("monkey_language") || "ja";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("monkey_sound_enabled", soundEnabled.toString());
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    localStorage.setItem("monkey_notifications_enabled", notificationsEnabled.toString());
+    if (notificationsEnabled && "Notification" in window && Notification.permission !== "granted") {
+      Notification.requestPermission();
+    }
+  }, [notificationsEnabled]);
+
+  useEffect(() => {
+    localStorage.setItem("monkey_language", language);
+  }, [language]);
 
   const handleResetData = () => {
-    // Clear all localStorage keys related to the app
     const keysToRemove = [
       "monkey_found_words",
       "monkey_focus_history",
       "monkey_daily_missions",
       "monkey_mission_reset_date",
       "monkey_mining_stats",
-      "monkey_mining_last_update"
+      "monkey_mining_last_update",
+      "monkey_sound_enabled",
+      "monkey_notifications_enabled",
+      "monkey_language"
     ];
     
     keysToRemove.forEach(key => localStorage.removeItem(key));
     
     toast({
       title: "データをリセットしました",
-      description: "すべての記録とミッション進捗が初期化されました。",
+      description: "すべての記録と設定が初期化されました。",
     });
     
-    // Refresh page to re-initialize everything
     setTimeout(() => {
       window.location.href = "/";
     }, 1500);
@@ -46,6 +85,101 @@ export default function SettingsPage() {
       <div className="flex items-center gap-2 mb-6">
         <h1 className="text-2xl font-bold">設定</h1>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Monitor className="w-5 h-5 text-primary" />
+            表示設定
+          </CardTitle>
+          <CardDescription>
+            アプリの外観をカスタマイズします。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>テーマ</Label>
+              <p className="text-xs text-muted-foreground">ダークモードとライトモードを切り替えます。</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant={theme === "light" ? "default" : "outline"} 
+                size="sm" 
+                onClick={() => setTheme("light")}
+                className="gap-2"
+              >
+                <Sun className="w-4 h-4" /> ライト
+              </Button>
+              <Button 
+                variant={theme === "dark" ? "default" : "outline"} 
+                size="sm" 
+                onClick={() => setTheme("dark")}
+                className="gap-2"
+              >
+                <Moon className="w-4 h-4" /> ダーク
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Volume2 className="w-5 h-5 text-primary" />
+            サウンド・通知
+          </CardTitle>
+          <CardDescription>
+            効果音や通知の設定を管理します。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>効果音</Label>
+              <p className="text-xs text-muted-foreground">ミッション完了時などの効果音を再生します。</p>
+            </div>
+            <Switch 
+              checked={soundEnabled} 
+              onCheckedChange={setSoundEnabled} 
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>プッシュ通知</Label>
+              <p className="text-xs text-muted-foreground">タイマー終了時にデスクトップ通知を表示します。</p>
+            </div>
+            <Switch 
+              checked={notificationsEnabled} 
+              onCheckedChange={setNotificationsEnabled} 
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Languages className="w-5 h-5 text-primary" />
+            言語
+          </CardTitle>
+          <CardDescription>
+            アプリケーションの表示言語を選択します。
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Select value={language} onValueChange={setLanguage}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="言語を選択" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ja">日本語</SelectItem>
+              <SelectItem value="en">English (Coming Soon)</SelectItem>
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
 
       <Card className="border-destructive/20">
         <CardHeader>
@@ -64,7 +198,7 @@ export default function SettingsPage() {
               <div className="text-sm">
                 <p className="font-bold">警告: この操作は取り消せません</p>
                 <p className="opacity-80">
-                  これまでに集めた単語帳、ポモドーロの履歴、デイリーミッションの進捗、マイニングの統計がすべて削除されます。
+                  これまでに集めた単語帳、履歴、ミッション進捗、マイニング統計がすべて削除されます。
                 </p>
               </div>
             </div>
@@ -80,7 +214,7 @@ export default function SettingsPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>本当にリセットしますか？</AlertDialogTitle>
                 <AlertDialogDescription>
-                  この操作により、すべての学習記録とミッションの進捗が永久に削除されます。
+                  この操作により、すべての記録と設定が永久に削除されます。
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
