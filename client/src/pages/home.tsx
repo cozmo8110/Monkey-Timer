@@ -21,7 +21,10 @@ import {
   Sparkles,
   Hash,
   Clock,
-  BookOpen
+  BookOpen,
+  Brain,
+  Coffee,
+  History
 } from "lucide-react";
 import { Link } from "wouter";
 import type { TimerMode } from "@/hooks/use-word-finder";
@@ -51,6 +54,11 @@ export default function Home({ wordFinder }: HomeProps) {
     setTargetWordCount,
     timeTrialMinutes,
     setTimeTrialMinutes,
+    focusMinutes,
+    setFocusMinutes,
+    breakMinutes,
+    setBreakMinutes,
+    focusHistory,
     predictedWords,
     setPredictedWords,
     start,
@@ -162,18 +170,26 @@ export default function Home({ wordFinder }: HomeProps) {
           </div>
 
           <Tabs value={mode} onValueChange={handleModeChange} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="targetWord" className="gap-2" data-testid="tab-target-word" disabled={isRunning}>
                 <Target className="w-4 h-4" />
-                単語探し
+                <span className="hidden sm:inline">単語探し</span>
               </TabsTrigger>
               <TabsTrigger value="wordCount" className="gap-2" data-testid="tab-word-count" disabled={isRunning}>
                 <Hash className="w-4 h-4" />
-                単語数チャレンジ
+                <span className="hidden sm:inline">単語数</span>
               </TabsTrigger>
               <TabsTrigger value="timeTrial" className="gap-2" data-testid="tab-time-trial" disabled={isRunning}>
                 <Clock className="w-4 h-4" />
-                時間制限予測
+                <span className="hidden sm:inline">時間制限</span>
+              </TabsTrigger>
+              <TabsTrigger value="focus" className="gap-2" data-testid="tab-focus" disabled={isRunning}>
+                <Brain className="w-4 h-4" />
+                <span className="hidden sm:inline">集中</span>
+              </TabsTrigger>
+              <TabsTrigger value="break" className="gap-2" data-testid="tab-break" disabled={isRunning}>
+                <Coffee className="w-4 h-4" />
+                <span className="hidden sm:inline">休憩</span>
               </TabsTrigger>
             </TabsList>
 
@@ -190,9 +206,6 @@ export default function Home({ wordFinder }: HomeProps) {
                       disabled={isRunning}
                       data-testid="input-target-word"
                     />
-                    <p className="text-xs text-muted-foreground">
-                      猿がこの単語をランダムにタイピングするまでの時間を計測します
-                    </p>
                   </div>
                 </div>
               </Card>
@@ -213,9 +226,6 @@ export default function Home({ wordFinder }: HomeProps) {
                       disabled={isRunning}
                       data-testid="input-word-count"
                     />
-                    <p className="text-xs text-muted-foreground">
-                      指定した数の単語を発見するまでの時間を計測します
-                    </p>
                   </div>
                 </div>
               </Card>
@@ -231,7 +241,7 @@ export default function Home({ wordFinder }: HomeProps) {
                         id="time-limit"
                         type="number"
                         min={1}
-                        max={10}
+                        max={60}
                         value={timeTrialMinutes}
                         onChange={(e) => setTimeTrialMinutes(Math.max(1, parseInt(e.target.value) || 1))}
                         disabled={isRunning}
@@ -252,9 +262,48 @@ export default function Home({ wordFinder }: HomeProps) {
                       />
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    制限時間内に何個の単語が見つかるか予測しよう！正解で高得点！
-                  </p>
+                </div>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="focus" className="space-y-4">
+              <Card className="p-4">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="focus-limit">集中時間（分）</Label>
+                    <Input
+                      id="focus-limit"
+                      type="number"
+                      min={1}
+                      max={60}
+                      value={focusMinutes}
+                      onChange={(e) => setFocusMinutes(Math.max(1, parseInt(e.target.value) || 25))}
+                      disabled={isRunning}
+                      data-testid="input-focus-limit"
+                    />
+                    <p className="text-xs text-muted-foreground">集中して学習しましょう。猿がタイピングで応援します。</p>
+                  </div>
+                </div>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="break" className="space-y-4">
+              <Card className="p-4">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="break-limit">休憩時間（分）</Label>
+                    <Input
+                      id="break-limit"
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={breakMinutes}
+                      onChange={(e) => setBreakMinutes(Math.max(1, parseInt(e.target.value) || 5))}
+                      disabled={isRunning}
+                      data-testid="input-break-limit"
+                    />
+                    <p className="text-xs text-muted-foreground">リラックスしましょう。猿も少し休みます。</p>
+                  </div>
                 </div>
               </Card>
             </TabsContent>
@@ -323,11 +372,11 @@ export default function Home({ wordFinder }: HomeProps) {
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full text-center">
                 <div className="p-3 rounded-lg bg-background/50">
-                  <div className="text-2xl font-bold text-primary">
-                    {mode === "timeTrial" ? formatTime(remainingTime) : formatTime(elapsedTime)}
+                  <div className="text-4xl font-mono font-bold text-primary">
+                    {mode === "timeTrial" || mode === "focus" || mode === "break" ? formatTime(remainingTime) : formatTime(elapsedTime)}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {mode === "timeTrial" ? "残り時間" : "経過時間"}
+                    {mode === "timeTrial" || mode === "focus" || mode === "break" ? "残り時間" : "経過時間"}
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-background/50">
@@ -361,13 +410,16 @@ export default function Home({ wordFinder }: HomeProps) {
                 </div>
               )}
 
-              {mode === "timeTrial" && !isCompleted && (
+              {(mode === "timeTrial" || mode === "focus" || mode === "break") && !isCompleted && (
                 <div className="w-full space-y-1">
                   <div className="flex justify-between text-xs text-muted-foreground">
                     <span>残り時間</span>
-                    <span>{remainingTime}秒</span>
+                    <span>{formatTime(remainingTime)}</span>
                   </div>
-                  <Progress value={(remainingTime / (timeTrialMinutes * 60)) * 100} className="h-2" />
+                  <Progress 
+                    value={(remainingTime / ((mode === "timeTrial" ? timeTrialMinutes : mode === "focus" ? focusMinutes : breakMinutes) * 60)) * 100} 
+                    className="h-2" 
+                  />
                 </div>
               )}
             </div>
@@ -430,6 +482,35 @@ export default function Home({ wordFinder }: HomeProps) {
             </ScrollArea>
           </Card>
 
+          <Card className="p-4" data-testid="focus-history-card">
+            <h3 className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
+              <History className="w-4 h-4" />
+              集中・学習記録
+            </h3>
+            <ScrollArea className="h-32 rounded-md border border-border p-3 bg-muted/10">
+              <div className="space-y-2">
+                {focusHistory.length === 0 ? (
+                  <span className="text-muted-foreground italic text-sm">記録はまだありません</span>
+                ) : (
+                  focusHistory.map((entry, i) => (
+                    <div key={i} className="flex items-center justify-between text-sm p-1 border-b border-border/50 last:border-0">
+                      <div className="flex items-center gap-2">
+                        <Badge variant={entry.type === "focus" ? "default" : "secondary"}>
+                          {entry.type === "focus" ? "集中" : "休憩"}
+                        </Badge>
+                        <span className="font-mono text-xs">{new Date(entry.date).toLocaleTimeString()}</span>
+                      </div>
+                      <div className="flex gap-4">
+                        <span className="font-medium">{entry.duration}分</span>
+                        <span className="text-muted-foreground text-xs">{entry.words}単語発見</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+          </Card>
+
           <Card className="bg-primary/5 border-primary/20 overflow-hidden" data-testid="word-collection-card">
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -450,23 +531,15 @@ export default function Home({ wordFinder }: HomeProps) {
                   </div>
                 </div>
               </div>
-              <ScrollArea className="h-64 mt-4 rounded-md border border-border bg-background">
-                <div className="divide-y divide-border">
+              <ScrollArea className="h-48 mt-4 rounded-md border border-border p-3 bg-background">
+                <div className="flex flex-wrap gap-1.5">
                   {allTimeFoundWords.length === 0 ? (
-                    <div className="p-8 text-center text-muted-foreground italic">
-                      まだ単語は見つかっていません
-                    </div>
+                    <span className="text-muted-foreground italic text-sm">まだ単語は見つかっていません</span>
                   ) : (
                     allTimeFoundWords.slice().reverse().map((word: string, i: number) => (
-                      <div key={`${i}-${word}`} className="px-4 py-3 flex items-center justify-between hover:bg-muted/50 transition-colors">
-                        <div className="flex items-center gap-3">
-                          <span className="text-xs text-muted-foreground font-mono w-8">#{allTimeFoundWords.length - i}</span>
-                          <span className="font-bold text-lg tracking-tight">{word}</span>
-                        </div>
-                        <Badge variant="secondary" className="font-mono text-[10px] uppercase opacity-70">
-                          Found
-                        </Badge>
-                      </div>
+                      <Badge key={`${i}-${word}`} variant="secondary" className="text-xs">
+                        {word}
+                      </Badge>
                     ))
                   )}
                 </div>
