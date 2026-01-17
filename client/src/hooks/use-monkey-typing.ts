@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 
-const ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?'-\"";
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789 .,!?'-\"";
 
 export function useMonkeyTyping(targetText: string) {
   const [currentAttempt, setCurrentAttempt] = useState("");
@@ -87,7 +87,7 @@ export function useMonkeyTyping(targetText: string) {
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
-      intervalRef.current = setInterval(typeNextChar, 50);
+      intervalRef.current = setInterval(typeNextChar, 10);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
