@@ -4,15 +4,16 @@ import { storage } from "./storage";
 import { insertTypingSessionSchema } from "@shared/schema";
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
+import { GoogleGenerativeAI } from "@google/generative-ai";
+
+const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY || "");
+const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // ... (previous routes)
   app.post("/api/sessions", async (req, res) => {
     try {
       const parsed = insertTypingSessionSchema.safeParse(req.body);
@@ -73,28 +74,22 @@ export async function registerRoutes(
 
   app.post("/api/genius-predict", async (req, res) => {
     try {
-      const { targetText } = req.body;
+      const { targetText, currentAttempt, isCorrect } = req.body;
       if (!targetText) {
         return res.status(400).json({ error: "targetText is required" });
       }
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: `You are a genius monkey who can predict text. Given a target text, predict what it might be by combining common words and phrases. Output ONLY the predicted text, nothing else. The prediction should be your best guess at what the target text might be based on common patterns and phrases.`
-          },
-          {
-            role: "user",
-            content: `Predict this text (${targetText.length} characters): The first letter is "${targetText[0]}". Give me your best prediction of what this text might be.`
-          }
-        ],
-        max_tokens: 100,
-        temperature: 0.7,
-      });
+      const prompt = `You are a genius monkey participating in the Infinite Monkey Theorem experiment.
+Target text length: ${targetText.length}
+Target text start: "${targetText.substring(0, 10)}..."
+Current typed progress: "${currentAttempt}"
+Last character was correct: ${isCorrect}
 
-      const prediction = response.choices[0]?.message?.content?.trim() || "";
+Predict the next few characters or the rest of the text based on the target.
+Output ONLY the predicted text, no explanations.`;
+
+      const result = await model.generateContent(prompt);
+      const prediction = result.response.text().trim() || "";
       res.json({ prediction });
     } catch (error) {
       console.error("Genius prediction error:", error);
