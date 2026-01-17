@@ -1,11 +1,10 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { BookOpen, Search, SortAsc, SortDesc, Hash } from "lucide-react";
+import { BookOpen, Search, Hash, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Select,
   SelectContent,
@@ -13,14 +12,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Wordbook() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [filterLength, setFilterLength] = useState<string>("all");
   const [dictionary, setDictionary] = useState<string[]>([]);
   const [foundWords, setFoundWords] = useState<Set<string>>(new Set());
+  const [translations, setTranslations] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [isTranslating, setIsTranslating] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("monkey_found_words");
@@ -29,6 +30,15 @@ export default function Wordbook() {
         setFoundWords(new Set(JSON.parse(saved)));
       } catch (e) {
         console.error("Failed to parse saved words");
+      }
+    }
+
+    const savedTranslations = localStorage.getItem("monkey_translations");
+    if (savedTranslations) {
+      try {
+        setTranslations(JSON.parse(savedTranslations));
+      } catch (e) {
+        console.error("Failed to parse saved translations");
       }
     }
 
@@ -44,6 +54,36 @@ export default function Wordbook() {
         setIsLoading(false);
       });
   }, []);
+
+  const translateWords = useCallback(async (words: string[]) => {
+    const untranslated = words.filter(w => !translations[w]);
+    if (untranslated.length === 0) return;
+
+    setIsTranslating(true);
+    try {
+      const response = await apiRequest("POST", "/api/translate-words", { words: untranslated.slice(0, 50) });
+      const data = await response.json();
+      if (data.translations) {
+        const newTranslations = { ...translations, ...data.translations };
+        setTranslations(newTranslations);
+        localStorage.setItem("monkey_translations", JSON.stringify(newTranslations));
+      }
+    } catch (e) {
+      console.error("Translation failed:", e);
+    } finally {
+      setIsTranslating(false);
+    }
+  }, [translations]);
+
+  useEffect(() => {
+    const foundArray = Array.from(foundWords);
+    if (foundArray.length > 0) {
+      const untranslated = foundArray.filter(w => !translations[w]);
+      if (untranslated.length > 0) {
+        translateWords(untranslated.slice(0, 50));
+      }
+    }
+  }, [foundWords, translations, translateWords]);
 
   const lengthStats = useMemo(() => {
     const stats: Record<string, { found: number; total: number }> = {};
@@ -68,52 +108,31 @@ export default function Wordbook() {
     return stats;
   }, [dictionary, foundWords]);
 
-  const groupedWords = useMemo(() => {
-    let filtered = dictionary;
+  const filteredFoundWords = useMemo(() => {
+    let words = Array.from(foundWords).sort();
 
     if (searchTerm) {
-      filtered = filtered.filter(word => 
-        word.toLowerCase().includes(searchTerm.toLowerCase())
+      words = words.filter(word => 
+        word.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (translations[word] && translations[word].includes(searchTerm))
       );
     }
 
     if (filterLength !== "all") {
       if (filterLength === "11+") {
-        filtered = filtered.filter(word => word.length >= 11);
+        words = words.filter(word => word.length >= 11);
       } else {
         const len = parseInt(filterLength);
-        filtered = filtered.filter(word => word.length === len);
+        words = words.filter(word => word.length === len);
       }
     }
 
-    const grouped: Record<string, string[]> = {};
-    "abcdefghijklmnopqrstuvwxyz".split("").forEach(letter => {
-      grouped[letter] = [];
-    });
-
-    filtered.forEach(word => {
-      const firstLetter = word[0].toLowerCase();
-      if (grouped[firstLetter]) {
-        grouped[firstLetter].push(word);
-      }
-    });
-
-    if (sortOrder === "desc") {
-      Object.keys(grouped).forEach(letter => {
-        grouped[letter] = grouped[letter].reverse();
-      });
-    }
-
-    return grouped;
-  }, [dictionary, searchTerm, sortOrder, filterLength]);
+    return words;
+  }, [foundWords, searchTerm, filterLength, translations]);
 
   const totalFound = foundWords.size;
   const totalWords = dictionary.length;
   const overallPercentage = totalWords > 0 ? (totalFound / totalWords) * 100 : 0;
-
-  const alphabet = sortOrder === "asc" 
-    ? "abcdefghijklmnopqrstuvwxyz".split("") 
-    : "abcdefghijklmnopqrstuvwxyz".split("").reverse();
 
   if (isLoading) {
     return (
@@ -180,7 +199,7 @@ export default function Wordbook() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="単語を検索..."
+            placeholder="単語または和訳を検索..."
             className="pl-9"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -199,57 +218,40 @@ export default function Wordbook() {
             <SelectItem value="11+">11文字以上</SelectItem>
           </SelectContent>
         </Select>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-          data-testid="button-sort-order"
-        >
-          {sortOrder === "asc" ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />}
-        </Button>
+        {isTranslating && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            翻訳中...
+          </div>
+        )}
       </div>
 
       <ScrollArea className="flex-1 rounded-lg border border-border bg-muted/10" data-testid="word-list-scroll">
-        <div className="p-4 space-y-6">
-          {alphabet.map(letter => {
-            const words = groupedWords[letter] || [];
-            const foundInSection = words.filter(w => foundWords.has(w)).length;
-            
-            return (
-              <div key={letter} className="space-y-2" data-testid={`section-${letter}`}>
-                <div className="sticky top-0 bg-background/95 backdrop-blur py-2 border-b border-border flex items-center justify-between">
-                  <span className="text-2xl font-bold text-primary uppercase" data-testid={`letter-${letter}`}>{letter}</span>
-                  <span className="text-xs text-muted-foreground" data-testid={`section-stats-${letter}`}>
-                    {foundInSection} / {words.length} 発見
+        <div className="p-4">
+          {filteredFoundWords.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground italic" data-testid="empty-wordbook">
+              {searchTerm || filterLength !== "all" 
+                ? "一致する単語が見つかりませんでした" 
+                : "まだ単語が見つかっていません。タイマーを開始して猿にタイピングさせましょう！"}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2" data-testid="word-grid">
+              {filteredFoundWords.map(word => (
+                <div
+                  key={word}
+                  className="flex items-center justify-between p-2 rounded-lg border border-border bg-card hover:bg-muted/50 transition-colors"
+                  data-testid={`word-item-${word}`}
+                >
+                  <span className="font-mono text-sm font-medium text-foreground" data-testid={`word-${word}`}>
+                    {word}
+                  </span>
+                  <span className="text-xs text-muted-foreground ml-2 truncate" data-testid={`translation-${word}`}>
+                    {translations[word] || "..."}
                   </span>
                 </div>
-                {words.length === 0 ? (
-                  <div className="text-xs text-muted-foreground/50 italic py-2" data-testid={`empty-section-${letter}`}>
-                    該当する単語なし
-                  </div>
-                ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {words.map(word => {
-                      const isFound = foundWords.has(word);
-                      return (
-                        <span
-                          key={word}
-                          className={`text-xs font-mono px-2 py-0.5 rounded ${
-                            isFound 
-                              ? "bg-primary/10 text-foreground border border-primary/30" 
-                              : "text-muted-foreground/40 bg-muted/30"
-                          }`}
-                          data-testid={`word-${word}`}
-                        >
-                          {word}
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+              ))}
+            </div>
+          )}
         </div>
       </ScrollArea>
     </div>
