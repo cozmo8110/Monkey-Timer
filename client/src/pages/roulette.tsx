@@ -21,7 +21,7 @@ export default function Roulette({
 }: {
   tickets: number;
   specialTickets?: number;
-  useTicket: (isSpecial?: boolean) => void;
+  useTicket: (isSpecial: boolean, forcedType: GiftBoxType) => void;
 }) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [activeTicketType, setActiveTicketType] = useState<"normal" | "special">("normal");
@@ -52,16 +52,31 @@ export default function Roulette({
     // To make it positive: 360 - (targetIdx * 72 + 36).
     
     const targetIdx = Math.floor(Math.random() * BOX_OPTIONS.length);
-    const targetDegrees = 360 - (targetIdx * 72 + 36);
+    // The pointer is at the top (0 degrees). 
+    // We want the wheel to STOP such that targetIdx is at the top.
+    // Index i covers [i*72, (i+1)*72] degrees on the wheel.
+    // After rotation R, the angle at the pointer is (360 - (R % 360)) % 360.
     
     const spins = 5 + Math.floor(Math.random() * 3);
-    const newRotation = rotation + (spins * 360) + (targetDegrees - (rotation % 360) + 360) % 360;
+    const segmentCenter = targetIdx * 72 + 36;
+    
+    const currentModulo = rotation % 360;
+    const targetModulo = (360 - segmentCenter) % 360;
+    const extraToTarget = (targetModulo - currentModulo + 360) % 360;
+    
+    const newRotation = rotation + (spins * 360) + extraToTarget;
     
     setRotation(newRotation);
 
     setTimeout(() => {
       setIsSpinning(false);
-      useTicket(isSpecial);
+      // Determine winner from the FINAL rotation to ensure consistency with visual
+      const finalRotation = newRotation;
+      const pointerAngle = (360 - (finalRotation % 360)) % 360;
+      const winnerIdx = Math.floor(pointerAngle / 72);
+      const winner = BOX_OPTIONS[winnerIdx % BOX_OPTIONS.length];
+      
+      useTicket(isSpecial, winner.type);
     }, 5000);
   };
 

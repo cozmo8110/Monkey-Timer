@@ -39,7 +39,7 @@ function Router({
   handleClaimReward: (id: string) => void,
   rouletteTickets: number,
   specialTickets: number,
-  useRouletteTicket: (isSpecial?: boolean) => void
+  useRouletteTicket: (isSpecial: boolean, forcedType: GiftBoxType) => void
 }) {
   return (
     <Switch>
@@ -148,8 +148,8 @@ function App() {
     // Roulette ticket logic: 10% chance
     let tickets = 0;
     let isSpecial = false;
-    if (Math.random() < 0.1) {
-      if (Math.random() < 0.2) {
+    if (Math.random() < 0.9) {
+      if (Math.random() < 0.5) {
         isSpecial = true;
         tickets = 1;
       } else {
@@ -196,7 +196,7 @@ function App() {
     }
   }, []);
 
-  const useRouletteTicket = useCallback((isSpecial: boolean = false) => {
+  const useRouletteTicket = useCallback((isSpecial: boolean = false, forcedType?: GiftBoxType) => {
     if (isSpecial) {
       if (specialTickets <= 0) return;
       setSpecialTickets(prev => {
@@ -213,14 +213,18 @@ function App() {
       });
     }
     
-    // 20% each for legendary, diamond, gold, silver, bronze
-    const rand = Math.random();
     let boxType: GiftBoxType;
-    if (rand < 0.2) boxType = "legendary";
-    else if (rand < 0.4) boxType = "diamond";
-    else if (rand < 0.6) boxType = "gold";
-    else if (rand < 0.8) boxType = "silver";
-    else boxType = "bronze";
+    if (forcedType) {
+      boxType = forcedType;
+    } else {
+      // Fallback
+      const rand = Math.random();
+      if (rand < 0.2) boxType = "legendary";
+      else if (rand < 0.4) boxType = "diamond";
+      else if (rand < 0.6) boxType = "gold";
+      else if (rand < 0.8) boxType = "silver";
+      else boxType = "bronze";
+    }
 
     const multiplier = isSpecial ? 10 : 1;
     const wordCount = GIFT_BOX_WORD_COUNTS[boxType] * multiplier;

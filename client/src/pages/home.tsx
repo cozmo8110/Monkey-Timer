@@ -11,7 +11,7 @@ import { Banana, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X } from 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 
-import { type FocusSession, type DailyMission } from "@shared/schema";
+import { type FocusSession, type DailyMission, type GiftBoxType } from "@shared/schema";
 import { CheckCircle2, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Roulette from "./roulette";
@@ -43,7 +43,7 @@ export default function Home({
   onClaimReward?: (id: string) => void;
   rouletteTickets?: number;
   specialTickets?: number;
-  useRouletteTicket: (isSpecial?: boolean) => void;
+  useRouletteTicket: (isSpecial: boolean, forcedType: GiftBoxType) => void;
 }) {
   const [showRouletteModal, setShowRouletteModal] = useState(false);
 
