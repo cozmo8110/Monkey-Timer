@@ -22,7 +22,7 @@ export function TimerDisplay({
 }: TimerDisplayProps) {
   return (
     <Card className="p-6 text-center" data-testid="timer-display">
-      <h3 className="text-sm font-medium text-muted-foreground mb-2" data-testid="label-elapsed-time">Elapsed Time</h3>
+      <h3 className="text-sm font-medium text-muted-foreground mb-2" data-testid="label-elapsed-time">経過時間</h3>
       <motion.div
         key={formattedTime}
         initial={{ scale: 0.95 }}
@@ -42,7 +42,7 @@ export function TimerDisplay({
             data-testid="button-start"
           >
             <Play className="w-4 h-4" />
-            Start
+            開始
           </Button>
         ) : (
           <Button
@@ -53,7 +53,7 @@ export function TimerDisplay({
             data-testid="button-pause"
           >
             <Pause className="w-4 h-4" />
-            Pause
+            一時停止
           </Button>
         )}
         <Button
