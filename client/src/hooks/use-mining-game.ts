@@ -158,7 +158,7 @@ const DEFAULT_GAME_STATE: GameState = {
   wordsFoundByLength: {},
 };
 
-export function useMiningGame() {
+export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   const [isRunning, setIsRunning] = useState(false);
   const [currentText, setCurrentText] = useState("");
   const [wordsMinedSession, setWordsMinedSession] = useState<string[]>([]);
@@ -394,6 +394,14 @@ export function useMiningGame() {
                   
                   awardPointsAndUpdateMissions(word, basePoints, wordRadarBonus);
                   
+                  // Rare chance to find tickets (0.5% for regular, 0.1% for special)
+                  const ticketRand = Math.random();
+                  if (ticketRand < 0.001) { // 0.1% for SP
+                    if (onTicketFound) onTicketFound(true);
+                  } else if (ticketRand < 0.005) { // 0.5% for Normal
+                    if (onTicketFound) onTicketFound(false);
+                  }
+                  
                   return [word, ...sessionWords].slice(0, 100);
                 }
                 return sessionWords;
@@ -417,7 +425,7 @@ export function useMiningGame() {
 
     setTotalAttempts(prev => prev + batchSize);
     attemptsInLastSecond.current += batchSize;
-  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck, currentSpeed]);
+  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck, currentSpeed, onTicketFound]);
 
   const start = useCallback(() => {
     setIsRunning(true);
