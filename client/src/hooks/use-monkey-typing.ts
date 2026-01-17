@@ -189,11 +189,13 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   }, [targetText, monkeyType, isPausedByPomodoro, generateRandomChar, checkMatch, longestMatch, isCompleted, dictionary]);
 
   const start = useCallback(() => {
-    if (!targetText || isCompleted) return;
+    // Allow starting without targetText if in pomodoro mode
+    if (!targetText && monkeyType !== "pomodoro") return;
+    if (isCompleted) return;
     setIsRunning(true);
     setCurrentAttempt("");
     setMatchedLength(0);
-  }, [targetText, isCompleted]);
+  }, [targetText, monkeyType, isCompleted]);
 
   const pause = useCallback(() => {
     setIsRunning(false);
