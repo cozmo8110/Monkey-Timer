@@ -2,14 +2,20 @@ import { useState, useCallback, useRef, useEffect } from "react";
 
 export type TimerMode = "normal" | "pomodoro";
 
-export function useTimer() {
+export function useTimer(onPomodoroWorkComplete?: () => void) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState<TimerMode>("normal");
   const [pomodoroState, setPomodoroState] = useState<"work" | "break">("work");
+  const [completedCycles, setCompletedCycles] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
   const accumulatedTimeRef = useRef<number>(0);
+  const onPomodoroWorkCompleteRef = useRef(onPomodoroWorkComplete);
+
+  useEffect(() => {
+    onPomodoroWorkCompleteRef.current = onPomodoroWorkComplete;
+  }, [onPomodoroWorkComplete]);
 
   const POMODORO_WORK_TIME = 25 * 60 * 1000; // 25 minutes
   const POMODORO_BREAK_TIME = 5 * 60 * 1000; // 5 minutes
@@ -56,12 +62,24 @@ export function useTimer() {
             startTimeRef.current = Date.now();
             setElapsedTime(0);
             
-            // Notification
-            if (Notification.permission === "granted") {
-              new Notification(nextState === "work" ? "休憩終了！" : "作業終了！", {
-                body: nextState === "work" ? "作業を再開しましょう。" : "5分間の休憩です。猿も休みます。",
-                icon: "/favicon.png"
-              });
+            // Work cycle completed - trigger gift box
+            if (pomodoroState === "work") {
+              setCompletedCycles(c => c + 1);
+              if (onPomodoroWorkCompleteRef.current) {
+                onPomodoroWorkCompleteRef.current();
+              }
+            }
+            
+            // Notification with safety check
+            if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+              try {
+                new Notification(nextState === "work" ? "休憩終了！" : "作業終了！ギフトボックス獲得！", {
+                  body: nextState === "work" ? "作業を再開しましょう。" : "5分間の休憩です。ギフトボックスを確認してください！",
+                  icon: "/favicon.png"
+                });
+              } catch (err) {
+                console.error("Failed to show notification:", err);
+              }
             }
             return;
           }
@@ -105,6 +123,7 @@ export function useTimer() {
     isRunning,
     mode,
     pomodoroState,
+    completedCycles,
     start,
     pause,
     reset,
