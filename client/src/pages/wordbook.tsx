@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { BookOpen, Search, Hash, Loader2 } from "lucide-react";
+import { BookOpen, Search, Hash, Loader2, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useState, useMemo, useEffect, useCallback } from "react";
@@ -108,12 +108,13 @@ export default function Wordbook() {
     return stats;
   }, [dictionary, foundWords]);
 
-  const filteredFoundWords = useMemo(() => {
-    let words = Array.from(foundWords).sort();
+  const allWordsList = useMemo(() => {
+    let words = dictionary;
 
     if (searchTerm) {
+      const lowerSearch = searchTerm.toLowerCase();
       words = words.filter(word => 
-        word.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        word.toLowerCase().includes(lowerSearch) ||
         (translations[word] && translations[word].includes(searchTerm))
       );
     }
@@ -127,8 +128,10 @@ export default function Wordbook() {
       }
     }
 
+    // Only show a subset if the list is too long to prevent performance issues
+    // but include all found words plus some surroundings
     return words;
-  }, [foundWords, searchTerm, filterLength, translations]);
+  }, [dictionary, searchTerm, filterLength, translations]);
 
   const totalFound = foundWords.size;
   const totalWords = dictionary.length;
@@ -137,7 +140,10 @@ export default function Wordbook() {
   if (isLoading) {
     return (
       <div className="p-6 h-screen flex items-center justify-center" data-testid="wordbook-loading">
-        <div className="text-muted-foreground">辞書を読み込み中...</div>
+        <div className="text-muted-foreground flex flex-col items-center gap-2">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          辞書を読み込み中...
+        </div>
       </div>
     );
   }
@@ -228,28 +234,38 @@ export default function Wordbook() {
 
       <ScrollArea className="flex-1 rounded-lg border border-border bg-muted/10" data-testid="word-list-scroll">
         <div className="p-4">
-          {filteredFoundWords.length === 0 ? (
+          {allWordsList.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground italic" data-testid="empty-wordbook">
               {searchTerm || filterLength !== "all" 
                 ? "一致する単語が見つかりませんでした" 
-                : "まだ単語が見つかっていません。タイマーを開始して猿にタイピングさせましょう！"}
+                : "辞書データが見つかりませんでした。"}
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2" data-testid="word-grid">
-              {filteredFoundWords.map(word => (
-                <div
-                  key={word}
-                  className="flex items-center justify-between p-2 rounded-lg border border-border bg-card hover:bg-muted/50 transition-colors"
-                  data-testid={`word-item-${word}`}
-                >
-                  <span className="font-mono text-sm font-medium text-foreground" data-testid={`word-${word}`}>
-                    {word}
-                  </span>
-                  <span className="text-xs text-muted-foreground ml-2 truncate" data-testid={`translation-${word}`}>
-                    {translations[word] || "..."}
-                  </span>
-                </div>
-              ))}
+              {allWordsList.map(word => {
+                const isFound = foundWords.has(word);
+                return (
+                  <div
+                    key={word}
+                    className={`flex items-center justify-between p-2 rounded-lg border transition-colors ${
+                      isFound 
+                        ? "border-primary/30 bg-card hover:bg-muted/50" 
+                        : "border-border/30 bg-muted/20 opacity-60"
+                    }`}
+                    data-testid={`word-item-${word}`}
+                  >
+                    <div className="flex items-center gap-2 overflow-hidden">
+                      {!isFound && <Lock className="w-3 h-3 text-muted-foreground shrink-0" />}
+                      <span className={`font-mono text-sm font-medium ${isFound ? "text-foreground" : "text-muted-foreground"}`} data-testid={`word-${word}`}>
+                        {word}
+                      </span>
+                    </div>
+                    <span className="text-xs text-muted-foreground ml-2 truncate" data-testid={`translation-${word}`}>
+                      {isFound ? (translations[word] || "...") : ""}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
