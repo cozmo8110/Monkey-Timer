@@ -1,5 +1,4 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useMonkeyMining } from "@/hooks/use-monkey-mining";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,9 +17,11 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 
-export default function Mining() {
-  const mining = useMonkeyMining();
+interface MiningProps {
+  mining: any;
+}
 
+export default function Mining({ mining }: MiningProps) {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -84,7 +85,7 @@ export default function Mining() {
                 </AnimatePresence>
               </div>
 
-              <div className="font-mono text-2xl md:text-4xl tracking-wider text-center min-h-[3rem] flex items-center" data-testid="mining-current-text">
+              <div className="font-mono text-xl md:text-2xl tracking-wider text-center min-h-[3rem] flex items-center bg-background/30 px-4 py-2 rounded border border-amber-500/20 max-w-full overflow-hidden" data-testid="mining-current-text">
                 {mining.currentText || "---"}
               </div>
 
@@ -157,8 +158,8 @@ export default function Mining() {
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
                 {[2, 3, 4, 5, 6, "7+"].map((len) => {
                   const isPlus = len === "7+";
-                  const foundCount = mining.allTimeFoundWords.filter(w => isPlus ? w.length >= 7 : w.length === len).length;
-                  const totalCount = mining.dictionary.filter(w => isPlus ? w.length >= 7 : w.length === (len as number)).length;
+                  const foundCount = mining.allTimeFoundWords.filter((w: string) => isPlus ? w.length >= 7 : w.length === len).length;
+                  const totalCount = mining.dictionary.filter((w: string) => isPlus ? w.length >= 7 : w.length === (len as number)).length;
                   const percentage = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
 
                   return (
@@ -189,7 +190,7 @@ export default function Mining() {
                   {mining.wordsMinedSession.length === 0 ? (
                     <span className="text-muted-foreground italic">まだ単語は見つかっていません</span>
                   ) : (
-                    mining.wordsMinedSession.map((word, i) => (
+                    mining.wordsMinedSession.map((word: string, i: number) => (
                       <motion.div
                         key={`${i}-${word}`}
                         initial={{ opacity: 0, scale: 0.8 }}
@@ -215,7 +216,7 @@ export default function Mining() {
                   {mining.allTimeFoundWords.length === 0 ? (
                     <span className="text-muted-foreground italic">まだ単語は見つかっていません</span>
                   ) : (
-                    mining.allTimeFoundWords.slice(-50).reverse().map((word, i) => (
+                    mining.allTimeFoundWords.slice(-50).reverse().map((word: string, i: number) => (
                       <motion.div
                         key={`${i}-${word}`}
                         initial={{ opacity: 0, x: -10 }}

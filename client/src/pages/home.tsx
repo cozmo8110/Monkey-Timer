@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
-import { useTimer } from "@/hooks/use-timer";
+import { type MonkeyType } from "@/hooks/use-monkey-typing";
 import { TextInput } from "@/components/text-input";
 import { MonkeyDisplay } from "@/components/monkey-display";
 import { TimerDisplay } from "@/components/timer-display";
@@ -22,13 +21,27 @@ const MONKEY_TYPES: { type: MonkeyType; name: string; description: string; icon:
   { type: "genius", name: "天才猿", description: "AI搭載の賢い猿", icon: Brain },
 ];
 
-export default function Home() {
-  const [targetText, setTargetText] = useState("");
-  const [hasStarted, setHasStarted] = useState(false);
-  const [monkeyType, setMonkeyType] = useState<MonkeyType>("normal");
+interface HomeProps {
+  monkey: any;
+  timer: any;
+  monkeyType: MonkeyType;
+  setMonkeyType: (type: MonkeyType) => void;
+  targetText: string;
+  setTargetText: (text: string) => void;
+  hasStarted: boolean;
+  setHasStarted: (val: boolean) => void;
+}
 
-  const monkey = useMonkeyTyping(targetText, monkeyType);
-  const timer = useTimer();
+export default function Home({
+  monkey,
+  timer,
+  monkeyType,
+  setMonkeyType,
+  targetText,
+  setTargetText,
+  hasStarted,
+  setHasStarted
+}: HomeProps) {
 
   const handleStart = useCallback(() => {
     if (!targetText.trim()) return;
@@ -39,7 +52,7 @@ export default function Home() {
     if (Notification.permission === "default") {
       Notification.requestPermission();
     }
-  }, [targetText, monkey, timer]);
+  }, [targetText, monkey, timer, setHasStarted]);
 
   useEffect(() => {
     if (monkey.isCompleted) {
@@ -66,19 +79,19 @@ export default function Home() {
     setHasStarted(false);
     monkey.reset();
     timer.reset();
-  }, [monkey, timer]);
+  }, [monkey, timer, setHasStarted]);
 
   const handleClearText = useCallback(() => {
     setTargetText("");
     handleReset();
-  }, [handleReset]);
+  }, [handleReset, setTargetText]);
 
   const handleTextChange = useCallback((text: string) => {
     if (hasStarted) {
       handleReset();
     }
     setTargetText(text);
-  }, [hasStarted, handleReset]);
+  }, [hasStarted, handleReset, setTargetText]);
 
   return (
     <div className="min-h-screen bg-background">

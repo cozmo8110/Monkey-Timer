@@ -1,7 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 
 const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
-const TYPING_LENGTH = 10;
 
 export function useMonkeyMining() {
   const [isRunning, setIsRunning] = useState(false);
@@ -46,51 +45,46 @@ export function useMonkeyMining() {
       .catch(err => console.error("Failed to load dictionary:", err));
   }, []);
 
-  const generateRandomString = useCallback(() => {
-    let result = "";
-    for (let i = 0; i < TYPING_LENGTH; i++) {
-      result += LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
-    }
-    return result;
-  }, []);
-
   const mine = useCallback(() => {
-    const text = generateRandomString();
-    setCurrentText(text);
+    const char = LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
+    
+    setCurrentText(prev => {
+      const next = (prev + char).slice(-20); // Keep last 20 chars for display
+      
+      // Look for words ending at the current character
+      if (dictionary.size > 0) {
+        // Only check common English word lengths (2 to 15 chars)
+        for (let len = 2; len <= Math.min(next.length, 15); len++) {
+          const word = next.slice(-len).toLowerCase();
+          if (dictionary.has(word)) {
+            // Found a word!
+            setWordsMinedSession(sessionWords => {
+              if (!sessionWords.includes(word)) {
+                setRecentlyFound(word);
+                setTimeout(() => setRecentlyFound(null), 1000);
+                return [word, ...sessionWords].slice(0, 100);
+              }
+              return sessionWords;
+            });
+
+            setAllTimeFoundWords(prevAll => {
+              if (!prevAll.has(word)) {
+                const nextAll = new Set(prevAll);
+                nextAll.add(word);
+                return nextAll;
+              }
+              return prevAll;
+            });
+          }
+        }
+      }
+      
+      return next;
+    });
+
     setTotalAttempts(prev => prev + 1);
     attemptsInLastSecond.current += 1;
-
-    if (dictionary.size === 0) return;
-
-    const words = text.match(/[a-zA-Z]{2,}/g);
-    if (words) {
-      const lowerWords = words.map(w => w.toLowerCase()).filter(w => dictionary.has(w));
-      
-      if (lowerWords.length > 0) {
-        setWordsMinedSession(prev => {
-          const newWords = lowerWords.filter(w => !prev.includes(w));
-          if (newWords.length > 0) {
-            setRecentlyFound(newWords[0]);
-            setTimeout(() => setRecentlyFound(null), 1000);
-            return [...newWords, ...prev].slice(0, 100);
-          }
-          return prev;
-        });
-
-        setAllTimeFoundWords(prev => {
-          const next = new Set(prev);
-          let changed = false;
-          lowerWords.forEach(w => {
-            if (!next.has(w)) {
-              next.add(w);
-              changed = true;
-            }
-          });
-          return changed ? next : prev;
-        });
-      }
-    }
-  }, [generateRandomString, dictionary]);
+  }, [dictionary]);
 
   const start = useCallback(() => {
     setIsRunning(true);
@@ -111,7 +105,7 @@ export function useMonkeyMining() {
 
   useEffect(() => {
     if (isRunning) {
-      intervalRef.current = setInterval(mine, 5);
+      intervalRef.current = setInterval(mine, 10);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
