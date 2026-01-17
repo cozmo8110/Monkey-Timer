@@ -386,16 +386,16 @@ export default function Home({
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl bg-background rounded-3xl overflow-hidden shadow-2xl"
+              className="relative w-full max-w-lg bg-background rounded-3xl overflow-hidden shadow-2xl border border-border"
             >
               <button
                 onClick={() => setShowRouletteModal(false)}
-                className="absolute top-6 right-6 z-[110] p-2 rounded-full bg-muted/50 hover:bg-muted text-foreground transition-colors"
+                className="absolute top-4 right-4 z-[110] p-1.5 rounded-full bg-muted/50 hover:bg-muted text-foreground transition-colors"
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5" />
               </button>
               
-              <div className="h-[80vh] overflow-y-auto">
+              <div className="max-h-[90vh] overflow-y-auto overflow-x-hidden pb-4 scrollbar-none">
                 <Roulette tickets={rouletteTickets} useTicket={useRouletteTicket} />
               </div>
             </motion.div>

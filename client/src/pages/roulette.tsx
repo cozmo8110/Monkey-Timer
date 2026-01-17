@@ -42,27 +42,27 @@ export default function Roulette({
   };
 
   return (
-    <div className="p-4 h-full flex flex-col items-center justify-center gap-8 overflow-hidden" data-testid="roulette-page">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-black tracking-tighter flex items-center justify-center gap-2">
-          <RotateCw className={`w-8 h-8 text-primary ${isSpinning ? "animate-spin" : ""}`} />
+    <div className="p-4 h-full flex flex-col items-center justify-center gap-4 md:gap-8 overflow-y-auto" data-testid="roulette-page">
+      <div className="text-center space-y-2 shrink-0">
+        <h1 className="text-2xl md:text-3xl font-black tracking-tighter flex items-center justify-center gap-2">
+          <RotateCw className={`w-6 h-6 md:w-8 md:h-8 text-primary ${isSpinning ? "animate-spin" : ""}`} />
           モンキールーレット
         </h1>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-[10px] md:text-sm max-w-[280px] mx-auto">
           チケットを1枚使って、均等な確率で豪華ボックスをゲット！
         </p>
       </div>
 
-      <div className="relative w-72 h-72 md:w-96 md:h-96">
+      <div className="relative w-56 h-56 md:w-96 md:h-96 shrink-0">
         {/* Pointer */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 z-20 w-8 h-10 flex flex-col items-center">
-          <div className="w-0 h-0 border-l-[15px] border-l-transparent border-r-[15px] border-r-transparent border-t-[25px] border-t-primary drop-shadow-lg" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 md:-translate-y-4 z-20 w-6 h-8 md:w-8 md:h-10 flex flex-col items-center">
+          <div className="w-0 h-0 border-l-[10px] md:border-l-[15px] border-l-transparent border-r-[10px] md:border-r-[15px] border-r-transparent border-t-[18px] md:border-t-[25px] border-t-primary drop-shadow-lg" />
         </div>
 
         {/* Wheel */}
         <motion.div
           ref={wheelRef}
-          className="w-full h-full rounded-full border-8 border-primary/20 bg-background shadow-[0_0_50px_rgba(var(--primary),0.2)] overflow-hidden relative"
+          className="w-full h-full rounded-full border-4 md:border-8 border-primary/20 bg-background shadow-[0_0_50px_rgba(var(--primary),0.2)] overflow-hidden relative"
           animate={{ rotate: rotation }}
           transition={{ duration: 3, ease: [0.12, 0, 0.39, 0] }}
         >
@@ -76,12 +76,11 @@ export default function Roulette({
                 style={{ transform: `rotate(${rotate}deg)` }}
               >
                 <div 
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-full bg-border"
-                  style={{ clipPath: `polygon(0 0, 100% 0, 50% 50%)` }}
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-full bg-border/30"
                 />
-                <div className="absolute top-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
-                  <opt.icon className={`w-8 h-8 ${opt.color}`} />
-                  <span className="text-[10px] font-bold uppercase tracking-tighter">{opt.label}</span>
+                <div className="absolute top-6 md:top-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 md:gap-2">
+                  <opt.icon className={`w-5 h-5 md:w-8 md:h-8 ${opt.color}`} />
+                  <span className="text-[8px] md:text-[10px] font-bold uppercase tracking-tighter whitespace-nowrap">{opt.label}</span>
                 </div>
               </div>
             );
@@ -89,27 +88,27 @@ export default function Roulette({
         </motion.div>
 
         {/* Center hub */}
-        <div className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-background border-4 border-primary shadow-inner flex items-center justify-center z-10">
-          <Sparkles className="w-6 h-6 text-primary animate-pulse" />
+        <div className="absolute inset-0 m-auto w-10 h-10 md:w-16 md:h-16 rounded-full bg-background border-2 md:border-4 border-primary shadow-inner flex items-center justify-center z-10">
+          <Sparkles className="w-4 h-4 md:w-6 md:h-6 text-primary animate-pulse" />
         </div>
       </div>
 
-      <Card className="w-full max-w-xs bg-primary/5 border-primary/20">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-              <Ticket className="w-6 h-6 text-primary" />
+      <Card className="w-full max-w-[280px] md:max-w-xs bg-primary/5 border-primary/20 shrink-0">
+        <CardContent className="p-3 md:p-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 md:gap-3">
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+              <Ticket className="w-4 h-4 md:w-6 md:h-6 text-primary" />
             </div>
-            <div>
-              <div className="text-[10px] font-bold text-muted-foreground uppercase">所持チケット</div>
-              <div className="text-xl font-black">{tickets}枚</div>
+            <div className="shrink-0">
+              <div className="text-[8px] md:text-[10px] font-bold text-muted-foreground uppercase">所持</div>
+              <div className="text-lg md:text-xl font-black leading-none">{tickets}枚</div>
             </div>
           </div>
           <Button
-            size="lg"
+            size="sm"
             disabled={tickets <= 0 || isSpinning}
             onClick={handleSpin}
-            className="rounded-full px-8 font-bold shadow-lg hover:shadow-primary/20 transition-all"
+            className="rounded-full px-6 md:px-8 h-8 md:h-10 font-bold shadow-lg hover:shadow-primary/20 transition-all text-xs md:text-sm"
             data-testid="button-spin-roulette"
           >
             回す
@@ -117,11 +116,11 @@ export default function Roulette({
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-5 gap-2 w-full max-w-md">
+      <div className="grid grid-cols-5 gap-1 md:gap-2 w-full max-w-[280px] md:max-w-md shrink-0 mb-2">
         {BOX_OPTIONS.map(opt => (
-          <div key={opt.type} className="flex flex-col items-center gap-1 opacity-50">
-            <opt.icon className={`w-4 h-4 ${opt.color}`} />
-            <span className="text-[8px] font-bold">20%</span>
+          <div key={opt.type} className="flex flex-col items-center gap-0.5 opacity-50">
+            <opt.icon className={`w-3 h-3 md:w-4 md:h-4 ${opt.color}`} />
+            <span className="text-[7px] md:text-[8px] font-bold">20%</span>
           </div>
         ))}
       </div>
