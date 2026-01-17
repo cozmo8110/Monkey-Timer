@@ -1,8 +1,11 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 
-const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789 .,!?'-\"";
+export type MonkeyType = "normal" | "baka" | "genius";
 
-export function useMonkeyTyping(targetText: string) {
+const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+const FULL_KEYBOARD = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;':\",./<>?`~ ";
+
+export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "normal") {
   const [currentAttempt, setCurrentAttempt] = useState("");
   const [totalAttempts, setTotalAttempts] = useState(0);
   const [matchedLength, setMatchedLength] = useState(0);
@@ -11,13 +14,21 @@ export function useMonkeyTyping(targetText: string) {
   const [isCompleted, setIsCompleted] = useState(false);
   const [attemptsPerSecond, setAttemptsPerSecond] = useState(0);
   const [typingLog, setTypingLog] = useState<string[]>([]);
+  const [geniusPrediction, setGeniusPrediction] = useState("");
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const attemptsInLastSecond = useRef(0);
   const lastSecondRef = useRef<NodeJS.Timeout | null>(null);
+  const geniusIndexRef = useRef(0);
+  const isFetchingRef = useRef(false);
 
   const generateRandomChar = useCallback(() => {
-    return ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
-  }, []);
+    if (monkeyType === "normal") {
+      return LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
+    } else if (monkeyType === "baka") {
+      return FULL_KEYBOARD[Math.floor(Math.random() * FULL_KEYBOARD.length)];
+    }
+    return LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
+  }, [monkeyType]);
 
   const checkMatch = useCallback((attempt: string, target: string): number => {
     let matchLength = 0;
@@ -33,11 +44,44 @@ export function useMonkeyTyping(targetText: string) {
     return matchLength;
   }, []);
 
+  const fetchGeniusPrediction = useCallback(async () => {
+    if (isFetchingRef.current || !targetText) return;
+    isFetchingRef.current = true;
+    try {
+      const response = await fetch("/api/genius-predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetText }),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setGeniusPrediction(data.prediction || "");
+        geniusIndexRef.current = 0;
+      }
+    } catch (error) {
+      console.error("Genius prediction failed:", error);
+    } finally {
+      isFetchingRef.current = false;
+    }
+  }, [targetText]);
+
   const typeNextChar = useCallback(() => {
     if (!targetText || isCompleted) return;
 
     setCurrentAttempt((prev) => {
-      const newChar = generateRandomChar();
+      let newChar: string;
+
+      if (monkeyType === "genius" && geniusPrediction) {
+        if (geniusIndexRef.current < geniusPrediction.length) {
+          newChar = geniusPrediction[geniusIndexRef.current];
+          geniusIndexRef.current++;
+        } else {
+          newChar = generateRandomChar();
+        }
+      } else {
+        newChar = generateRandomChar();
+      }
+
       const newAttempt = prev + newChar;
       const match = checkMatch(newAttempt, targetText);
 
@@ -57,17 +101,23 @@ export function useMonkeyTyping(targetText: string) {
         setTotalAttempts((t) => t + 1);
         attemptsInLastSecond.current += 1;
         setMatchedLength(0);
+        geniusIndexRef.current = 0;
         return "";
       }
     });
-  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted]);
+  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, monkeyType, geniusPrediction]);
 
   const start = useCallback(() => {
     if (!targetText || isCompleted) return;
     setIsRunning(true);
     setCurrentAttempt("");
     setMatchedLength(0);
-  }, [targetText, isCompleted]);
+    geniusIndexRef.current = 0;
+    
+    if (monkeyType === "genius") {
+      fetchGeniusPrediction();
+    }
+  }, [targetText, isCompleted, monkeyType, fetchGeniusPrediction]);
 
   const pause = useCallback(() => {
     setIsRunning(false);
@@ -82,12 +132,15 @@ export function useMonkeyTyping(targetText: string) {
     setIsCompleted(false);
     setAttemptsPerSecond(0);
     setTypingLog([]);
+    setGeniusPrediction("");
     attemptsInLastSecond.current = 0;
+    geniusIndexRef.current = 0;
   }, []);
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
-      intervalRef.current = setInterval(typeNextChar, 10);
+      const interval = monkeyType === "genius" ? 50 : 10;
+      intervalRef.current = setInterval(typeNextChar, interval);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -98,7 +151,7 @@ export function useMonkeyTyping(targetText: string) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [isRunning, isCompleted, typeNextChar]);
+  }, [isRunning, isCompleted, typeNextChar, monkeyType]);
 
   useEffect(() => {
     if (isRunning) {
