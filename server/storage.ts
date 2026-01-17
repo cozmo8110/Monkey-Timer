@@ -1,37 +1,53 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type TypingSession, type InsertTypingSession } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createSession(session: InsertTypingSession): Promise<TypingSession>;
+  getSession(id: string): Promise<TypingSession | undefined>;
+  getAllSessions(): Promise<TypingSession[]>;
+  updateSession(id: string, updates: Partial<InsertTypingSession>): Promise<TypingSession | undefined>;
+  deleteSession(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private sessions: Map<string, TypingSession>;
 
   constructor() {
-    this.users = new Map();
+    this.sessions = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async createSession(insertSession: InsertTypingSession): Promise<TypingSession> {
+    const id = randomUUID();
+    const session: TypingSession = {
+      ...insertSession,
+      id,
+      createdAt: new Date().toISOString(),
+    };
+    this.sessions.set(id, session);
+    return session;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+  async getSession(id: string): Promise<TypingSession | undefined> {
+    return this.sessions.get(id);
+  }
+
+  async getAllSessions(): Promise<TypingSession[]> {
+    return Array.from(this.sessions.values()).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updateSession(id: string, updates: Partial<InsertTypingSession>): Promise<TypingSession | undefined> {
+    const session = this.sessions.get(id);
+    if (!session) return undefined;
+
+    const updatedSession = { ...session, ...updates };
+    this.sessions.set(id, updatedSession);
+    return updatedSession;
+  }
+
+  async deleteSession(id: string): Promise<boolean> {
+    return this.sessions.delete(id);
   }
 }
 
