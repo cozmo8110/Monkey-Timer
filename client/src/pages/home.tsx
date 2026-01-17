@@ -304,7 +304,7 @@ export default function Home({
                   {monkey.typingLog.length === 0 ? (
                     <span className="text-muted-foreground italic">まだ履歴はありません</span>
                   ) : (
-                    monkey.typingLog.map((char, i) => (
+                    monkey.typingLog.map((char: string, i: number) => (
                       <motion.span
                         key={`${i}-${char}`}
                         initial={{ opacity: 0, scale: 0.8 }}
@@ -329,7 +329,7 @@ export default function Home({
                   {monkey.foundWords.length === 0 ? (
                     <span className="text-muted-foreground italic">まだ単語は見つかっていません</span>
                   ) : (
-                    monkey.foundWords.map((word, i) => (
+                    monkey.foundWords.map((word: string, i: number) => (
                       <motion.div
                         key={`${i}-${word}`}
                         initial={{ opacity: 0, x: -10 }}
