@@ -74,23 +74,18 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     if (!targetText || isCompleted) return;
 
     setCurrentAttempt((prev) => {
-      let newChar: string;
+      let newAttempt: string;
 
       if (monkeyType === "genius" && geniusPrediction) {
-        if (geniusIndexRef.current < geniusPrediction.length) {
-          newChar = geniusPrediction[geniusIndexRef.current];
-          geniusIndexRef.current++;
-        } else {
-          newChar = generateRandomChar();
-        }
+        // Genius monkey types the whole prediction at once
+        newAttempt = geniusPrediction;
       } else {
-        newChar = generateRandomChar();
+        const newChar = generateRandomChar();
+        newAttempt = prev + newChar;
+        setTypingLog((prevLog) => [newChar, ...prevLog].slice(0, 100));
       }
 
-      const newAttempt = prev + newChar;
       const match = checkMatch(newAttempt, targetText);
-
-      setTypingLog((prevLog) => [newChar, ...prevLog].slice(0, 100));
 
       if (match === newAttempt.length && match > 0) {
         // Still matching the prefix
@@ -108,14 +103,9 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         setTotalAttempts((t) => t + 1);
         attemptsInLastSecond.current += 1;
         
-        // If we made a mistake, we need to decide where to restart from.
-        // The current implementation resets currentAttempt to "", but the user wants to keep context.
-        // However, the Infinite Monkey Theorem logic usually implies a full restart on mistake.
-        // To make it "Genius", we'll keep the matched prefix in the next AI prompt.
-        
         if (monkeyType === "genius") {
           const correctPrefix = targetText.substring(0, matchedLength);
-          const feedback = `Mistake at position ${newAttempt.length}. Typed "${newChar}" but expected "${targetText[matchedLength] || ""}". Full attempt: "${newAttempt}"`;
+          const feedback = `Mistake in prediction. Predicted: "${newAttempt}", but target is "${targetText}". Correct prefix was: "${correctPrefix}"`;
           lastFeedbackRef.current = feedback;
           fetchGeniusPrediction(feedback, correctPrefix);
         }
