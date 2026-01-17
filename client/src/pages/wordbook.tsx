@@ -28,15 +28,6 @@ export default function Wordbook() {
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-    const saved = localStorage.getItem("monkey_found_words");
-    if (saved) {
-      try {
-        setFoundWords(new Set(JSON.parse(saved)));
-      } catch (e) {
-        console.error("Failed to parse saved words");
-      }
-    }
-
     const savedTranslations = localStorage.getItem("monkey_translations");
     if (savedTranslations) {
       try {
@@ -57,6 +48,23 @@ export default function Wordbook() {
         console.error("Failed to load dictionary:", err);
         setIsLoading(false);
       });
+  }, []);
+
+  useEffect(() => {
+    const refreshWords = () => {
+      const saved = localStorage.getItem("monkey_found_words");
+      if (saved) {
+        try {
+          setFoundWords(new Set(JSON.parse(saved)));
+        } catch (e) {
+          console.error("Failed to parse saved words");
+        }
+      }
+    };
+
+    refreshWords();
+    window.addEventListener("monkey_words_updated", refreshWords);
+    return () => window.removeEventListener("monkey_words_updated", refreshWords);
   }, []);
 
   const translateWords = useCallback(async (words: string[]) => {

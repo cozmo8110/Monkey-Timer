@@ -26,12 +26,16 @@ function Router({
   timerState, 
   miningState,
   dailyMissions,
-  handleClaimReward
+  handleClaimReward,
+  rouletteTickets,
+  useRouletteTicket
 }: { 
   timerState: any, 
   miningState: any,
   dailyMissions: DailyMission[],
-  handleClaimReward: (id: string) => void
+  handleClaimReward: (id: string) => void,
+  rouletteTickets: number,
+  useRouletteTicket: () => void
 }) {
   return (
     <Switch>
@@ -47,6 +51,8 @@ function Router({
           setHasStarted={timerState.setHasStarted}
           dailyMissions={dailyMissions}
           onClaimReward={handleClaimReward}
+          rouletteTickets={rouletteTickets}
+          useRouletteTicket={useRouletteTicket}
         />
       </Route>
       <Route path="/mining">
@@ -72,8 +78,13 @@ function App() {
   
   // Gift box state
   const [showGiftBox, setShowGiftBox] = useState(false);
-  const [currentGiftBox, setCurrentGiftBox] = useState<{ type: GiftBoxType; words: string[] } | null>(null);
+  const [currentGiftBox, setCurrentGiftBox] = useState<{ type: GiftBoxType; words: string[]; tickets?: number } | null>(null);
   const [longWords, setLongWords] = useState<string[]>([]);
+
+  // Roulette tickets
+  const [rouletteTickets, setRouletteTickets] = useState(() => {
+    return parseInt(localStorage.getItem("monkey_roulette_tickets") || "0");
+  });
 
   // Load 7+ letter words from dictionary
   useEffect(() => {
@@ -119,25 +130,75 @@ function App() {
       }
     }
 
-    setCurrentGiftBox({ type: boxType, words: selectedWords });
+    // Roulette ticket logic: 10% chance
+    let tickets = 0;
+    if (Math.random() < 0.1) {
+      tickets = Math.random() < 0.05 ? 5 : 1;
+    }
+
+    setCurrentGiftBox({ type: boxType, words: selectedWords, tickets });
     setShowGiftBox(true);
   }, [longWords]);
 
-  const handleClaimWords = useCallback((words: string[]) => {
+  const handleClaimWords = useCallback((words: string[], tickets: number = 0) => {
     // Add words to localStorage found words
-    const saved = localStorage.getItem("monkey_found_words");
+    const savedWords = localStorage.getItem("monkey_found_words");
     let foundWords: string[] = [];
-    if (saved) {
+    if (savedWords) {
       try {
-        foundWords = JSON.parse(saved);
+        foundWords = JSON.parse(savedWords);
         if (!Array.isArray(foundWords)) foundWords = [];
       } catch (e) {
         console.error("Failed to parse saved words");
       }
     }
-    const newWords = Array.from(new Set([...foundWords, ...words]));
-    localStorage.setItem("monkey_found_words", JSON.stringify(newWords));
+    const newWordsArray = Array.from(new Set([...foundWords, ...words]));
+    localStorage.setItem("monkey_found_words", JSON.stringify(newWordsArray));
+
+    // Dispatch event to notify Wordbook to refresh
+    window.dispatchEvent(new Event("monkey_words_updated"));
+
+    if (tickets > 0) {
+      setRouletteTickets(prev => {
+        const next = prev + tickets;
+        localStorage.setItem("monkey_roulette_tickets", next.toString());
+        return next;
+      });
+    }
   }, []);
+
+  const useRouletteTicket = useCallback(() => {
+    if (rouletteTickets <= 0) return;
+    setRouletteTickets(prev => {
+      const next = prev - 1;
+      localStorage.setItem("monkey_roulette_tickets", next.toString());
+      return next;
+    });
+    
+    // 20% each for legendary, diamond, gold, silver, bronze
+    const rand = Math.random();
+    let boxType: GiftBoxType;
+    if (rand < 0.2) boxType = "legendary";
+    else if (rand < 0.4) boxType = "diamond";
+    else if (rand < 0.6) boxType = "gold";
+    else if (rand < 0.8) boxType = "silver";
+    else boxType = "bronze";
+
+    const wordCount = GIFT_BOX_WORD_COUNTS[boxType];
+    const selectedWords: string[] = [];
+    const usedIndices = new Set<number>();
+
+    while (selectedWords.length < wordCount && usedIndices.size < longWords.length) {
+      const idx = Math.floor(Math.random() * longWords.length);
+      if (!usedIndices.has(idx)) {
+        usedIndices.add(idx);
+        selectedWords.push(longWords[idx]);
+      }
+    }
+
+    setCurrentGiftBox({ type: boxType, words: selectedWords, tickets: 0 });
+    setShowGiftBox(true);
+  }, [rouletteTickets, longWords]);
 
   // Daily mission state
   const [dailyMissions, setDailyMissions] = useState<DailyMission[]>([]);
@@ -214,7 +275,6 @@ function App() {
       if (!Array.isArray(prev)) return [];
       const next = prev.map(m => {
         if (m.id === missionId && m.completed && !m.rewardClaimed) {
-          // Wrap in setTimeout to avoid state update during render/conflict
           setTimeout(() => generateGiftBox(), 0);
           return { ...m, rewardClaimed: true };
         }
@@ -258,7 +318,7 @@ function App() {
   // Track typing progress
   useEffect(() => {
     if (monkey.totalAttempts > 0) {
-      updateMissionProgress("typing_count", 10); // Batch size is 10
+      updateMissionProgress("typing_count", 10);
     }
   }, [monkey.totalAttempts, updateMissionProgress]);
 
@@ -298,6 +358,8 @@ function App() {
                     miningState={mining} 
                     dailyMissions={dailyMissions} 
                     handleClaimReward={handleClaimReward} 
+                    rouletteTickets={rouletteTickets}
+                    useRouletteTicket={useRouletteTicket}
                   />
                 </main>
               </div>
@@ -308,6 +370,7 @@ function App() {
                 isVisible={showGiftBox}
                 boxType={currentGiftBox.type}
                 words={currentGiftBox.words}
+                tickets={currentGiftBox.tickets}
                 onClose={() => setShowGiftBox(false)}
                 onClaimWords={handleClaimWords}
               />
