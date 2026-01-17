@@ -21,42 +21,24 @@ export default function Roulette({
 }: {
   tickets: number;
   specialTickets?: number;
-  useTicket: (isSpecial: boolean, forcedType: GiftBoxType) => void;
+  useTicket: (isSpecial: boolean, forcedType: GiftBoxType, bulk?: boolean) => void;
 }) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [activeTicketType, setActiveTicketType] = useState<"normal" | "special">("normal");
+  const [isBulk, setIsBulk] = useState(false);
   const [rotation, setRotation] = useState(0);
   const { toast } = useToast();
   const wheelRef = useRef<HTMLDivElement>(null);
 
-  const handleSpin = (isSpecial: boolean = false) => {
+  const handleSpin = (isSpecial: boolean = false, bulk: boolean = false) => {
     const currentTickets = isSpecial ? specialTickets : tickets;
     if (currentTickets <= 0 || isSpinning) return;
 
     setIsSpinning(true);
     setActiveTicketType(isSpecial ? "special" : "normal");
-    
-    // Spin logic:
-    // Each segment is 72 degrees.
-    // Index: 0: legendary, 1: diamond, 2: gold, 3: silver, 4: bronze
-    // The pointer is at the TOP (0 degrees).
-    // The wheel rotates CLOCKWISE.
-    // If we rotate by R degrees, the segment at the top will be the one that was at -R mod 360.
-    // Wait, let's keep it simple:
-    // A segment i covers [i*72, (i+1)*72] degrees on the INITIAL wheel.
-    // After rotation R, the segment at the top is the one where (i*72 + R) % 360 covers the top point (which is usually considered 0 or 360).
-    // Let's pick a target item index 'targetIdx'.
-    // We want the mid of this segment to be at the top.
-    // The mid of segment targetIdx is targetIdx * 72 + 36.
-    // To bring this to the top (0 deg), we need to rotate by - (targetIdx * 72 + 36).
-    // To make it positive: 360 - (targetIdx * 72 + 36).
+    setIsBulk(bulk);
     
     const targetIdx = Math.floor(Math.random() * BOX_OPTIONS.length);
-    // The pointer is at the top (0 degrees). 
-    // We want the wheel to STOP such that targetIdx is at the top.
-    // Index i covers [i*72, (i+1)*72] degrees on the wheel.
-    // After rotation R, the angle at the pointer is (360 - (R % 360)) % 360.
-    
     const spins = 5 + Math.floor(Math.random() * 3);
     const segmentCenter = targetIdx * 72 + 36;
     
@@ -65,18 +47,16 @@ export default function Roulette({
     const extraToTarget = (targetModulo - currentModulo + 360) % 360;
     
     const newRotation = rotation + (spins * 360) + extraToTarget;
-    
     setRotation(newRotation);
 
     setTimeout(() => {
       setIsSpinning(false);
-      // Determine winner from the FINAL rotation to ensure consistency with visual
       const finalRotation = newRotation;
       const pointerAngle = (360 - (finalRotation % 360)) % 360;
       const winnerIdx = Math.floor(pointerAngle / 72);
       const winner = BOX_OPTIONS[winnerIdx % BOX_OPTIONS.length];
       
-      useTicket(isSpecial, winner.type, isBulk);
+      useTicket(isSpecial, winner.type, bulk);
     }, 5000);
   };
 
@@ -87,24 +67,21 @@ export default function Roulette({
           ルーレット
         </h1>
         <p className="text-muted-foreground text-xs">
-          チケットを1枚使って運試し！
+          チケットを使って運試し！「全部使う」で一括開封も可能！
         </p>
       </div>
 
       <div className="relative w-64 h-64 md:w-80 md:h-80 shrink-0">
-        {/* Pointer */}
         <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-6 h-8 flex flex-col items-center">
           <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[20px] border-t-primary drop-shadow-md" />
         </div>
 
-        {/* Wheel */}
         <motion.div
           ref={wheelRef}
           className="w-full h-full rounded-full border-4 border-muted bg-background shadow-xl overflow-hidden relative"
           animate={{ rotate: rotation }}
           transition={{ duration: 5, ease: [0.15, 0, 0.1, 1] }}
         >
-          {/* Unified Background with perfect segments using conic-gradient */}
           <div 
             className="absolute inset-0"
             style={{
@@ -118,7 +95,6 @@ export default function Roulette({
             }}
           />
 
-          {/* Dividing lines */}
           {[0, 72, 144, 216, 288].map(deg => (
             <div
               key={deg}
@@ -145,13 +121,12 @@ export default function Roulette({
           })}
         </motion.div>
 
-        {/* Center hub */}
         <div className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-background border-2 border-muted shadow-lg flex items-center justify-center z-10">
           <Sparkles className="w-5 h-5 text-primary/50" />
         </div>
       </div>
 
-      <div className="w-full max-w-[280px] flex flex-col items-center gap-3 shrink-0">
+      <div className="w-full max-w-[320px] flex flex-col items-center gap-4 shrink-0">
         <div className="flex items-center justify-center gap-3 w-full">
           <div className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-muted/50 border border-border">
             <Ticket className="w-4 h-4 text-primary" />
@@ -169,28 +144,53 @@ export default function Roulette({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 w-full">
-          <Button
-            size="lg"
-            disabled={tickets <= 0 || isSpinning}
-            onClick={() => handleSpin(false)}
-            className="w-full rounded-xl font-bold h-10 shadow-md transition-all text-xs"
-            data-testid="button-spin-roulette"
-          >
-            {isSpinning && activeTicketType === "normal" ? "抽選中..." : "通常チケットで回す"}
-          </Button>
+        <div className="flex flex-col gap-3 w-full">
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              size="sm"
+              disabled={tickets <= 0 || isSpinning}
+              onClick={() => handleSpin(false, false)}
+              className="rounded-xl font-bold shadow-md transition-all text-[10px] h-9"
+              data-testid="button-spin-roulette"
+            >
+              {isSpinning && activeTicketType === "normal" && !isBulk ? "抽選中..." : "通常1枚"}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={tickets <= 0 || isSpinning}
+              onClick={() => handleSpin(false, true)}
+              className="rounded-xl font-bold shadow-md transition-all text-[10px] h-9"
+              data-testid="button-spin-roulette-bulk"
+            >
+              全部使う({tickets})
+            </Button>
+          </div>
 
-          <Button
-            size="lg"
-            variant="outline"
-            disabled={specialTickets <= 0 || isSpinning}
-            onClick={() => handleSpin(true)}
-            className="w-full rounded-xl font-bold h-10 shadow-md transition-all border-purple-500/50 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10 text-xs gap-2"
-            data-testid="button-spin-special-roulette"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            {isSpinning && activeTicketType === "special" ? "豪華抽選中..." : "SPチケット(報酬10倍)で回す"}
-          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={specialTickets <= 0 || isSpinning}
+              onClick={() => handleSpin(true, false)}
+              className="rounded-xl font-bold shadow-md transition-all border-purple-500/50 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10 text-[10px] h-9 gap-1"
+              data-testid="button-spin-special-roulette"
+            >
+              <Sparkles className="w-3 h-3" />
+              SP 1枚
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={specialTickets <= 0 || isSpinning}
+              onClick={() => handleSpin(true, true)}
+              className="rounded-xl font-bold shadow-md transition-all border-purple-500/50 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10 text-[10px] h-9 gap-1"
+              data-testid="button-spin-special-roulette-bulk"
+            >
+              <Sparkles className="w-3 h-3" />
+              全部使う({specialTickets})
+            </Button>
+          </div>
         </div>
       </div>
 
