@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 
-export type MonkeyType = "normal" | "baka" | "genius";
+export type MonkeyType = "normal" | "baka" | "genius" | "pomodoro";
 
 const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz ";
 const FULL_KEYBOARD = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;':\",./<>?`~ ";
@@ -12,6 +12,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   const [longestMatch, setLongestMatch] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isPausedByPomodoro, setIsPausedByPomodoro] = useState(false);
   const [attemptsPerSecond, setAttemptsPerSecond] = useState(0);
   const [typingLog, setTypingLog] = useState<string[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
