@@ -73,6 +73,12 @@ export default function Mining({ mining }: MiningProps) {
                 {mining.points.toLocaleString()}
               </span>
             </div>
+            <div className="flex items-center gap-2 bg-green-500/10 px-3 py-1.5 rounded-full border border-green-500/30">
+              <Zap className="w-4 h-4 text-green-500" />
+              <span className="font-bold text-green-600 dark:text-green-400">
+                {Math.floor(mining.energy).toLocaleString()}
+              </span>
+            </div>
             <Link href="/">
               <Button variant="outline" size="sm" className="gap-1" data-testid="link-timer">
                 <Timer className="w-4 h-4" />
@@ -199,6 +205,15 @@ export default function Mining({ mining }: MiningProps) {
                     オート採掘中: {mining.autoMinerSpeed}文字/秒
                   </div>
                 )}
+
+                <div className="w-full max-w-md space-y-1">
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-green-500" />エナジー</span>
+                    <span>{Math.floor(mining.energy)} / {mining.maxEnergy}</span>
+                  </div>
+                  <Progress value={(mining.energy / mining.maxEnergy) * 100} className="h-2 bg-green-500/20" />
+                  <p className="text-[10px] text-center text-muted-foreground italic">1文字打つごとに1エナジー消費します</p>
+                </div>
               </div>
             </Card>
 
@@ -315,6 +330,44 @@ export default function Mining({ mining }: MiningProps) {
                 </div>
               </div>
             </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card className="p-4 border-green-500/30 hover-elevate cursor-pointer bg-gradient-to-br from-green-500/5 to-emerald-500/5" onClick={() => mining.points >= 1000 && mining.restoreEnergy(2000)}>
+                <div className="flex justify-between items-start">
+                  <div className="flex gap-3">
+                    <div className="p-3 rounded-xl bg-green-500/10">
+                      <Banana className="w-6 h-6 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold">特製バナナ</h3>
+                      <p className="text-sm text-muted-foreground">エナジーを2000回復する</p>
+                    </div>
+                  </div>
+                  <Button size="sm" variant="outline" disabled={mining.points < 1000} className="gap-1 border-green-500/50 text-green-600">
+                    <Coins className="w-3 h-3" />
+                    1,000
+                  </Button>
+                </div>
+              </Card>
+
+              <Card className="p-4 border-emerald-500/30 hover-elevate cursor-pointer bg-gradient-to-br from-emerald-500/5 to-teal-500/5" onClick={() => mining.points >= 4000 && mining.restoreEnergy(10000)}>
+                <div className="flex justify-between items-start">
+                  <div className="flex gap-3">
+                    <div className="p-3 rounded-xl bg-emerald-500/10">
+                      <ZapIcon className="w-6 h-6 text-emerald-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold">完熟バナナの束</h3>
+                      <p className="text-sm text-muted-foreground">エナジーを全回復する</p>
+                    </div>
+                  </div>
+                  <Button size="sm" variant="outline" disabled={mining.points < 4000} className="gap-1 border-emerald-500/50 text-emerald-600">
+                    <Coins className="w-3 h-3" />
+                    4,000
+                  </Button>
+                </div>
+              </Card>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {UPGRADES.map((upgrade) => {
