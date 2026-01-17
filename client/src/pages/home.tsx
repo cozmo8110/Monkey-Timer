@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Banana, History, Brain, Zap, Shuffle, BookOpen, Trophy, Pickaxe, Squirrel } from "lucide-react";
+import { Sparkles, Banana, History, Brain, Zap, Shuffle, BookOpen, Trophy, Pickaxe, Squirrel, Clock } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "wouter";
@@ -19,6 +19,7 @@ const MONKEY_TYPES: { type: MonkeyType; name: string; description: string; icon:
   { type: "normal", name: "ノーマル猿", description: "英語小文字のみ", icon: Banana },
   { type: "baka", name: "バカ猿", description: "全キーボードランダム", icon: Shuffle },
   { type: "genius", name: "天才猿", description: "AI搭載の賢い猿", icon: Brain },
+  { type: "pomodoro", name: "ポモドーロ猿", description: "休憩中はお休みする猿", icon: Clock },
 ];
 
 interface HomeProps {
@@ -180,6 +181,39 @@ export default function Home({
                 onReset={handleReset}
                 disabled={!targetText.trim()}
               />
+              <Card className="p-4 bg-muted/30">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-medium">タイマーモード</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant={timer.mode === "normal" ? "default" : "outline"}
+                      onClick={() => timer.mode !== "normal" && timer.toggleMode()}
+                      disabled={monkey.isRunning}
+                    >
+                      通常
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={timer.mode === "pomodoro" ? "default" : "outline"}
+                      onClick={() => timer.mode !== "pomodoro" && timer.toggleMode()}
+                      disabled={monkey.isRunning}
+                    >
+                      ポモドーロ
+                    </Button>
+                  </div>
+                </div>
+                {timer.mode === "pomodoro" && (
+                  <div className="mt-2 text-center">
+                    <Badge variant="secondary" className="px-3 py-1">
+                      {timer.pomodoroState === "work" ? "作業フェーズ (25分)" : "休憩フェーズ (5分)"}
+                    </Badge>
+                  </div>
+                )}
+              </Card>
               <Card className="p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
                 <div className="flex flex-col items-center justify-center space-y-4">
                   <div className="text-sm font-medium text-muted-foreground">猿が猛烈にタイピング中...</div>
