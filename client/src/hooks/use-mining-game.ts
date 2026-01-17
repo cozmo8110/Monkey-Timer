@@ -29,7 +29,7 @@ export interface Upgrade {
   baseCost: number;
   costMultiplier: number;
   maxLevel: number;
-  effect: (level: number) => number;
+  effect: (level: number) => any;
   effectDescription: (level: number) => string;
 }
 
@@ -53,6 +53,16 @@ export const UPGRADES: Upgrade[] = [
     maxLevel: 10,
     effect: (level) => 1 + level * 0.5, // 1x, 1.5x, 2x...
     effectDescription: (level) => `${(1 + level * 0.5).toFixed(1)}倍`,
+  },
+  {
+    id: "keyboard",
+    name: "キーボード外観",
+    description: "キーボードの見た目をアップグレード",
+    baseCost: 1000,
+    costMultiplier: 10,
+    maxLevel: 1,
+    effect: (level) => level === 1 ? "diamond" : "normal",
+    effectDescription: (level) => level === 1 ? "ダイヤモンド" : "ノーマル",
   },
   {
     id: "autoMiner",
@@ -112,7 +122,7 @@ interface GameState {
 const DEFAULT_GAME_STATE: GameState = {
   points: 0,
   totalPointsEarned: 0,
-  upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0 },
+  upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0, keyboard: 0 },
   completedMissions: [],
   missionProgress: {},
   wordsFoundByLength: {},
@@ -201,6 +211,11 @@ export function useMiningGame() {
     const radarUpgrade = UPGRADES.find(u => u.id === "wordRadar")!;
     return radarUpgrade.effect(gameState.upgradeLevels.wordRadar || 0);
   }, [gameState.upgradeLevels.wordRadar]);
+
+  const keyboardVariant = useMemo(() => {
+    const keyboardUpgrade = UPGRADES.find(u => u.id === "keyboard")!;
+    return keyboardUpgrade.effect(gameState.upgradeLevels.keyboard || 0);
+  }, [gameState.upgradeLevels.keyboard]);
 
   const getUpgradeCost = useCallback((upgradeId: string): number => {
     const upgrade = UPGRADES.find(u => u.id === upgradeId);
@@ -466,6 +481,7 @@ export function useMiningGame() {
     pointMultiplier,
     autoMinerSpeed,
     wordRadarBonus,
+    keyboardVariant,
     newMissionComplete,
     
     // Upgrade functions

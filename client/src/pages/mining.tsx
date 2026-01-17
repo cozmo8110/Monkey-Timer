@@ -24,7 +24,9 @@ import {
   Award,
   Check,
   Lock,
-  Gauge
+  Gauge,
+  Keyboard,
+  Gem
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -86,15 +88,19 @@ export default function Mining({ mining }: MiningProps) {
           </TabsList>
 
           <TabsContent value="mining" className="space-y-6">
-            <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/30" data-testid="mining-control-card">
+            <Card className={`p-6 border-amber-500/30 transition-all duration-500 ${mining.keyboardVariant === 'diamond' ? 'bg-gradient-to-br from-blue-500/20 via-cyan-400/20 to-indigo-500/20 border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.3)]' : 'bg-gradient-to-br from-amber-500/10 to-orange-500/10'}`} data-testid="mining-control-card">
               <div className="flex flex-col items-center gap-5">
                 <div className="relative">
                   <motion.div
                     animate={mining.isRunning ? { rotate: [0, -10, 10, -10, 0] } : {}}
                     transition={{ duration: 0.3, repeat: Infinity }}
-                    className="p-5 rounded-full bg-amber-500/20"
+                    className={`p-5 rounded-full ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-500/20' : 'bg-amber-500/20'}`}
                   >
-                    <Pickaxe className="w-12 h-12 text-amber-500" />
+                    {mining.keyboardVariant === 'diamond' ? (
+                      <Gem className="w-12 h-12 text-cyan-400 animate-pulse" />
+                    ) : (
+                      <Pickaxe className="w-12 h-12 text-amber-500" />
+                    )}
                   </motion.div>
                   <AnimatePresence>
                     {mining.recentlyFound && (
@@ -127,18 +133,18 @@ export default function Mining({ mining }: MiningProps) {
                   </AnimatePresence>
                 </div>
 
-                <div className="font-mono text-lg md:text-xl tracking-wider text-center min-h-[2.5rem] flex items-center bg-background/30 px-4 py-2 rounded border border-amber-500/20" data-testid="mining-current-text">
+                <div className={`font-mono text-lg md:text-xl tracking-wider text-center min-h-[2.5rem] flex items-center px-4 py-2 rounded border transition-colors ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/40 border-cyan-400/40 text-cyan-300' : 'bg-background/30 border-amber-500/20'}`} data-testid="mining-current-text">
                   {mining.currentText || "---"}
                 </div>
 
                 <div className="flex gap-3">
                   {!mining.isRunning ? (
-                    <Button size="lg" onClick={mining.start} className="gap-2" data-testid="button-start-mining">
+                    <Button size="lg" onClick={mining.start} className={`gap-2 ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-600 hover:bg-cyan-500 text-white' : ''}`} data-testid="button-start-mining">
                       <Play className="w-4 h-4" />
                       採掘開始
                     </Button>
                   ) : (
-                    <Button size="lg" variant="outline" onClick={mining.pause} className="gap-2" data-testid="button-pause-mining">
+                    <Button size="lg" variant="outline" onClick={mining.pause} className={`gap-2 ${mining.keyboardVariant === 'diamond' ? 'border-cyan-400 text-cyan-400 hover:bg-cyan-400/10' : ''}`} data-testid="button-pause-mining">
                       <Pause className="w-4 h-4" />
                       一時停止
                     </Button>
@@ -149,23 +155,23 @@ export default function Mining({ mining }: MiningProps) {
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3 w-full text-center">
-                  <div className="p-3 rounded-lg bg-background/50">
-                    <div className="text-xl font-bold text-amber-500">{mining.miningSpeed}</div>
+                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
+                    <div className={`text-xl font-bold ${mining.keyboardVariant === 'diamond' ? 'text-cyan-400' : 'text-amber-500'}`}>{mining.miningSpeed}</div>
                     <div className="text-[10px] text-muted-foreground">文字/秒</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-background/50">
+                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
                     <div className="text-xl font-bold text-primary">{mining.currentSpeed}</div>
                     <div className="text-[10px] text-muted-foreground">最大速度</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-background/50">
+                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
                     <div className="text-xl font-bold text-green-500">{mining.wordsMinedSession.length}</div>
                     <div className="text-[10px] text-muted-foreground">今回発掘</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-background/50">
+                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'}`}>
                     <div className="text-xl font-bold text-blue-500">{mining.allTimeFoundWordsCount}</div>
                     <div className="text-[10px] text-muted-foreground">累計単語</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-background/50 col-span-2 md:col-span-1">
+                  <div className={`p-3 rounded-lg ${mining.keyboardVariant === 'diamond' ? 'bg-cyan-950/20' : 'bg-background/50'} col-span-2 md:col-span-1`}>
                     <div className="text-xl font-bold text-purple-500">{mining.pointMultiplier.toFixed(1)}x</div>
                     <div className="text-[10px] text-muted-foreground">倍率</div>
                   </div>
@@ -222,27 +228,54 @@ export default function Mining({ mining }: MiningProps) {
               </Card>
             </div>
 
-            <Card className="bg-primary/5 border-primary/20" data-testid="word-collection-card">
-              <CardContent className="p-4">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <BookOpen className="w-6 h-6 text-primary" />
+            <Card className="bg-primary/5 border-primary/20 overflow-hidden" data-testid="word-collection-card">
+              <CardContent className="p-6">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-xl bg-primary/10">
+                      <BookOpen className="w-8 h-8 text-primary" />
                     </div>
                     <div>
-                      <h2 className="text-lg font-bold">単語図鑑</h2>
-                      <p className="text-xs text-muted-foreground">
-                        {mining.allTimeFoundWordsCount} / {mining.totalDictionaryCount} 単語発見
+                      <h2 className="text-xl font-bold flex items-center gap-2">
+                        単語図鑑
+                        <Badge variant="outline" className="ml-2 font-mono">
+                          {mining.allTimeFoundWordsCount} / {mining.totalDictionaryCount}
+                        </Badge>
+                      </h2>
+                      <p className="text-sm text-muted-foreground">
+                        猿がこれまでに発見した実在する英単語のコレクション
                       </p>
                     </div>
                   </div>
-                  <div className="w-full md:w-48 space-y-1">
-                    <div className="flex justify-between text-xs">
+                  <div className="w-full md:w-64 space-y-2">
+                    <div className="flex justify-between text-xs font-medium">
                       <span>コンプリート率</span>
-                      <span>{((mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100).toFixed(3)}%</span>
+                      <span>{((mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100).toFixed(4)}%</span>
                     </div>
-                    <Progress value={(mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100} className="h-1.5" />
+                    <Progress value={(mining.allTimeFoundWordsCount / (mining.totalDictionaryCount || 1)) * 100} className="h-2" />
                   </div>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                  {[2, 3, 4, 5, 6, "7+"].map((len) => {
+                    const isPlus = len === "7+";
+                    const foundCount = mining.allTimeFoundWords.filter(w => isPlus ? w.length >= 7 : w.length === len).length;
+                    const totalCount = mining.totalDictionaryCount ? Math.floor(mining.totalDictionaryCount / 6) : 0; // Approximate for visualization
+                    const percentage = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
+
+                    return (
+                      <div key={len.toString()} className="space-y-1">
+                        <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
+                          <span>{len}文字</span>
+                          <span>{foundCount}</span>
+                        </div>
+                        <Progress value={Math.min(percentage, 100)} className="h-1" />
+                        <div className="text-[10px] text-right text-muted-foreground/70">
+                          {foundCount.toLocaleString()}単語
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
@@ -277,14 +310,23 @@ export default function Mining({ mining }: MiningProps) {
                 return (
                   <Card key={upgrade.id} className={`p-4 transition-all ${canAfford && !isMaxLevel ? 'hover-elevate cursor-pointer border-green-500/50' : ''}`} data-testid={`upgrade-${upgrade.id}`}>
                     <div className="flex justify-between items-start mb-3">
-                      <div>
-                        <h3 className="font-bold flex items-center gap-2">
-                          {upgrade.name}
-                          <Badge variant="outline" className="text-xs">
-                            Lv.{currentLevel} / {upgrade.maxLevel}
-                          </Badge>
-                        </h3>
-                        <p className="text-sm text-muted-foreground">{upgrade.description}</p>
+                      <div className="flex gap-3">
+                        <div className={`p-2 rounded-lg bg-muted flex items-center justify-center h-10 w-10`}>
+                          {upgrade.id === 'keyboard' ? <Keyboard className="w-5 h-5" /> : 
+                           upgrade.id === 'speed' ? <Gauge className="w-5 h-5" /> :
+                           upgrade.id === 'multiplier' ? <TrendingUp className="w-5 h-5" /> :
+                           upgrade.id === 'autoMiner' ? <Zap className="w-5 h-5" /> :
+                           <Target className="w-5 h-5" />}
+                        </div>
+                        <div>
+                          <h3 className="font-bold flex items-center gap-2">
+                            {upgrade.name}
+                            <Badge variant="outline" className="text-xs">
+                              Lv.{currentLevel} / {upgrade.maxLevel}
+                            </Badge>
+                          </h3>
+                          <p className="text-sm text-muted-foreground">{upgrade.description}</p>
+                        </div>
                       </div>
                       <div className="text-right">
                         <div className="text-xs text-muted-foreground">現在の効果</div>
@@ -335,7 +377,7 @@ export default function Mining({ mining }: MiningProps) {
               </h3>
               <div className="grid grid-cols-4 md:grid-cols-9 gap-2 text-center text-sm">
                 {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(len => (
-                  <div key={len} className="p-2 rounded bg-background">
+                  <div key={len} className="p-2 rounded bg-background border border-border/50">
                     <div className="font-bold">{len}文字</div>
                     <div className="text-muted-foreground text-xs">
                       +{len === 2 ? 1 : len === 3 ? 3 : len === 4 ? 10 : len === 5 ? 25 : len === 6 ? 50 : len === 7 ? 100 : len === 8 ? 200 : len === 9 ? 400 : 800}pt
