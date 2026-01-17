@@ -217,7 +217,8 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
-      const interval = monkeyType === "genius" ? 50 : 10;
+      // 100 characters per second = 10ms interval
+      const interval = 10;
       intervalRef.current = setInterval(typeNextChar, interval);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -229,7 +230,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         clearInterval(intervalRef.current);
       }
     };
-  }, [isRunning, isCompleted, typeNextChar, monkeyType]);
+  }, [isRunning, isCompleted, typeNextChar]);
 
   useEffect(() => {
     if (isRunning) {
