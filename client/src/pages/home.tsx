@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useMonkeyTyping } from "@/hooks/use-monkey-typing";
+import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
 import { useTimer } from "@/hooks/use-timer";
 import { TextInput } from "@/components/text-input";
 import { MonkeyDisplay } from "@/components/monkey-display";
@@ -10,14 +10,22 @@ import { Celebration } from "@/components/celebration";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Sparkles, Banana, History } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sparkles, Banana, History, Brain, Zap, Shuffle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+
+const MONKEY_TYPES: { type: MonkeyType; name: string; description: string; icon: typeof Banana }[] = [
+  { type: "normal", name: "ノーマル猿", description: "英語小文字のみ", icon: Banana },
+  { type: "baka", name: "バカ猿", description: "全キーボードランダム", icon: Shuffle },
+  { type: "genius", name: "天才猿", description: "AI搭載の賢い猿", icon: Brain },
+];
 
 export default function Home() {
   const [targetText, setTargetText] = useState("");
   const [hasStarted, setHasStarted] = useState(false);
+  const [monkeyType, setMonkeyType] = useState<MonkeyType>("normal");
 
-  const monkey = useMonkeyTyping(targetText);
+  const monkey = useMonkeyTyping(targetText, monkeyType);
   const timer = useTimer();
 
   const handleStart = useCallback(() => {
@@ -114,6 +122,37 @@ export default function Home() {
             disabled={monkey.isRunning}
           />
 
+          <Card className="p-4" data-testid="monkey-type-selector">
+            <h3 className="text-sm font-medium text-muted-foreground mb-3">猿のタイプを選択</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {MONKEY_TYPES.map((mt) => {
+                const Icon = mt.icon;
+                const isSelected = monkeyType === mt.type;
+                return (
+                  <Button
+                    key={mt.type}
+                    variant={isSelected ? "default" : "outline"}
+                    className="h-auto flex flex-col items-center gap-2 py-4"
+                    onClick={() => {
+                      if (!monkey.isRunning) {
+                        setMonkeyType(mt.type);
+                        monkey.reset();
+                        timer.reset();
+                        setHasStarted(false);
+                      }
+                    }}
+                    disabled={monkey.isRunning}
+                    data-testid={`button-monkey-type-${mt.type}`}
+                  >
+                    <Icon className="w-6 h-6" />
+                    <span className="font-medium">{mt.name}</span>
+                    <span className="text-xs opacity-70">{mt.description}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </Card>
+
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-6">
               <TimerDisplay
@@ -146,9 +185,10 @@ export default function Home() {
                             y: [0, -5, 0]
                           }}
                           transition={{ duration: 2, repeat: Infinity }}
-                          className="text-6xl"
+                          className="flex flex-col items-center gap-2"
                         >
-                          🐵
+                          <Banana className="w-12 h-12 text-primary" />
+                          <span className="text-sm">待機中...</span>
                         </motion.div>
                       </div>
                     )}
@@ -201,7 +241,7 @@ export default function Home() {
                       animate={{ opacity: 1, scale: 1 }}
                       className="inline-block min-w-[0.8rem] text-center"
                     >
-                      {char === " " ? "␣" : char}
+                      {char === " " ? <span className="text-muted-foreground/50">[sp]</span> : char}
                     </motion.span>
                   ))
                 )}
