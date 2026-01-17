@@ -20,7 +20,8 @@ import {
   Trophy,
   Sparkles,
   Hash,
-  Clock
+  Clock,
+  BookOpen
 } from "lucide-react";
 import { Link } from "wouter";
 import type { TimerMode } from "@/hooks/use-word-finder";
@@ -366,7 +367,7 @@ export default function Home({ wordFinder }: HomeProps) {
                     <span>残り時間</span>
                     <span>{remainingTime}秒</span>
                   </div>
-                  <Progress value={(remainingTime / timeTrialSeconds) * 100} className="h-2" />
+                  <Progress value={(remainingTime / (timeTrialMinutes * 60)) * 100} className="h-2" />
                 </div>
               )}
             </div>
