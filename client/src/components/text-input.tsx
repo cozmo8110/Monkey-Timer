@@ -8,9 +8,10 @@ interface TextInputProps {
   onChange: (value: string) => void;
   onClear: () => void;
   disabled?: boolean;
+  placeholder?: string;
 }
 
-export function TextInput({ value, onChange, onClear, disabled }: TextInputProps) {
+export function TextInput({ value, onChange, onClear, disabled, placeholder }: TextInputProps) {
   const charCount = value.length;
 
   return (
@@ -34,7 +35,7 @@ export function TextInput({ value, onChange, onClear, disabled }: TextInputProps
         )}
       </div>
       <Textarea
-        placeholder="猿に打たせる英語のテキストを入力してください... (例: 'Hello')"
+        placeholder={placeholder || "猿に打たせる英語のテキストを入力してください... (例: 'Hello')"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
