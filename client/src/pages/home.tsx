@@ -41,14 +41,15 @@ export default function Home({ wordFinder }: HomeProps) {
     remainingTime,
     isDictionaryLoading,
     dictionarySize,
+    allTimeFoundWords,
     mode,
     setMode,
     targetWord,
     setTargetWord,
     targetWordCount,
     setTargetWordCount,
-    timeTrialSeconds,
-    setTimeTrialSeconds,
+    timeTrialMinutes,
+    setTimeTrialMinutes,
     predictedWords,
     setPredictedWords,
     start,
@@ -96,6 +97,30 @@ export default function Home({ wordFinder }: HomeProps) {
     }
     return true;
   }, [mode, targetWord, isDictionaryLoading, dictionarySize]);
+
+  const getEstimatedTime = useCallback(() => {
+    if (!isRunning || attemptsPerSecond === 0 || mode === "timeTrial") return null;
+    
+    // Total combinations of lowercase letters for length L is 26^L
+    // This is a VERY rough estimation because we are looking for ANY word
+    // or a specific word among all possible random strings.
+    
+    if (mode === "targetWord") {
+      const L = targetWord.length;
+      if (L === 0) return null;
+      const combinations = Math.pow(26, L);
+      const remainingAttempts = combinations - totalAttempts;
+      if (remainingAttempts <= 0) return "まもなく発見...";
+      const seconds = remainingAttempts / attemptsPerSecond;
+      
+      if (seconds > 31536000) return "数年以上...";
+      if (seconds > 86400) return `${Math.floor(seconds / 86400)}日以上...`;
+      if (seconds > 3600) return `${Math.floor(seconds / 3600)}時間以上...`;
+      return `${Math.floor(seconds / 60)}分${Math.floor(seconds % 60)}秒`;
+    }
+    
+    return null;
+  }, [isRunning, attemptsPerSecond, mode, targetWord, totalAttempts]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -200,14 +225,14 @@ export default function Home({ wordFinder }: HomeProps) {
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="time-limit">制限時間（秒）</Label>
+                      <Label htmlFor="time-limit">制限時間（分）</Label>
                       <Input
                         id="time-limit"
                         type="number"
-                        min={10}
-                        max={300}
-                        value={timeTrialSeconds}
-                        onChange={(e) => setTimeTrialSeconds(Math.max(10, parseInt(e.target.value) || 60))}
+                        min={1}
+                        max={10}
+                        value={timeTrialMinutes}
+                        onChange={(e) => setTimeTrialMinutes(Math.max(1, parseInt(e.target.value) || 1))}
                         disabled={isRunning}
                         data-testid="input-time-limit"
                       />
@@ -318,6 +343,13 @@ export default function Home({ wordFinder }: HomeProps) {
                 </div>
               </div>
 
+              {isRunning && mode === "targetWord" && (
+                <div className="text-xs text-muted-foreground flex items-center gap-2">
+                  <Clock className="w-3 h-3" />
+                  推定残り時間: {getEstimatedTime()}
+                </div>
+              )}
+
               {mode === "wordCount" && !isCompleted && (
                 <div className="w-full space-y-1">
                   <div className="flex justify-between text-xs text-muted-foreground">
@@ -395,6 +427,42 @@ export default function Home({ wordFinder }: HomeProps) {
                 )}
               </div>
             </ScrollArea>
+          </Card>
+
+          <Card className="bg-primary/5 border-primary/20 overflow-hidden" data-testid="word-collection-card">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-primary/10">
+                    <BookOpen className="w-8 h-8 text-primary" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold flex items-center gap-2">
+                      単語図鑑 (全期間)
+                      <Badge variant="outline" className="ml-2 font-mono">
+                        {allTimeFoundWords.length}
+                      </Badge>
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      猿がこれまでに発見した単語の記録
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <ScrollArea className="h-48 mt-4 rounded-md border border-border p-3 bg-background">
+                <div className="flex flex-wrap gap-1.5">
+                  {allTimeFoundWords.length === 0 ? (
+                    <span className="text-muted-foreground italic text-sm">まだ単語は見つかっていません</span>
+                  ) : (
+                    allTimeFoundWords.slice().reverse().map((word: string, i: number) => (
+                      <Badge key={`${i}-${word}`} variant="secondary" className="text-xs">
+                        {word}
+                      </Badge>
+                    ))
+                  )}
+                </div>
+              </ScrollArea>
+            </CardContent>
           </Card>
         </div>
       </main>

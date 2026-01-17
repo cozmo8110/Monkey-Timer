@@ -19,7 +19,7 @@ export function useWordFinder() {
   const [mode, setMode] = useState<TimerMode>("targetWord");
   const [targetWord, setTargetWord] = useState("");
   const [targetWordCount, setTargetWordCount] = useState(10);
-  const [timeTrialSeconds, setTimeTrialSeconds] = useState(60);
+  const [timeTrialMinutes, setTimeTrialMinutes] = useState(1);
   const [predictedWords, setPredictedWords] = useState(5);
   
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -27,6 +27,21 @@ export function useWordFinder() {
   const attemptsInLastSecond = useRef(0);
   const lastSecondRef = useRef<NodeJS.Timeout | null>(null);
   const foundWordsRef = useRef<Set<string>>(new Set());
+  const allTimeFoundWordsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const saved = localStorage.getItem("monkey_found_words_finder");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        allTimeFoundWordsRef.current = new Set(parsed);
+      } catch (e) {}
+    }
+  }, []);
+
+  const saveAllTimeWords = useCallback(() => {
+    localStorage.setItem("monkey_found_words_finder", JSON.stringify(Array.from(allTimeFoundWordsRef.current)));
+  }, []);
 
   useEffect(() => {
     setIsDictionaryLoading(true);
@@ -60,6 +75,11 @@ export function useWordFinder() {
         if (dictionary.has(word) && !foundWordsRef.current.has(word)) {
           foundWordsRef.current.add(word);
           batchNewWords.push(word);
+
+          if (!allTimeFoundWordsRef.current.has(word)) {
+            allTimeFoundWordsRef.current.add(word);
+            saveAllTimeWords();
+          }
           
           if (mode === "targetWord" && word === targetWord.toLowerCase()) {
             shouldComplete = true;
@@ -97,7 +117,7 @@ export function useWordFinder() {
     if (isDictionaryLoading || dictionary.size === 0) return;
     if (mode === "targetWord" && !targetWord.trim()) return;
     if (mode === "timeTrial") {
-      setRemainingTime(timeTrialSeconds);
+      setRemainingTime(timeTrialMinutes * 60);
     }
     foundWordsRef.current = new Set();
     setIsRunning(true);
@@ -106,7 +126,7 @@ export function useWordFinder() {
     setCurrentText("");
     setTotalAttempts(0);
     setElapsedTime(0);
-  }, [mode, targetWord, timeTrialSeconds, isDictionaryLoading, dictionary.size]);
+  }, [mode, targetWord, timeTrialMinutes, isDictionaryLoading, dictionary.size]);
 
   const pause = useCallback(() => {
     setIsRunning(false);
@@ -130,7 +150,7 @@ export function useWordFinder() {
     if (isCompleted && !isRunning) {
       // Settings changed while completed, clear stale results
     }
-  }, [targetWord, targetWordCount, timeTrialSeconds, predictedWords]);
+  }, [targetWord, targetWordCount, timeTrialMinutes, predictedWords]);
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
@@ -224,6 +244,7 @@ export function useWordFinder() {
     remainingTime,
     isDictionaryLoading,
     dictionarySize: dictionary.size,
+    allTimeFoundWords: Array.from(allTimeFoundWordsRef.current),
     
     mode,
     setMode,
@@ -231,8 +252,8 @@ export function useWordFinder() {
     setTargetWord,
     targetWordCount,
     setTargetWordCount,
-    timeTrialSeconds,
-    setTimeTrialSeconds,
+    timeTrialMinutes,
+    setTimeTrialMinutes,
     predictedWords,
     setPredictedWords,
     
