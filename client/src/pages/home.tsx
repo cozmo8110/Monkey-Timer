@@ -183,32 +183,26 @@ export default function Home({
               <Card className="p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
                 <div className="flex flex-col items-center justify-center space-y-4">
                   <div className="text-sm font-medium text-muted-foreground">猿が猛烈にタイピング中...</div>
-                  <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border bg-black">
-                    {monkey.isRunning ? (
-                      <iframe
-                        width="100%"
-                        height="100%"
-                        src="https://www.youtube.com/embed/JsI570znqcg?autoplay=1&mute=1&controls=0&loop=1&playlist=JsI570znqcg"
-                        title="Monkey Typing"
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        className="pointer-events-none"
-                      ></iframe>
-                    ) : (
-                      <div className="flex items-center justify-center h-full text-muted-foreground bg-muted/20">
-                        <motion.div
-                          animate={{
-                            y: [0, -5, 0]
-                          }}
-                          transition={{ duration: 2, repeat: Infinity }}
-                          className="flex flex-col items-center gap-2"
-                        >
-                          <Banana className="w-12 h-12 text-primary" />
-                          <span className="text-sm">待機中...</span>
-                        </motion.div>
-                      </div>
-                    )}
+                  <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border bg-muted/10 flex items-center justify-center">
+                    <motion.div
+                      animate={monkey.isRunning ? {
+                        y: [0, -10, 0],
+                        scale: [1, 1.05, 1],
+                        rotate: [0, -2, 2, -2, 0]
+                      } : {
+                        y: [0, -5, 0]
+                      }}
+                      transition={{ 
+                        duration: monkey.isRunning ? 0.2 : 2, 
+                        repeat: Infinity 
+                      }}
+                      className="flex flex-col items-center gap-2"
+                    >
+                      <Banana className={`w-16 h-16 ${monkey.isRunning ? 'text-primary animate-pulse' : 'text-primary/40'}`} />
+                      <span className="text-sm font-medium">
+                        {monkey.isRunning ? "タイピング中！" : "待機中..."}
+                      </span>
+                    </motion.div>
                   </div>
                   <div className="flex gap-1">
                     {[1, 2, 3].map((i) => (
