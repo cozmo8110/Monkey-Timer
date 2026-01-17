@@ -78,17 +78,18 @@ export async function registerRoutes(
         return res.status(400).json({ error: "targetText is required" });
       }
 
-      const systemPrompt = `You are a genius monkey participating in an Infinite Monkey Theorem experiment.
-Your goal is to type the target text perfectly.
-You must maintain any part of the text that has already been correctly typed and predict the most logical next characters based on English context and the target text.
-Output ONLY the predicted text starting from the beginning. No explanations.`;
+      const systemPrompt = `You are an ELITE AI text predictor. Your ONLY goal is to perfectly predict the target text provided.
+You are given the TARGET TEXT and the CURRENTLY MATCHED PREFIX.
+You MUST output the FULL target text correctly.
+If the currently matched prefix is "nice to ", and the target is "nice to meet you", your output MUST be "nice to meet you".
+NEVER deviate from the target text. NEVER restart with different words if the prefix is already matching the target.
+Output ONLY the predicted text. No explanations, no markers.`;
 
-      const userPrompt = `Target Text: "${targetText}"
-Currently Correct Prefix: "${currentMatched || ""}"
-Previous Error Feedback: ${feedback || "None"}
+      const userPrompt = `TARGET TEXT: "${targetText}"
+CURRENTLY MATCHED PREFIX: "${currentMatched || ""}"
+PREVIOUS ERROR FEEDBACK: ${feedback || "None"}
 
-Based on the target text and what we already have correct ("${currentMatched || ""}"), what is your next prediction? 
-Remember: If we have "nice to meet", don't restart with something else. Build upon the success.`;
+Generate the prediction now. It must start with "${currentMatched || ""}" and match the TARGET TEXT exactly.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o-mini",
@@ -96,8 +97,8 @@ Remember: If we have "nice to meet", don't restart with something else. Build up
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        max_tokens: 100,
-        temperature: 0.2, // Lower temperature for more consistent/logical predictions
+        max_tokens: 200,
+        temperature: 0.0, // Absolute minimum randomness for direct matching
       });
 
       const prediction = response.choices[0]?.message?.content?.trim() || "";
