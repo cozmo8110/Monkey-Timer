@@ -125,6 +125,7 @@ function App() {
     if (saved) {
       try {
         foundWords = JSON.parse(saved);
+        if (!Array.isArray(foundWords)) foundWords = [];
       } catch (e) {
         console.error("Failed to parse saved words");
       }
@@ -189,9 +190,10 @@ function App() {
 
   const updateMissionProgress = useCallback((type: DailyMission["type"], amount: number = 1, absolute: boolean = false) => {
     setDailyMissions(prev => {
+      if (!Array.isArray(prev)) return [];
       const next = prev.map(m => {
         if (m.type === type && !m.completed) {
-          const newCurrent = absolute ? amount : m.current + amount;
+          const newCurrent = absolute ? amount : (m.current || 0) + amount;
           const completed = newCurrent >= m.target;
           return { ...m, current: Math.min(newCurrent, m.target), completed, lastUpdated: new Date().toISOString() };
         }

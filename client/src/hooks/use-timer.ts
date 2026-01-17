@@ -73,10 +73,17 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
             // Notification with safety check
             if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
               try {
-                new Notification(nextState === "work" ? "休憩終了！" : "作業終了！ギフトボックス獲得！", {
+                const title = nextState === "work" ? "休憩終了！" : "作業終了！ギフトボックス獲得！";
+                const options = {
                   body: nextState === "work" ? "作業を再開しましょう。" : "5分間の休憩です。ギフトボックスを確認してください！",
                   icon: "/favicon.png"
-                });
+                };
+                
+                if ('ServiceWorkerRegistration' in window && 'showNotification' in ServiceWorkerRegistration.prototype) {
+                  // Service worker check for some mobile browsers
+                } else {
+                  new Notification(title, options);
+                }
               } catch (err) {
                 console.error("Failed to show notification:", err);
               }
