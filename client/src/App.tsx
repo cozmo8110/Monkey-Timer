@@ -125,8 +125,33 @@ function App() {
     localStorage.setItem("monkey_found_words", JSON.stringify(newWords));
   }, []);
 
+  const handleFocusComplete = useCallback(() => {
+    generateGiftBox();
+    
+    // Record focus session
+    const saved = localStorage.getItem("monkey_focus_history");
+    let history: any[] = [];
+    if (saved) {
+      try {
+        history = JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse focus history");
+      }
+    }
+    
+    const newSession = {
+      id: Math.random().toString(36).substring(2, 9),
+      startTime: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+      endTime: new Date().toISOString(),
+      durationMinutes: 25,
+      status: "completed"
+    };
+    
+    localStorage.setItem("monkey_focus_history", JSON.stringify([newSession, ...history]));
+  }, [generateGiftBox]);
+
   const monkey = useMonkeyTyping(targetText, monkeyType);
-  const timer = useTimer(generateGiftBox);
+  const timer = useTimer(handleFocusComplete);
   const mining = useMiningGame();
 
   const timerState = {
