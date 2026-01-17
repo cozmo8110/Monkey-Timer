@@ -110,10 +110,10 @@ export function Celebration({
                 </motion.div>
                 
                 <h2 className="text-2xl font-bold mb-2" data-testid="text-celebration-title">
-                  Incredible!
+                  信じられない！
                 </h2>
                 <p className="text-muted-foreground mb-4" data-testid="text-celebration-subtitle">
-                  The monkey successfully typed:
+                  猿がついにこの文章を打ち出しました：
                 </p>
                 
                 <div className="bg-muted rounded-lg p-4 mb-4">
@@ -124,15 +124,15 @@ export function Celebration({
                 
                 <div className="grid grid-cols-2 gap-4 mb-6">
                   <div className="bg-muted/50 rounded-lg p-3">
-                    <p className="text-xs text-muted-foreground" data-testid="label-time-taken">Time Taken</p>
+                    <p className="text-xs text-muted-foreground" data-testid="label-time-taken">かかった時間</p>
                     <p className="font-mono font-bold text-lg" data-testid="celebration-time">
                       {elapsedTime}
                     </p>
                   </div>
                   <div className="bg-muted/50 rounded-lg p-3">
-                    <p className="text-xs text-muted-foreground" data-testid="label-total-attempts">Total Attempts</p>
+                    <p className="text-xs text-muted-foreground" data-testid="label-total-attempts">総試行回数</p>
                     <p className="font-mono font-bold text-lg" data-testid="celebration-attempts">
-                      {totalAttempts.toLocaleString()}
+                      {totalAttempts.toLocaleString()} 回
                     </p>
                   </div>
                 </div>
@@ -140,11 +140,11 @@ export function Celebration({
                 <div className="flex flex-wrap gap-2 justify-center">
                   <Button onClick={onReset} className="gap-2" data-testid="button-try-again">
                     <RotateCcw className="w-4 h-4" />
-                    Try Again
+                    もう一度挑戦
                   </Button>
                   <Button variant="outline" onClick={handleShare} className="gap-2" data-testid="button-share">
                     <Share2 className="w-4 h-4" />
-                    Share
+                    シェアする
                   </Button>
                 </div>
               </Card>

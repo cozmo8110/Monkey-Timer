@@ -57,17 +57,17 @@ export default function Home() {
             </div>
             <div>
               <h1 className="text-xl md:text-2xl font-bold tracking-tight" data-testid="app-title">
-                Monkey Typing Timer
+                猿のタイピング集中タイマー
               </h1>
               <p className="text-xs md:text-sm text-muted-foreground" data-testid="text-subtitle">
-                Infinite Monkey Theorem Visualizer
+                無限の猿定理シミュレーター
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="hidden md:flex items-center gap-1" data-testid="badge-focus-timer">
               <Sparkles className="w-3 h-3" />
-              Focus Timer
+              集中タイマー
             </Badge>
             <ThemeToggle />
           </div>
@@ -78,9 +78,9 @@ export default function Home() {
         <div className="space-y-6">
           <div className="text-center mb-8">
             <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-description">
-              The <strong>Infinite Monkey Theorem</strong> states that a monkey typing randomly 
-              will eventually produce any given text. Watch as our virtual monkey attempts to 
-              type your text through pure random chance!
+              <strong>無限の猿定理</strong>とは、猿がタイピングをランダムに永遠に続ければ、
+              いつか必ずどんな文章でも（例えばシェイクスピアでも）打ち出すという定理です。
+              仮想の猿があなたの設定した文章を偶然打ち出すまで、集中して作業しましょう！
             </p>
           </div>
 
@@ -118,7 +118,7 @@ export default function Home() {
 
           {targetText && (
             <div className="bg-muted/30 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-medium mb-2" data-testid="label-target-preview">Target Text Preview</h3>
+              <h3 className="text-sm font-medium mb-2" data-testid="label-target-preview">目標テキストのプレビュー</h3>
               <div className="font-mono text-lg break-all p-3 bg-background rounded border border-border" data-testid="target-preview">
                 {targetText.split("").map((char, index) => {
                   const isMatched = index < monkey.matchedLength;
@@ -145,17 +145,16 @@ export default function Home() {
       <footer className="border-t border-border mt-12">
         <div className="max-w-4xl mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
           <p data-testid="text-footer">
-            Based on the{" "}
             <a
-              href="https://en.wikipedia.org/wiki/Infinite_monkey_theorem"
+              href="https://ja.wikipedia.org/wiki/%E7%84%A1%E9%99%90%E3%81%AE%E7%8C%BF%E5%AE%9A%E7%90%86"
               target="_blank"
               rel="noopener noreferrer"
               className="underline underline-offset-4 hover:text-foreground transition-colors"
               data-testid="link-wikipedia"
             >
-              Infinite Monkey Theorem
+              無限の猿定理
             </a>
-            . Keep focused while the monkey types!
+            に基づいています。猿がタイピングしている間に集中を！
           </p>
         </div>
       </footer>

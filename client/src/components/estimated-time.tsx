@@ -75,10 +75,10 @@ export function EstimatedTime({ targetText, attemptsPerSecond }: EstimatedTimePr
       <Card className="p-6" data-testid="estimated-time-empty">
         <h3 className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
           <Calculator className="w-4 h-4" />
-          Estimated Completion Time
+          推定完了時間
         </h3>
         <p className="text-muted-foreground text-sm" data-testid="text-empty-message">
-          Enter some text to see the estimated time for a monkey to randomly type it.
+          テキストを入力すると、猿がランダムにそれを打ち出すまでの推定時間が表示されます。
         </p>
       </Card>
     );
@@ -88,26 +88,26 @@ export function EstimatedTime({ targetText, attemptsPerSecond }: EstimatedTimePr
     <Card className="p-6" data-testid="estimated-time">
       <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
         <Calculator className="w-4 h-4" />
-        Probability Analysis
+        確率分析
       </h3>
       
       <div className="space-y-4">
         <div>
-          <p className="text-xs text-muted-foreground mb-1" data-testid="label-text-length">Text Length</p>
+          <p className="text-xs text-muted-foreground mb-1" data-testid="label-text-length">テキストの長さ</p>
           <p className="font-mono text-lg font-semibold" data-testid="text-length">
-            {calculations.textLength} characters
+            {calculations.textLength} 文字
           </p>
         </div>
 
         <div>
-          <p className="text-xs text-muted-foreground mb-1" data-testid="label-probability">Probability per Attempt</p>
+          <p className="text-xs text-muted-foreground mb-1" data-testid="label-probability">1回あたりの成功確率</p>
           <p className="font-mono text-lg font-semibold text-primary" data-testid="probability">
             {calculations.probabilityNotation}
           </p>
         </div>
 
         <div>
-          <p className="text-xs text-muted-foreground mb-1" data-testid="label-expected-attempts">Expected Attempts</p>
+          <p className="text-xs text-muted-foreground mb-1" data-testid="label-expected-attempts">期待される試行回数</p>
           <p className="font-mono text-lg font-semibold" data-testid="expected-attempts">
             {calculations.attemptsNotation}
           </p>
@@ -116,19 +116,19 @@ export function EstimatedTime({ targetText, attemptsPerSecond }: EstimatedTimePr
         <div className="pt-2 border-t border-border">
           <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            Estimated Time
+            推定時間
           </p>
           <p className="font-mono text-xl md:text-2xl font-bold text-primary" data-testid="estimated-time-value">
-            {calculations.timeString}
+            {calculations.timeString.replace("seconds", "秒").replace("minutes", "分").replace("hours", "時間").replace("days", "日").replace("years", "年")}
           </p>
           <p className="text-xs text-muted-foreground mt-1" data-testid="text-scientific-notation">
-            ({calculations.scientificNotation})
+            ({calculations.scientificNotation.replace("seconds", "秒").replace("minutes", "分").replace("hours", "時間").replace("days", "日").replace("years", "年")})
           </p>
         </div>
 
         <div className="pt-2">
           <Badge variant="secondary" className="text-xs" data-testid="universe-comparison">
-            {calculations.universeComparison}
+            宇宙の年齢の {calculations.universeComparison.replace("of the universe's age", "").replace("x the age of the universe", "倍")}
           </Badge>
         </div>
 
@@ -136,7 +136,7 @@ export function EstimatedTime({ targetText, attemptsPerSecond }: EstimatedTimePr
           <div className="pt-2 flex items-center gap-2 text-sm text-muted-foreground">
             <Zap className="w-4 h-4 text-yellow-500" />
             <span data-testid="attempts-per-second">
-              Current speed: {attemptsPerSecond} attempts/sec
+              現在の速度: {attemptsPerSecond} 回/秒
             </span>
           </div>
         )}

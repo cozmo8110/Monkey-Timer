@@ -104,13 +104,13 @@ export function MonkeyDisplay({
           {renderMonkeyIcon()}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-semibold mb-1" data-testid="text-monkey-title">Monkey's Typewriter</h3>
+          <h3 className="text-lg font-semibold mb-1" data-testid="text-monkey-title">猿のタイプライター</h3>
           <p className="text-sm text-muted-foreground" data-testid="text-monkey-status">
             {isCompleted 
-              ? "Incredible! The monkey did it!" 
+              ? "信じられない！猿がやり遂げました！" 
               : isRunning 
-                ? "Typing furiously..." 
-                : "Waiting to start..."}
+                ? "猛烈にタイピング中..." 
+                : "開始を待っています..."}
           </p>
         </div>
       </div>
@@ -132,10 +132,10 @@ export function MonkeyDisplay({
 
       <div className="flex flex-wrap gap-2 mt-4">
         <Badge variant="secondary" data-testid="badge-attempts">
-          Attempts: {totalAttempts.toLocaleString()}
+          試行回数: {totalAttempts.toLocaleString()} 回
         </Badge>
         <Badge variant="secondary" data-testid="badge-longest-match">
-          Longest Match: {longestMatch} chars
+          最長一致: {longestMatch} 文字
         </Badge>
         <AnimatePresence>
           {matchedLength > 0 && (
@@ -145,7 +145,7 @@ export function MonkeyDisplay({
               exit={{ scale: 0, opacity: 0 }}
             >
               <Badge className="bg-green-600 text-white" data-testid="badge-current-match">
-                Current Match: {matchedLength} chars
+                現在の一致: {matchedLength} 文字
               </Badge>
             </motion.div>
           )}
