@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Banana, History, Brain, Zap, Shuffle, BookOpen, Trophy, Pickaxe } from "lucide-react";
+import { Sparkles, Banana, History, Brain, Zap, Shuffle, BookOpen, Trophy, Pickaxe, Squirrel } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "wouter";
@@ -186,21 +186,22 @@ export default function Home({
                   <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border bg-muted/10 flex items-center justify-center">
                     <motion.div
                       animate={monkey.isRunning ? {
-                        y: [0, -10, 0],
-                        scale: [1, 1.05, 1],
-                        rotate: [0, -2, 2, -2, 0]
+                        y: [0, -15, 0],
+                        scale: [1, 1.2, 1],
+                        rotate: [0, -5, 5, -5, 0],
+                        filter: ["brightness(1)", "brightness(1.5)", "brightness(1)"]
                       } : {
                         y: [0, -5, 0]
                       }}
                       transition={{ 
-                        duration: monkey.isRunning ? 0.2 : 2, 
+                        duration: monkey.isRunning ? 0.1 : 2, 
                         repeat: Infinity 
                       }}
                       className="flex flex-col items-center gap-2"
                     >
-                      <Banana className={`w-16 h-16 ${monkey.isRunning ? 'text-primary animate-pulse' : 'text-primary/40'}`} />
-                      <span className="text-sm font-medium">
-                        {monkey.isRunning ? "タイピング中！" : "待機中..."}
+                      <Squirrel className={`w-20 h-20 ${monkey.isRunning ? 'text-primary' : 'text-primary/40'}`} />
+                      <span className={`text-sm font-bold ${monkey.isRunning ? 'text-primary animate-bounce' : 'text-muted-foreground'}`}>
+                        {monkey.isRunning ? "爆速タイピング中！！！" : "待機中..."}
                       </span>
                     </motion.div>
                   </div>
