@@ -1,5 +1,5 @@
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import { Timer, Pickaxe, ClipboardList, BookOpen, Settings, RotateCw } from "lucide-react";
+import { Timer, Pickaxe, ClipboardList, BookOpen, Settings } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const items = [
@@ -12,11 +12,6 @@ const items = [
     title: "マイニング",
     url: "/mining",
     icon: Pickaxe,
-  },
-  {
-    title: "ルーレット",
-    url: "/roulette",
-    icon: RotateCw,
   },
   {
     title: "記録",

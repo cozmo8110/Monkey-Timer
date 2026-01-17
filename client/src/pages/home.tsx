@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { type MonkeyType } from "@/hooks/use-monkey-typing";
 import { TextInput } from "@/components/text-input";
 import { TimerDisplay } from "@/components/timer-display";
@@ -7,13 +7,14 @@ import { Celebration } from "@/components/celebration";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Banana, History, Sparkles, BookOpen, Clock } from "lucide-react";
+import { Banana, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 
 import { type FocusSession, type DailyMission } from "@shared/schema";
-import { CheckCircle2, Gift, Ticket, RotateCw } from "lucide-react";
+import { CheckCircle2, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Roulette from "./roulette";
 
 export default function Home({
   monkey,
@@ -26,7 +27,7 @@ export default function Home({
   setHasStarted,
   dailyMissions,
   onClaimReward,
-  rouletteTickets,
+  rouletteTickets = 0,
   useRouletteTicket
 }: {
   monkey: any;
@@ -40,8 +41,9 @@ export default function Home({
   dailyMissions?: DailyMission[];
   onClaimReward?: (id: string) => void;
   rouletteTickets?: number;
-  useRouletteTicket?: () => void;
+  useRouletteTicket: () => void;
 }) {
+  const [showRouletteModal, setShowRouletteModal] = useState(false);
 
   const handleStart = useCallback(() => {
     const isPomodoro = timer.mode === "pomodoro";
@@ -123,8 +125,22 @@ export default function Home({
       <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0">
         <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-1.5 rounded-full bg-primary/10">
+            <div className="p-1.5 rounded-full bg-primary/10 flex items-center gap-2">
               <Banana className="w-5 h-5 text-primary" />
+              <div className="w-[1px] h-4 bg-primary/20 mx-1" />
+              <button
+                onClick={() => setShowRouletteModal(true)}
+                className="p-1 rounded-full hover:bg-primary/20 transition-colors relative group"
+                title="ルーレット"
+                data-testid="button-open-roulette-header"
+              >
+                <RotateCw className={`w-5 h-5 text-primary ${rouletteTickets > 0 ? "animate-[spin_4s_linear_infinite]" : ""}`} />
+                {rouletteTickets > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-sm">
+                    {rouletteTickets}
+                  </span>
+                )}
+              </button>
             </div>
           </div>
           <div className="flex items-center bg-muted p-1 rounded-lg">
@@ -357,6 +373,35 @@ export default function Home({
         totalAttempts={monkey.totalAttempts}
         onReset={handleReset}
       />
+
+      <AnimatePresence>
+        {showRouletteModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="relative w-full max-w-2xl bg-background rounded-3xl overflow-hidden shadow-2xl"
+            >
+              <button
+                onClick={() => setShowRouletteModal(false)}
+                className="absolute top-6 right-6 z-[110] p-2 rounded-full bg-muted/50 hover:bg-muted text-foreground transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+              
+              <div className="h-[80vh] overflow-y-auto">
+                <Roulette tickets={rouletteTickets} useTicket={useRouletteTicket} />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
