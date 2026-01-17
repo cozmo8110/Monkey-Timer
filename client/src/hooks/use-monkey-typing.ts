@@ -217,8 +217,8 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
-      // 100 characters per second = 10ms interval
-      const interval = 10;
+      // Super fast typing: 2ms interval = 500 chars/sec
+      const interval = 2;
       intervalRef.current = setInterval(typeNextChar, interval);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
