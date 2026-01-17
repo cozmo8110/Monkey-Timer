@@ -373,14 +373,16 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     const effectiveSpeed = isRunning ? currentSpeed : autoMinerSpeed;
     let batchSize = Math.max(1, Math.floor(effectiveSpeed / 10));
     
-    // Consume energy (1 char = 1 energy)
-    batchSize = Math.min(batchSize, gameState.energy);
-    if (batchSize <= 0) return;
+    // Consume energy (1 char = 1 energy) only if manually running
+    if (isRunning) {
+      batchSize = Math.min(batchSize, gameState.energy);
+      if (batchSize <= 0) return;
 
-    setGameState(prev => ({
-      ...prev,
-      energy: Math.max(0, prev.energy - batchSize)
-    }));
+      setGameState(prev => ({
+        ...prev,
+        energy: Math.max(0, prev.energy - batchSize)
+      }));
+    }
 
     setCurrentText(prev => {
       let next = prev;
