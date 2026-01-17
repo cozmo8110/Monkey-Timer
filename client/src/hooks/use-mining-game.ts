@@ -153,7 +153,7 @@ interface GameState {
 const DEFAULT_GAME_STATE: GameState = {
   points: 0,
   totalPointsEarned: 0,
-  upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0, luck: 0, focus: 0, banana: 0 },
+  upgradeLevels: { speed: 2, multiplier: 2, autoMiner: 0, wordRadar: 0, luck: 0, focus: 0, banana: 0 },
   completedMissions: [],
   missionProgress: {},
   wordsFoundByLength: {},
@@ -231,7 +231,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     const speedUpgrade = UPGRADES.find(u => u.id === "speed")!;
     const bananaUpgrade = UPGRADES.find(u => u.id === "banana")!;
     const baseSpeed = speedUpgrade.effect(gameState.upgradeLevels.speed || 0);
-    const bananaMultiplier = bananaUpgrade.effect(gameState.upgradeLevels.banana || 0);
+    const bananaMultiplier = 1 + (bananaUpgrade.effect(gameState.upgradeLevels.banana || 0) * 0.1);
     return Math.floor(baseSpeed * bananaMultiplier);
   }, [gameState.upgradeLevels.speed, gameState.upgradeLevels.banana]);
 
@@ -241,7 +241,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     const bananaUpgrade = UPGRADES.find(u => u.id === "banana")!;
     const baseMult = multiplierUpgrade.effect(gameState.upgradeLevels.multiplier || 0);
     const focusBonus = 1 + (focusUpgrade.effect(gameState.upgradeLevels.focus || 0) / 100);
-    const bananaBonus = bananaUpgrade.effect(gameState.upgradeLevels.banana || 0);
+    const bananaBonus = 1 + (bananaUpgrade.effect(gameState.upgradeLevels.banana || 0) * 0.1);
     return baseMult * focusBonus * bananaBonus;
   }, [gameState.upgradeLevels.multiplier, gameState.upgradeLevels.focus, gameState.upgradeLevels.banana]);
 
@@ -249,7 +249,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
     const autoUpgrade = UPGRADES.find(u => u.id === "autoMiner")!;
     const bananaUpgrade = UPGRADES.find(u => u.id === "banana")!;
     const baseAuto = autoUpgrade.effect(gameState.upgradeLevels.autoMiner || 0);
-    const bananaBonus = bananaUpgrade.effect(gameState.upgradeLevels.banana || 0);
+    const bananaBonus = 1 + (bananaUpgrade.effect(gameState.upgradeLevels.banana || 0) * 0.1);
     return Math.floor(baseAuto * bananaBonus);
   }, [gameState.upgradeLevels.autoMiner, gameState.upgradeLevels.banana]);
 
