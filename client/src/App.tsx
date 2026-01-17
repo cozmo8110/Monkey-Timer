@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -8,32 +8,22 @@ import { ThemeProvider } from "@/components/theme-provider";
 import Home from "@/pages/home";
 import Mining from "@/pages/mining";
 import NotFound from "@/pages/not-found";
-import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
 import { useMiningGame } from "@/hooks/use-mining-game";
-import { useTimer } from "@/hooks/use-timer";
+import { useWordFinder } from "@/hooks/use-word-finder";
 // @ts-ignore
 import missionCompleteMp3 from "@assets/gta-san-andreas-mission-complete-sound-hq_4ZVTov6_1768627936480.mp3";
 
 function Router({ 
-  timerState, 
+  wordFinderState, 
   miningState 
 }: { 
-  timerState: any, 
+  wordFinderState: any, 
   miningState: any 
 }) {
   return (
     <Switch>
       <Route path="/">
-        <Home 
-          monkey={timerState.monkey} 
-          timer={timerState.timer} 
-          monkeyType={timerState.monkeyType}
-          setMonkeyType={timerState.setMonkeyType}
-          targetText={timerState.targetText}
-          setTargetText={timerState.setTargetText}
-          hasStarted={timerState.hasStarted}
-          setHasStarted={timerState.setHasStarted}
-        />
+        <Home wordFinder={wordFinderState} />
       </Route>
       <Route path="/mining">
         <Mining mining={miningState} />
@@ -48,32 +38,15 @@ function App() {
     (window as any).MISSION_COMPLETE_SOUND = missionCompleteMp3;
   }, []);
 
-  // Persistent states
-  const [targetText, setTargetText] = useState("");
-  const [hasStarted, setHasStarted] = useState(false);
-  const [monkeyType, setMonkeyType] = useState<MonkeyType>("normal");
-  
-  const monkey = useMonkeyTyping(targetText, monkeyType);
-  const timer = useTimer();
+  const wordFinder = useWordFinder();
   const mining = useMiningGame();
-
-  const timerState = {
-    monkey,
-    timer,
-    monkeyType,
-    setMonkeyType,
-    targetText,
-    setTargetText,
-    hasStarted,
-    setHasStarted
-  };
 
   return (
     <ThemeProvider defaultTheme="light" storageKey="monkey-typing-theme">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <Toaster />
-          <Router timerState={timerState} miningState={mining} />
+          <Router wordFinderState={wordFinder} miningState={mining} />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

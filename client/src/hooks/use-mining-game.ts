@@ -437,11 +437,28 @@ export function useMiningGame() {
   }, []);
 
   const hardReset = useCallback(() => {
-    if (confirm("全てのゲームデータ（所持ポイント、強化、ミッション進捗、発見した単語）を完全に消去しますか？この操作は取り消せません。")) {
+    const confirmed = window.confirm("全てのゲームデータ（所持ポイント、強化、ミッション進捗、発見した単語）を完全に消去しますか？この操作は取り消せません。");
+    if (confirmed) {
+      // Stop all intervals
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (autoMinerRef.current) clearInterval(autoMinerRef.current);
+      if (lastSecondRef.current) clearInterval(lastSecondRef.current);
+      
+      // Clear localStorage
       localStorage.removeItem("monkey_found_words");
       localStorage.removeItem("mining_game_state");
-      // Page reload is the simplest way to clear all state and re-initialize from defaults
-      window.location.reload();
+      
+      // Reset all state to defaults
+      setIsRunning(false);
+      setCurrentText("");
+      setWordsMinedSession([]);
+      setAllTimeFoundWords(new Set());
+      setMiningSpeed(0);
+      setTotalAttempts(0);
+      setRecentlyFound(null);
+      setGameState(DEFAULT_GAME_STATE);
+      setNewMissionComplete(null);
+      attemptsInLastSecond.current = 0;
     }
   }, []);
 
