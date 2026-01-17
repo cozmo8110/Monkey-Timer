@@ -21,8 +21,10 @@ export function useMonkeyTyping(targetText: string) {
 
   const checkMatch = useCallback((attempt: string, target: string): number => {
     let matchLength = 0;
-    for (let i = 0; i < Math.min(attempt.length, target.length); i++) {
-      if (attempt[i] === target[i]) {
+    const lowerAttempt = attempt.toLowerCase();
+    const lowerTarget = target.toLowerCase();
+    for (let i = 0; i < Math.min(lowerAttempt.length, lowerTarget.length); i++) {
+      if (lowerAttempt[i] === lowerTarget[i]) {
         matchLength++;
       } else {
         break;
