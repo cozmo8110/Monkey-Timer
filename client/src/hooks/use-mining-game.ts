@@ -40,8 +40,8 @@ export const UPGRADES: Upgrade[] = [
     description: "1秒あたりの文字生成数を増加",
     baseCost: 50,
     costMultiplier: 1.5,
-    maxLevel: 20,
-    effect: (level) => 5 + level * 5, // 5, 10, 15, 20... chars/sec
+    maxLevel: 25,
+    effect: (level) => 5 + level * 5,
     effectDescription: (level) => `${5 + level * 5}文字/秒`,
   },
   {
@@ -50,19 +50,19 @@ export const UPGRADES: Upgrade[] = [
     description: "獲得ポイントを増加",
     baseCost: 200,
     costMultiplier: 2,
-    maxLevel: 10,
-    effect: (level) => 1 + level * 0.5, // 1x, 1.5x, 2x...
+    maxLevel: 15,
+    effect: (level) => 1 + level * 0.5,
     effectDescription: (level) => `${(1 + level * 0.5).toFixed(1)}倍`,
   },
   {
-    id: "keyboard",
-    name: "キーボード外観",
-    description: "キーボードの見た目をアップグレード",
+    id: "luck",
+    name: "幸運の守り",
+    description: "長い単語が出現しやすくなる(疑似的)",
     baseCost: 1000,
-    costMultiplier: 10,
-    maxLevel: 1,
-    effect: (level) => level === 1 ? "diamond" : "normal",
-    effectDescription: (level) => level === 1 ? "ダイヤモンド" : "ノーマル",
+    costMultiplier: 3,
+    maxLevel: 10,
+    effect: (level) => level * 2, // Affects word generation logic subtly
+    effectDescription: (level) => `幸運度 Lv.${level}`,
   },
   {
     id: "autoMiner",
@@ -70,8 +70,8 @@ export const UPGRADES: Upgrade[] = [
     description: "一時停止中も自動で採掘",
     baseCost: 1000,
     costMultiplier: 3,
-    maxLevel: 5,
-    effect: (level) => level * 2, // 0, 2, 4, 6, 8, 10 chars/sec when paused
+    maxLevel: 10,
+    effect: (level) => level * 2,
     effectDescription: (level) => level === 0 ? "無効" : `${level * 2}文字/秒`,
   },
   {
@@ -80,9 +80,29 @@ export const UPGRADES: Upgrade[] = [
     description: "長い単語のポイントボーナス",
     baseCost: 500,
     costMultiplier: 2.5,
-    maxLevel: 5,
-    effect: (level) => level * 10, // 0%, 10%, 20%, 30%, 40%, 50% bonus for 5+ char words
+    maxLevel: 10,
+    effect: (level) => level * 10,
     effectDescription: (level) => level === 0 ? "無効" : `5文字以上+${level * 10}%`,
+  },
+  {
+    id: "focus",
+    name: "集中力アップ",
+    description: "採掘中のボーナス発生率アップ",
+    baseCost: 2000,
+    costMultiplier: 2.2,
+    maxLevel: 5,
+    effect: (level) => level * 5,
+    effectDescription: (level) => `集中ボーナス +${level * 5}%`,
+  },
+  {
+    id: "banana",
+    name: "バナナ供給路",
+    description: "猿のやる気アップ（全効率微増）",
+    baseCost: 5000,
+    costMultiplier: 2.5,
+    maxLevel: 5,
+    effect: (level) => 1 + level * 0.1,
+    effectDescription: (level) => `全効率 x${(1 + level * 0.1).toFixed(1)}`,
   },
 ];
 
@@ -94,7 +114,7 @@ export interface Mission {
   target: number;
   reward: number;
   type: "words" | "points" | "wordLengthExact" | "wordLengthMin" | "speed";
-  param?: number; // For wordLength missions, specifies the length
+  param?: number;
 }
 
 export const MISSIONS: Mission[] = [
@@ -108,6 +128,16 @@ export const MISSIONS: Mission[] = [
   { id: "m8", name: "長文発見者", description: "6文字以上の単語を発見", target: 1, reward: 100, type: "wordLengthMin", param: 6 },
   { id: "m9", name: "スピードスター", description: "採掘速度を20文字/秒に", target: 20, reward: 200, type: "speed" },
   { id: "m10", name: "究極の発掘者", description: "単語を500個発見する", target: 500, reward: 2000, type: "words" },
+  { id: "m11", name: "ミリオネア", description: "10000ポイント獲得", target: 10000, reward: 1000, type: "points" },
+  { id: "m12", name: "伝説の発見者", description: "7文字以上の単語を発見", target: 1, reward: 500, type: "wordLengthMin", param: 7 },
+  { id: "m13", name: "音速の猿", description: "採掘速度を50文字/秒に", target: 50, reward: 1000, type: "speed" },
+  { id: "m14", name: "ボキャブラリー王", description: "単語を1000個発見する", target: 1000, reward: 5000, type: "words" },
+  { id: "m15", name: "4文字マニア", description: "4文字単語を50個発見", target: 50, reward: 500, type: "wordLengthExact", param: 4 },
+  { id: "m16", name: "5文字マスター", description: "5文字単語を25個発見", target: 25, reward: 1000, type: "wordLengthExact", param: 5 },
+  { id: "m17", name: "6文字コレクター", description: "6文字単語を10個発見", target: 10, reward: 2000, type: "wordLengthExact", param: 6 },
+  { id: "m18", name: "ビリオネア", description: "100000ポイント獲得", target: 100000, reward: 10000, type: "points" },
+  { id: "m19", name: "光速の猿", description: "採掘速度を100文字/秒に", target: 100, reward: 5000, type: "speed" },
+  { id: "m20", name: "神の猿", description: "単語を5000個発見する", target: 5000, reward: 20000, type: "words" },
 ];
 
 interface GameState {
@@ -122,7 +152,7 @@ interface GameState {
 const DEFAULT_GAME_STATE: GameState = {
   points: 0,
   totalPointsEarned: 0,
-  upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0, keyboard: 0 },
+  upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0, luck: 0, focus: 0, banana: 0 },
   completedMissions: [],
   missionProgress: {},
   wordsFoundByLength: {},
@@ -194,28 +224,34 @@ export function useMiningGame() {
   // Calculate current stats based on upgrades
   const currentSpeed = useMemo(() => {
     const speedUpgrade = UPGRADES.find(u => u.id === "speed")!;
-    return speedUpgrade.effect(gameState.upgradeLevels.speed || 0);
-  }, [gameState.upgradeLevels.speed]);
+    const bananaUpgrade = UPGRADES.find(u => u.id === "banana")!;
+    const baseSpeed = speedUpgrade.effect(gameState.upgradeLevels.speed || 0);
+    const bananaMultiplier = bananaUpgrade.effect(gameState.upgradeLevels.banana || 0);
+    return Math.floor(baseSpeed * bananaMultiplier);
+  }, [gameState.upgradeLevels.speed, gameState.upgradeLevels.banana]);
 
   const pointMultiplier = useMemo(() => {
     const multiplierUpgrade = UPGRADES.find(u => u.id === "multiplier")!;
-    return multiplierUpgrade.effect(gameState.upgradeLevels.multiplier || 0);
-  }, [gameState.upgradeLevels.multiplier]);
+    const focusUpgrade = UPGRADES.find(u => u.id === "focus")!;
+    const bananaUpgrade = UPGRADES.find(u => u.id === "banana")!;
+    const baseMult = multiplierUpgrade.effect(gameState.upgradeLevels.multiplier || 0);
+    const focusBonus = 1 + (focusUpgrade.effect(gameState.upgradeLevels.focus || 0) / 100);
+    const bananaBonus = bananaUpgrade.effect(gameState.upgradeLevels.banana || 0);
+    return baseMult * focusBonus * bananaBonus;
+  }, [gameState.upgradeLevels.multiplier, gameState.upgradeLevels.focus, gameState.upgradeLevels.banana]);
 
   const autoMinerSpeed = useMemo(() => {
     const autoUpgrade = UPGRADES.find(u => u.id === "autoMiner")!;
-    return autoUpgrade.effect(gameState.upgradeLevels.autoMiner || 0);
-  }, [gameState.upgradeLevels.autoMiner]);
+    const bananaUpgrade = UPGRADES.find(u => u.id === "banana")!;
+    const baseAuto = autoUpgrade.effect(gameState.upgradeLevels.autoMiner || 0);
+    const bananaBonus = bananaUpgrade.effect(gameState.upgradeLevels.banana || 0);
+    return Math.floor(baseAuto * bananaBonus);
+  }, [gameState.upgradeLevels.autoMiner, gameState.upgradeLevels.banana]);
 
   const wordRadarBonus = useMemo(() => {
     const radarUpgrade = UPGRADES.find(u => u.id === "wordRadar")!;
     return radarUpgrade.effect(gameState.upgradeLevels.wordRadar || 0);
   }, [gameState.upgradeLevels.wordRadar]);
-
-  const keyboardVariant = useMemo(() => {
-    const keyboardUpgrade = UPGRADES.find(u => u.id === "keyboard")!;
-    return keyboardUpgrade.effect(gameState.upgradeLevels.keyboard || 0);
-  }, [gameState.upgradeLevels.keyboard]);
 
   const getUpgradeCost = useCallback((upgradeId: string): number => {
     const upgrade = UPGRADES.find(u => u.id === upgradeId);
@@ -322,8 +358,15 @@ export function useMiningGame() {
   }, [currentSpeed, pointMultiplier]);
 
   const mine = useCallback(() => {
-    const char = LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
+    const luckLevel = gameState.upgradeLevels.luck || 0;
+    let char = LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
     
+    // Luck effect: subtly increase chance of vowels for more words
+    if (luckLevel > 0 && Math.random() < (luckLevel * 0.05)) {
+      const vowels = "aeiou";
+      char = vowels[Math.floor(Math.random() * vowels.length)];
+    }
+
     setCurrentText(prev => {
       const next = (prev + char).slice(-20);
       
@@ -339,7 +382,6 @@ export function useMiningGame() {
                 setRecentlyFound({ word, points: displayPoints });
                 setTimeout(() => setRecentlyFound(null), 1500);
                 
-                // Single consolidated update for points and missions
                 awardPointsAndUpdateMissions(word, basePoints, wordRadarBonus);
                 
                 return [word, ...sessionWords].slice(0, 100);
@@ -364,7 +406,7 @@ export function useMiningGame() {
 
     setTotalAttempts(prev => prev + 1);
     attemptsInLastSecond.current += 1;
-  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions]);
+  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck]);
 
   const start = useCallback(() => {
     setIsRunning(true);
@@ -481,7 +523,6 @@ export function useMiningGame() {
     pointMultiplier,
     autoMinerSpeed,
     wordRadarBonus,
-    keyboardVariant,
     newMissionComplete,
     
     // Upgrade functions
