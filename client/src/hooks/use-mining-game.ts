@@ -67,7 +67,7 @@ export const UPGRADES: Upgrade[] = [
   {
     id: "autoMiner",
     name: "オート採掘",
-    description: "一時停止中も自動で採掘",
+    description: "エナジーがなくても自動で採掘",
     baseCost: 1000,
     costMultiplier: 3,
     maxLevel: 10,
@@ -96,13 +96,13 @@ export const UPGRADES: Upgrade[] = [
   },
   {
     id: "banana",
-    name: "バナナ供給路",
-    description: "猿のやる気アップ（全効率微増）",
+    name: "バナナ供給機",
+    description: "エナジー自動回復と、エナジー切れ時の自動補給",
     baseCost: 5000,
-    costMultiplier: 2.5,
+    costMultiplier: 3.0,
     maxLevel: 1000,
-    effect: (level) => 1 + level * 0.1,
-    effectDescription: (level) => `全効率 x${(1 + level * 0.1).toFixed(1)}`,
+    effect: (level) => level,
+    effectDescription: (level) => level === 0 ? "無効" : `回復力 Lv.${level}`,
   },
 ];
 
@@ -375,7 +375,39 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   }, [currentSpeed, pointMultiplier]);
 
   const mine = useCallback(() => {
+    // Energy recovery when paused
+    if (!isRunning) {
+      const bananaLevel = gameState.upgradeLevels.banana || 0;
+      const recoveryRate = 1 + (bananaLevel * 0.5); // Base 1 + 0.5 per level
+      setGameState(prev => ({
+        ...prev,
+        energy: Math.min(maxEnergy, prev.energy + (recoveryRate / 10)) // 100ms interval
+      }));
+    }
+
     if (isRunning && gameState.energy <= 0) {
+      // Auto-recovery using points if banana upgrade exists
+      const bananaLevel = gameState.upgradeLevels.banana || 0;
+      if (bananaLevel > 0) {
+        // Higher level = better efficiency. 
+        // Level 1: 100pt -> 10 energy (10pt/energy)
+        // Level 10: 100pt -> 50 energy (2pt/energy)
+        // Level 100: 100pt -> 500 energy (0.2pt/energy)
+        const efficiency = 1 + (bananaLevel * 0.1); 
+        const costPerEnergy = Math.max(0.1, 10 / efficiency);
+        const autoRecoverAmount = 10;
+        const totalCost = Math.ceil(autoRecoverAmount * costPerEnergy);
+
+        if (gameState.points >= totalCost) {
+          setGameState(prev => ({
+            ...prev,
+            points: prev.points - totalCost,
+            energy: prev.energy + autoRecoverAmount
+          }));
+          return; // Continue mining next tick
+        }
+      }
+      
       setIsRunning(false);
       return;
     }

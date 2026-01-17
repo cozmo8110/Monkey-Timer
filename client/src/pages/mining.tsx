@@ -394,39 +394,38 @@ export default function Mining({ mining }: MiningProps) {
                            upgrade.id === 'banana' ? <Banana className="w-5 h-5" /> :
                            <Target className="w-5 h-5" />}
                         </div>
-                        <div>
-                          <h3 className="font-bold flex items-center gap-2">
-                            {upgrade.name}
-                            <Badge variant="outline" className="text-xs">
+                        <div className="flex-1">
+                          <h3 className="font-bold flex items-center justify-between gap-2">
+                            <span>{upgrade.name}</span>
+                            <Badge variant="outline" className="text-xs shrink-0">
                               Lv.{currentLevel} / {upgrade.maxLevel}
                             </Badge>
                           </h3>
-                          <p className="text-sm text-muted-foreground">{upgrade.description}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{upgrade.description}</p>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-xs text-muted-foreground">現在の効果</div>
-                        <div className="font-bold text-primary">{upgrade.effectDescription(currentLevel)}</div>
+                      <div className="text-right shrink-0">
+                        <div className="text-[10px] text-muted-foreground">現在の効果</div>
+                        <div className="font-bold text-primary text-sm">{upgrade.effectDescription(currentLevel)}</div>
                       </div>
                     </div>
                     
-                    <div className="flex items-center justify-between">
-                      <div className="text-sm">
+                    <div className="flex items-center justify-between mt-auto">
+                      <div className="text-[10px]">
                         {!isMaxLevel && (
                           <>
-                            <span className="text-muted-foreground">次のレベル: </span>
+                            <span className="text-muted-foreground">次: </span>
                             <span className="font-medium text-green-600 dark:text-green-400">
                               {upgrade.effectDescription(currentLevel + 1)}
                             </span>
                           </>
                         )}
-                        {isMaxLevel && <span className="text-amber-500 font-medium">最大レベル達成!</span>}
                       </div>
                       <Button
                         size="sm"
                         disabled={!canAfford || isMaxLevel}
                         onClick={() => mining.purchaseUpgrade(upgrade.id)}
-                        className="gap-1"
+                        className="h-8 gap-1"
                         data-testid={`button-buy-${upgrade.id}`}
                       >
                         {isMaxLevel ? (
