@@ -108,6 +108,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     // In pomodoro mode, only type during work sessions
     if (monkeyType === "pomodoro" && isPausedByPomodoro) return;
     
+    // Allow typing without target text in pomodoro mode
     if (!targetText && monkeyType !== "pomodoro") return;
     if (isCompleted) return;
 
@@ -121,8 +122,9 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
       for (let b = 0; b < batchSize; b++) {
         let currentBatchAttempt = "";
-        const effectiveTarget = targetText || "dummy text to keep monkey typing";
-        for (let i = 0; i < effectiveTarget.length; i++) {
+        // In pomodoro mode without target, we just type random strings of length 10
+        const typingLength = targetText ? targetText.length : 10;
+        for (let i = 0; i < typingLength; i++) {
           const char = generateRandomChar();
           currentBatchAttempt += char;
         }
