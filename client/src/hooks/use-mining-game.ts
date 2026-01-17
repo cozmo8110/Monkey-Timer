@@ -360,14 +360,14 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   const mine = useCallback(() => {
     const luckLevel = gameState.upgradeLevels.luck || 0;
     
-    // Batch character generation to reduce React updates
-    const batchSize = Math.max(1, Math.floor(currentSpeed / 10));
-    let lastFoundWord = null;
-    let foundAnyWord = false;
-
+    // Calculate batch size based on 100ms interval (1/10th of per-second speed)
+    const effectiveSpeed = isRunning ? currentSpeed : autoMinerSpeed;
+    const batchSize = Math.max(1, Math.floor(effectiveSpeed / 10));
+    
     setCurrentText(prev => {
       let next = prev;
       
+      // Use for-loop to generate characters
       for (let i = 0; i < batchSize; i++) {
         let char = LOWERCASE_ALPHABET[Math.floor(Math.random() * LOWERCASE_ALPHABET.length)];
         if (luckLevel > 0 && Math.random() < (luckLevel * 0.05)) {
@@ -381,8 +381,6 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
           for (let len = 2; len <= Math.min(next.length, 15); len++) {
             const word = next.slice(-len).toLowerCase();
             if (dictionary.has(word)) {
-              foundAnyWord = true;
-              lastFoundWord = word;
               
               setWordsMinedSession(sessionWords => {
                 if (!sessionWords.includes(word)) {
@@ -425,7 +423,7 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
 
     setTotalAttempts(prev => prev + batchSize);
     attemptsInLastSecond.current += batchSize;
-  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck, currentSpeed, onTicketFound]);
+  }, [dictionary, pointMultiplier, wordRadarBonus, awardPointsAndUpdateMissions, gameState.upgradeLevels.luck, currentSpeed, autoMinerSpeed, isRunning, onTicketFound]);
 
   const start = useCallback(() => {
     setIsRunning(true);
@@ -469,8 +467,10 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   // Main mining interval
   useEffect(() => {
     if (isRunning) {
-      const interval = Math.floor(1000 / currentSpeed);
-      intervalRef.current = setInterval(mine, Math.max(interval, 10));
+      // Use a fixed interval of 100ms and calculate batch size accordingly
+      // This is more stable than trying to run intervals at very high frequencies
+      const interval = 100;
+      intervalRef.current = setInterval(mine, interval);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -481,13 +481,13 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [isRunning, mine, currentSpeed]);
+  }, [isRunning, mine]);
 
   // Auto-miner interval (works when paused)
   useEffect(() => {
     if (!isRunning && autoMinerSpeed > 0) {
-      const interval = Math.floor(1000 / autoMinerSpeed);
-      autoMinerRef.current = setInterval(mine, Math.max(interval, 50));
+      const interval = 100;
+      autoMinerRef.current = setInterval(mine, interval);
     } else if (autoMinerRef.current) {
       clearInterval(autoMinerRef.current);
       autoMinerRef.current = null;
