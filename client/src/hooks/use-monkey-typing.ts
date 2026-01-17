@@ -45,14 +45,18 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     return matchLength;
   }, []);
 
-  const fetchGeniusPrediction = useCallback(async (feedback?: string) => {
+  const fetchGeniusPrediction = useCallback(async (feedback?: string, matched?: string) => {
     if (isFetchingRef.current || !targetText) return;
     isFetchingRef.current = true;
     try {
       const response = await fetch("/api/genius-predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetText, feedback }),
+        body: JSON.stringify({ 
+          targetText, 
+          feedback, 
+          currentMatched: matched || targetText.substring(0, matchedLength) 
+        }),
       });
       if (response.ok) {
         const data = await response.json();
@@ -64,7 +68,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     } finally {
       isFetchingRef.current = false;
     }
-  }, [targetText]);
+  }, [targetText, matchedLength]);
 
   const typeNextChar = useCallback(() => {
     if (!targetText || isCompleted) return;
@@ -89,6 +93,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
       setTypingLog((prevLog) => [newChar, ...prevLog].slice(0, 100));
 
       if (match === newAttempt.length && match > 0) {
+        // Still matching the prefix
         setMatchedLength(match);
         if (match > longestMatch) {
           setLongestMatch(match);
@@ -99,21 +104,28 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         }
         return newAttempt;
       } else {
+        // Mistake made
         setTotalAttempts((t) => t + 1);
         attemptsInLastSecond.current += 1;
-        setMatchedLength(0);
+        
+        // If we made a mistake, we need to decide where to restart from.
+        // The current implementation resets currentAttempt to "", but the user wants to keep context.
+        // However, the Infinite Monkey Theorem logic usually implies a full restart on mistake.
+        // To make it "Genius", we'll keep the matched prefix in the next AI prompt.
         
         if (monkeyType === "genius") {
-          const feedback = `Failed attempt: "${newAttempt}". Correct up to: "${targetText.substring(0, match)}"`;
+          const correctPrefix = targetText.substring(0, matchedLength);
+          const feedback = `Mistake at position ${newAttempt.length}. Typed "${newChar}" but expected "${targetText[matchedLength] || ""}". Full attempt: "${newAttempt}"`;
           lastFeedbackRef.current = feedback;
-          fetchGeniusPrediction(feedback);
+          fetchGeniusPrediction(feedback, correctPrefix);
         }
         
+        setMatchedLength(0);
         geniusIndexRef.current = 0;
         return "";
       }
     });
-  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, monkeyType, geniusPrediction, fetchGeniusPrediction]);
+  }, [targetText, generateRandomChar, checkMatch, longestMatch, isCompleted, monkeyType, geniusPrediction, fetchGeniusPrediction, matchedLength]);
 
   const start = useCallback(() => {
     if (!targetText || isCompleted) return;

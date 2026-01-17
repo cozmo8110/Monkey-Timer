@@ -73,15 +73,22 @@ export async function registerRoutes(
 
   app.post("/api/genius-predict", async (req, res) => {
     try {
-      const { targetText, feedback } = req.body;
+      const { targetText, feedback, currentMatched } = req.body;
       if (!targetText) {
         return res.status(400).json({ error: "targetText is required" });
       }
 
-      const systemPrompt = `You are a genius monkey who can predict text. Given a target text and feedback on previous attempts, predict the next part. Output ONLY the predicted text, nothing else.`;
-      const userPrompt = `Target text length: ${targetText.length}. First letter: "${targetText[0]}". 
-Previous feedback: ${feedback || "None"}.
-Provide your best prediction for the text.`;
+      const systemPrompt = `You are a genius monkey participating in an Infinite Monkey Theorem experiment.
+Your goal is to type the target text perfectly.
+You must maintain any part of the text that has already been correctly typed and predict the most logical next characters based on English context and the target text.
+Output ONLY the predicted text starting from the beginning. No explanations.`;
+
+      const userPrompt = `Target Text: "${targetText}"
+Currently Correct Prefix: "${currentMatched || ""}"
+Previous Error Feedback: ${feedback || "None"}
+
+Based on the target text and what we already have correct ("${currentMatched || ""}"), what is your next prediction? 
+Remember: If we have "nice to meet", don't restart with something else. Build upon the success.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o-mini",
@@ -90,7 +97,7 @@ Provide your best prediction for the text.`;
           { role: "user", content: userPrompt }
         ],
         max_tokens: 100,
-        temperature: 0.7,
+        temperature: 0.2, // Lower temperature for more consistent/logical predictions
       });
 
       const prediction = response.choices[0]?.message?.content?.trim() || "";
