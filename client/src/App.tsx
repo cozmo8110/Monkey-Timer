@@ -9,6 +9,7 @@ import Home from "@/pages/home";
 import Mining from "@/pages/mining";
 import History from "@/pages/history";
 import Wordbook from "@/pages/wordbook";
+import Roulette from "@/pages/roulette";
 import SettingsPage from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
@@ -60,6 +61,9 @@ function Router({
       </Route>
       <Route path="/history" component={History} />
       <Route path="/encyclopedia" component={Wordbook} />
+      <Route path="/roulette">
+        <Roulette tickets={rouletteTickets} useTicket={useRouletteTicket} />
+      </Route>
       <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>

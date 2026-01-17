@@ -1,0 +1,130 @@
+import { useState, useCallback, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Ticket, RotateCw, Sparkles, Trophy, Gem, Medal, Award, Crown } from "lucide-react";
+import { GIFT_BOX_WORD_COUNTS, type GiftBoxType } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+
+const BOX_OPTIONS: { type: GiftBoxType; color: string; icon: any; label: string }[] = [
+  { type: "legendary", color: "text-purple-400", icon: Crown, label: "レジェンダリー" },
+  { type: "diamond", color: "text-cyan-400", icon: Gem, label: "ダイヤモンド" },
+  { type: "gold", color: "text-yellow-400", icon: Trophy, label: "ゴールド" },
+  { type: "silver", color: "text-gray-300", icon: Medal, label: "シルバー" },
+  { type: "bronze", color: "text-orange-400", icon: Award, label: "ブロンズ" },
+];
+
+export default function Roulette({
+  tickets,
+  useTicket
+}: {
+  tickets: number;
+  useTicket: () => void;
+}) {
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [rotation, setRotation] = useState(0);
+  const { toast } = useToast();
+  const wheelRef = useRef<HTMLDivElement>(null);
+
+  const handleSpin = () => {
+    if (tickets <= 0 || isSpinning) return;
+
+    setIsSpinning(true);
+    // Spin at least 5 times (1800 deg) + random extra
+    const extraDegrees = Math.floor(Math.random() * 360);
+    const newRotation = rotation + 1800 + extraDegrees;
+    setRotation(newRotation);
+
+    setTimeout(() => {
+      setIsSpinning(false);
+      useTicket();
+    }, 3000);
+  };
+
+  return (
+    <div className="p-4 h-full flex flex-col items-center justify-center gap-8 overflow-hidden" data-testid="roulette-page">
+      <div className="text-center space-y-2">
+        <h1 className="text-3xl font-black tracking-tighter flex items-center justify-center gap-2">
+          <RotateCw className={`w-8 h-8 text-primary ${isSpinning ? "animate-spin" : ""}`} />
+          モンキールーレット
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          チケットを1枚使って、均等な確率で豪華ボックスをゲット！
+        </p>
+      </div>
+
+      <div className="relative w-72 h-72 md:w-96 md:h-96">
+        {/* Pointer */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 z-20 w-8 h-10 flex flex-col items-center">
+          <div className="w-0 h-0 border-l-[15px] border-l-transparent border-r-[15px] border-r-transparent border-t-[25px] border-t-primary drop-shadow-lg" />
+        </div>
+
+        {/* Wheel */}
+        <motion.div
+          ref={wheelRef}
+          className="w-full h-full rounded-full border-8 border-primary/20 bg-background shadow-[0_0_50px_rgba(var(--primary),0.2)] overflow-hidden relative"
+          animate={{ rotate: rotation }}
+          transition={{ duration: 3, ease: [0.12, 0, 0.39, 0] }}
+        >
+          {BOX_OPTIONS.map((opt, i) => {
+            const angle = 360 / BOX_OPTIONS.length;
+            const rotate = i * angle;
+            return (
+              <div
+                key={opt.type}
+                className="absolute inset-0 origin-center"
+                style={{ transform: `rotate(${rotate}deg)` }}
+              >
+                <div 
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-full bg-border"
+                  style={{ clipPath: `polygon(0 0, 100% 0, 50% 50%)` }}
+                />
+                <div className="absolute top-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+                  <opt.icon className={`w-8 h-8 ${opt.color}`} />
+                  <span className="text-[10px] font-bold uppercase tracking-tighter">{opt.label}</span>
+                </div>
+              </div>
+            );
+          })}
+        </motion.div>
+
+        {/* Center hub */}
+        <div className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-background border-4 border-primary shadow-inner flex items-center justify-center z-10">
+          <Sparkles className="w-6 h-6 text-primary animate-pulse" />
+        </div>
+      </div>
+
+      <Card className="w-full max-w-xs bg-primary/5 border-primary/20">
+        <CardContent className="p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+              <Ticket className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <div className="text-[10px] font-bold text-muted-foreground uppercase">所持チケット</div>
+              <div className="text-xl font-black">{tickets}枚</div>
+            </div>
+          </div>
+          <Button
+            size="lg"
+            disabled={tickets <= 0 || isSpinning}
+            onClick={handleSpin}
+            className="rounded-full px-8 font-bold shadow-lg hover:shadow-primary/20 transition-all"
+            data-testid="button-spin-roulette"
+          >
+            回す
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-5 gap-2 w-full max-w-md">
+        {BOX_OPTIONS.map(opt => (
+          <div key={opt.type} className="flex flex-col items-center gap-1 opacity-50">
+            <opt.icon className={`w-4 h-4 ${opt.color}`} />
+            <span className="text-[8px] font-bold">20%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
