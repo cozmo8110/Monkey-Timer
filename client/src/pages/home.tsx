@@ -186,13 +186,15 @@ export default function Home({
                 )}
               </div>
 
-              <TextInput
-                value={targetText}
-                onChange={handleTextChange}
-                onClear={handleClearText}
-                disabled={monkey.isRunning}
-                placeholder={timer.mode === "pomodoro" ? "集中したい目標をメモ（任意）" : "猿に打たせるテキストを入力..."}
-              />
+                {timer.mode !== "pomodoro" && (
+                  <TextInput
+                    value={targetText}
+                    onChange={handleTextChange}
+                    onClear={handleClearText}
+                    disabled={monkey.isRunning}
+                    placeholder="猿に打たせるテキストを入力..."
+                  />
+                )}
             </div>
 
             <Card className="w-full max-w-md p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
