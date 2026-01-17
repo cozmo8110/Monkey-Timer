@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 
 const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-export type TimerMode = "targetWord" | "wordCount" | "timeTrial" | "focus" | "break";
+export type TimerMode = "targetWord" | "wordCount" | "timeTrial" | "pomodoro";
 
 export function useWordFinder() {
   const [isRunning, setIsRunning] = useState(false);
@@ -20,10 +20,10 @@ export function useWordFinder() {
   const [targetWord, setTargetWord] = useState("");
   const [targetWordCount, setTargetWordCount] = useState(10);
   const [timeTrialMinutes, setTimeTrialMinutes] = useState(1);
-  const [focusMinutes, setFocusMinutes] = useState(25);
-  const [breakMinutes, setBreakMinutes] = useState(5);
+  const [pomodoroState, setPomodoroState] = useState<"focus" | "break">("focus");
+  const [pomodoroCycle, setPomodoroCycle] = useState(1);
   const [predictedWords, setPredictedWords] = useState(5);
-  const [focusHistory, setFocusHistory] = useState<{type: "focus" | "break", duration: number, date: string, words: number}[]>([]);
+  const [focusHistory, setFocusHistory] = useState<{type: "focus" | "break", duration: number, date: string, words: number, cycle: number}[]>([]);
   
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -135,10 +135,8 @@ export function useWordFinder() {
     if (mode === "targetWord" && !targetWord.trim()) return;
     if (mode === "timeTrial") {
       setRemainingTime(timeTrialMinutes * 60);
-    } else if (mode === "focus") {
-      setRemainingTime(focusMinutes * 60);
-    } else if (mode === "break") {
-      setRemainingTime(breakMinutes * 60);
+    } else if (mode === "pomodoro") {
+      setRemainingTime((pomodoroState === "focus" ? 25 : 5) * 60);
     }
     foundWordsRef.current = new Set();
     setIsRunning(true);
@@ -147,7 +145,7 @@ export function useWordFinder() {
     setCurrentText("");
     setTotalAttempts(0);
     setElapsedTime(0);
-  }, [mode, targetWord, timeTrialMinutes, focusMinutes, breakMinutes, isDictionaryLoading, dictionary.size]);
+  }, [mode, targetWord, timeTrialMinutes, pomodoroState, isDictionaryLoading, dictionary.size]);
 
   const pause = useCallback(() => {
     setIsRunning(false);
@@ -162,6 +160,8 @@ export function useWordFinder() {
     setAttemptsPerSecond(0);
     setElapsedTime(0);
     setRemainingTime(0);
+    setPomodoroState("focus");
+    setPomodoroCycle(1);
     attemptsInLastSecond.current = 0;
     foundWordsRef.current = new Set();
   }, []);
@@ -171,7 +171,7 @@ export function useWordFinder() {
     if (isCompleted && !isRunning) {
       // Settings changed while completed, clear stale results
     }
-  }, [targetWord, targetWordCount, timeTrialMinutes, predictedWords]);
+  }, [targetWord, targetWordCount, timeTrialMinutes, pomodoroState, predictedWords]);
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
@@ -193,20 +193,31 @@ export function useWordFinder() {
       timerRef.current = setInterval(() => {
         setElapsedTime(prev => prev + 1);
         
-        if (mode === "timeTrial" || mode === "focus" || mode === "break") {
+        if (mode === "timeTrial" || mode === "pomodoro") {
           setRemainingTime(prev => {
             if (prev <= 1) {
-              setIsCompleted(true);
-              setIsRunning(false);
-              if (mode === "focus" || mode === "break") {
+              if (mode === "pomodoro") {
                 saveFocusHistory({
-                  type: mode as "focus" | "break",
-                  duration: mode === "focus" ? focusMinutes : breakMinutes,
+                  type: pomodoroState,
+                  duration: pomodoroState === "focus" ? 25 : 5,
                   date: new Date().toISOString(),
-                  words: foundWordsRef.current.size
+                  words: foundWordsRef.current.size,
+                  cycle: pomodoroCycle
                 });
+                
+                // Toggle state
+                const nextState = pomodoroState === "focus" ? "break" : "focus";
+                setPomodoroState(nextState);
+                if (nextState === "focus") {
+                  setPomodoroCycle(c => c + 1);
+                }
+                setRemainingTime((nextState === "focus" ? 25 : 5) * 60);
+                return (nextState === "focus" ? 25 : 5) * 60;
+              } else {
+                setIsCompleted(true);
+                setIsRunning(false);
+                return 0;
               }
-              return 0;
             }
             return prev - 1;
           });
@@ -281,10 +292,8 @@ export function useWordFinder() {
     setTargetWord,
     targetWordCount,
     setTargetWordCount,
-    focusMinutes,
-    setFocusMinutes,
-    breakMinutes,
-    setBreakMinutes,
+    pomodoroState,
+    pomodoroCycle,
     focusHistory,
     
     start,
