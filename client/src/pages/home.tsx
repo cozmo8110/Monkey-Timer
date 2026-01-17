@@ -199,8 +199,10 @@ export default function Home({
                       }}
                       className="flex flex-col items-center gap-2"
                     >
-                      <Squirrel className={`w-20 h-20 ${monkey.isRunning ? 'text-primary' : 'text-primary/40'}`} />
-                      <span className={`text-sm font-bold ${monkey.isRunning ? 'text-primary animate-bounce' : 'text-muted-foreground'}`}>
+                      <span className={`text-8xl select-none ${monkey.isRunning ? 'animate-bounce' : ''}`} role="img" aria-label="monkey">
+                        {monkey.isRunning ? "🐒" : "🐵"}
+                      </span>
+                      <span className={`text-sm font-bold ${monkey.isRunning ? 'text-primary' : 'text-muted-foreground'}`}>
                         {monkey.isRunning ? "爆速タイピング中！！！" : "待機中..."}
                       </span>
                     </motion.div>

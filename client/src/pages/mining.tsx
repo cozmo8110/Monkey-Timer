@@ -106,11 +106,17 @@ export default function Mining({ mining }: MiningProps) {
               <div className="flex flex-col items-center gap-5">
                 <div className="relative">
                   <motion.div
-                    animate={mining.isRunning ? { rotate: [0, -10, 10, -10, 0] } : {}}
-                    transition={{ duration: 0.3, repeat: Infinity }}
-                    className="p-5 rounded-full bg-amber-500/20"
+                    animate={mining.isRunning ? {
+                      scale: [1, 1.1, 1],
+                      rotate: [0, -5, 5, -5, 0],
+                      y: [0, -10, 0]
+                    } : {}}
+                    transition={{ duration: 0.2, repeat: Infinity }}
+                    className="mb-4"
                   >
-                    <Pickaxe className="w-12 h-12 text-amber-500" />
+                    <span className="text-8xl select-none" role="img" aria-label="monkey">
+                      {mining.isRunning ? "🐒" : "🐵"}
+                    </span>
                   </motion.div>
                   <AnimatePresence>
                     {mining.recentlyFound && (
