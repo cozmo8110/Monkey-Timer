@@ -74,8 +74,9 @@ export function GiftBox({ isVisible, boxType, words, tickets = 0, onClose, onCla
 
   useEffect(() => {
     if (isVisible) {
-      setIsOpened(false);
+      setIsOpened(true); // Auto-open
       setShowWords(false);
+      setTimeout(() => setShowWords(true), 500);
     }
   }, [isVisible]);
 

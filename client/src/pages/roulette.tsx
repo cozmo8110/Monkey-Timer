@@ -65,20 +65,29 @@ export default function Roulette({
           animate={{ rotate: rotation }}
           transition={{ duration: 5, ease: [0.15, 0, 0.1, 1] }}
         >
-          {BOX_OPTIONS.map((opt, i) => {
-            const angle = 360 / BOX_OPTIONS.length;
-            const rotate = i * angle;
-            const skew = 90 - angle;
-            return (
-              <div
-                key={opt.type}
-                className={`absolute top-0 right-0 w-1/2 h-1/2 origin-bottom-left ${opt.bgColor}`}
-                style={{ 
-                  transform: `rotate(${rotate}deg) skewY(${skew}deg)`,
-                }}
-              />
-            );
-          })}
+          {/* Unified Background with perfect segments using conic-gradient */}
+          <div 
+            className="absolute inset-0"
+            style={{
+              background: `conic-gradient(
+                rgb(107 33 168 / 0.15) 0deg 72deg,
+                rgb(22 78 99 / 0.15) 72deg 144deg,
+                rgb(113 63 18 / 0.15) 144deg 216deg,
+                rgb(31 41 55 / 0.15) 216deg 288deg,
+                rgb(124 45 18 / 0.15) 288deg 360deg
+              )`
+            }}
+          />
+
+          {/* Dividing lines */}
+          {[0, 72, 144, 216, 288].map(deg => (
+            <div
+              key={deg}
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-full bg-border/20 origin-center"
+              style={{ transform: `rotate(${deg}deg)` }}
+            />
+          ))}
+
           {BOX_OPTIONS.map((opt, i) => {
             const angle = 360 / BOX_OPTIONS.length;
             const rotate = i * angle + (angle / 2);
