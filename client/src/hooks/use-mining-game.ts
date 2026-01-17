@@ -152,7 +152,7 @@ interface GameState {
 const DEFAULT_GAME_STATE: GameState = {
   points: 0,
   totalPointsEarned: 0,
-  upgradeLevels: { speed: 999999, multiplier: 0, autoMiner: 0, wordRadar: 0, luck: 0, focus: 0, banana: 0 },
+  upgradeLevels: { speed: 0, multiplier: 0, autoMiner: 0, wordRadar: 0, luck: 0, focus: 0, banana: 0 },
   completedMissions: [],
   missionProgress: {},
   wordsFoundByLength: {},
@@ -456,9 +456,11 @@ export function useMiningGame(onTicketFound?: (isSpecial: boolean) => void) {
   }, []);
 
   const hardReset = useCallback(() => {
-    if (confirm("全てのゲームデータ（所持ポイント、強化、ミッション進捗、発見した単語）を完全に消去しますか？この操作は取り消せません。")) {
+    if (confirm("全てのゲームデータ（所持ポイント、強化、ミッション進捗、発見した単語、所持チケット）を完全に消去しますか？この操作は取り消せません。")) {
       localStorage.removeItem("monkey_found_words");
       localStorage.removeItem("mining_game_state");
+      localStorage.removeItem("monkey_roulette_tickets");
+      localStorage.removeItem("monkey_special_tickets");
       // Page reload is the simplest way to clear all state and re-initialize from defaults
       window.location.reload();
     }
