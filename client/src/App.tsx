@@ -136,8 +136,8 @@ function App() {
 
     // Roulette ticket logic: 10% chance
     let tickets = 0;
-    if (Math.random() < 0.1) {
-      tickets = Math.random() < 0.05 ? 5 : 1;
+    if (Math.random() < 0.9) {
+      tickets = Math.random() < 0.8 ? 5 : 1;
     }
 
     setCurrentGiftBox({ type: boxType, words: selectedWords, tickets });
