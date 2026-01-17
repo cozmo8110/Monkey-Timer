@@ -303,8 +303,8 @@ export default function Home({
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
                 {[2, 3, 4, 5, 6, "7+"].map((len) => {
                   const isPlus = len === "7+";
-                  const foundCount = monkey.allTimeFoundWords.filter(w => isPlus ? w.length >= 7 : w.length === len).length;
-                  const totalCount = monkey.dictionary.filter(w => isPlus ? w.length >= 7 : w.length === (len as number)).length;
+                  const foundCount = monkey.allTimeFoundWords.filter((w: string) => isPlus ? w.length >= 7 : w.length === len).length;
+                  const totalCount = monkey.dictionary.filter((w: string) => isPlus ? w.length >= 7 : w.length === (len as number)).length;
                   const percentage = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
 
                   return (

@@ -105,7 +105,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   }, [targetText, matchedLength]);
 
   const typeNextBatch = useCallback(() => {
-    if (!targetText || isCompleted) return;
+    if (!targetText || isCompleted || isPausedByPomodoro) return;
 
     // Type 10 characters per batch to increase perceived speed and reduce React updates
     const batchSize = 10;
