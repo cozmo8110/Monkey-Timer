@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { BookOpen, Search, Hash, Loader2, Lock } from "lucide-react";
+import { BookOpen, Search, Hash, Loader2, Lock, ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useState, useMemo, useEffect, useCallback } from "react";
@@ -13,6 +13,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+
+const ITEMS_PER_PAGE = 200;
 
 export default function Wordbook() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,6 +25,7 @@ export default function Wordbook() {
   const [translations, setTranslations] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isTranslating, setIsTranslating] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     const saved = localStorage.getItem("monkey_found_words");
@@ -108,7 +112,7 @@ export default function Wordbook() {
     return stats;
   }, [dictionary, foundWords]);
 
-  const allWordsList = useMemo(() => {
+  const filteredWordsList = useMemo(() => {
     let words = dictionary;
 
     if (searchTerm) {
@@ -128,10 +132,18 @@ export default function Wordbook() {
       }
     }
 
-    // Only show a subset if the list is too long to prevent performance issues
-    // but include all found words plus some surroundings
     return words;
   }, [dictionary, searchTerm, filterLength, translations]);
+
+  const totalPages = Math.ceil(filteredWordsList.length / ITEMS_PER_PAGE);
+  const paginatedWords = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredWordsList.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredWordsList, currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterLength]);
 
   const totalFound = foundWords.size;
   const totalWords = dictionary.length;
@@ -201,7 +213,7 @@ export default function Wordbook() {
         </CardContent>
       </Card>
 
-      <div className="flex gap-2 shrink-0">
+      <div className="flex gap-2 shrink-0 items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
@@ -224,8 +236,33 @@ export default function Wordbook() {
             <SelectItem value="11+">11文字以上</SelectItem>
           </SelectContent>
         </Select>
+        
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+            className="h-9 w-9"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <div className="text-xs font-mono w-20 text-center">
+            {currentPage} / {Math.max(1, totalPages)}
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage >= totalPages}
+            className="h-9 w-9"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+
         {isTranslating && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
             <Loader2 className="w-4 h-4 animate-spin" />
             翻訳中...
           </div>
@@ -234,7 +271,7 @@ export default function Wordbook() {
 
       <ScrollArea className="flex-1 rounded-lg border border-border bg-muted/10" data-testid="word-list-scroll">
         <div className="p-4">
-          {allWordsList.length === 0 ? (
+          {paginatedWords.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground italic" data-testid="empty-wordbook">
               {searchTerm || filterLength !== "all" 
                 ? "一致する単語が見つかりませんでした" 
@@ -242,7 +279,7 @@ export default function Wordbook() {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2" data-testid="word-grid">
-              {allWordsList.map(word => {
+              {paginatedWords.map(word => {
                 const isFound = foundWords.has(word);
                 return (
                   <div
