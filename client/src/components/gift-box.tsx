@@ -123,8 +123,8 @@ export function GiftBox({ isVisible, boxType, words, onClose, onClaimWords }: Gi
                   transition={{ duration: 1.5, repeat: Infinity }}
                   className="py-8"
                 >
-                  <div className={`w-32 h-32 mx-auto rounded-2xl ${config.bgColor} border-4 ${config.borderColor} flex items-center justify-center shadow-lg`}>
-                    <Icon className={`w-16 h-16 ${config.color}`} />
+                  <div className={`w-32 h-32 mx-auto rounded-2xl ${config.bgColor} border-4 ${config.borderColor} flex items-center justify-center shadow-lg relative overflow-visible`}>
+                    <Icon className={`w-16 h-16 ${config.color} relative z-10`} />
                   </div>
                 </motion.div>
               ) : (
