@@ -7,10 +7,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import Home from "@/pages/home";
 import Mining from "@/pages/mining";
+import History from "@/pages/history";
+import Encyclopedia from "@/pages/encyclopedia";
 import NotFound from "@/pages/not-found";
 import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
 import { useMiningGame } from "@/hooks/use-mining-game";
 import { useTimer } from "@/hooks/use-timer";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 // @ts-ignore
 import missionCompleteMp3 from "@assets/gta-san-andreas-mission-complete-sound-hq_4ZVTov6_1768627936480.mp3";
 
@@ -38,6 +43,8 @@ function Router({
       <Route path="/mining">
         <Mining mining={miningState} />
       </Route>
+      <Route path="/history" component={History} />
+      <Route path="/encyclopedia" component={Encyclopedia} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -68,12 +75,32 @@ function App() {
     setHasStarted
   };
 
+  const style = {
+    "--sidebar-width": "16rem",
+    "--sidebar-width-icon": "4rem",
+  };
+
   return (
     <ThemeProvider defaultTheme="light" storageKey="monkey-typing-theme">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <Toaster />
-          <Router timerState={timerState} miningState={mining} />
+          <SidebarProvider style={style as React.CSSProperties}>
+            <div className="flex h-screen w-full overflow-hidden">
+              <AppSidebar />
+              <div className="flex flex-col flex-1 overflow-hidden">
+                <header className="flex items-center justify-between p-2 border-b bg-background">
+                  <SidebarTrigger data-testid="button-sidebar-toggle" />
+                  <div className="flex items-center gap-2">
+                    <ThemeToggle />
+                  </div>
+                </header>
+                <main className="flex-1 overflow-auto">
+                  <Router timerState={timerState} miningState={mining} />
+                </main>
+              </div>
+            </div>
+            <Toaster />
+          </SidebarProvider>
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>
