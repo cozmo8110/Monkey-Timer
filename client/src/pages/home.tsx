@@ -107,18 +107,10 @@ export default function Home({
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="p-2 rounded-full bg-primary/10" data-testid="icon-monkey-header">
-              <Banana className="w-6 h-6 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-xl md:text-2xl font-bold tracking-tight" data-testid="app-title">
-                猿のタイピング集中タイマー
-              </h1>
-              <p className="text-xs md:text-sm text-muted-foreground" data-testid="text-subtitle">
-                無限の猿定理シミュレーター
-              </p>
+        <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-1.5 rounded-full bg-primary/10" data-testid="icon-monkey-header">
+              <Banana className="w-5 h-5 text-primary" />
             </div>
           </div>
           <div className="flex items-center bg-muted p-1 rounded-lg">
@@ -152,19 +144,11 @@ export default function Home({
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-8" data-testid="main-content">
-        <div className="space-y-6">
-          <div className="text-center mb-8">
-            <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-description">
-              <strong>無限の猿定理</strong>とは、猿がタイピングをランダムに永遠に続ければ、
-              いつか必ずどんな文章でも（例えばシェイクスピアでも）打ち出すという定理です。
-              仮想の猿があなたの設定した文章を偶然打ち出すまで、集中して作業しましょう！
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center gap-8 py-12">
-            <div className="w-full max-w-2xl space-y-8">
-              <div className="space-y-4">
+      <main className="max-w-5xl mx-auto px-4 py-4" data-testid="main-content">
+        <div className="grid lg:grid-cols-[1fr,350px] gap-6">
+          <div className="space-y-6">
+            <div className="flex flex-col items-center justify-center min-h-[400px] gap-8 bg-muted/5 rounded-3xl border border-border/50 p-8">
+              <div className="w-full space-y-4">
                 <TimerDisplay
                   formattedTime={timer.formattedTime}
                   isRunning={monkey.isRunning}
@@ -186,7 +170,8 @@ export default function Home({
                 )}
               </div>
 
-                {timer.mode !== "pomodoro" && (
+              {timer.mode !== "pomodoro" && (
+                <div className="w-full max-w-md">
                   <TextInput
                     value={targetText}
                     onChange={handleTextChange}
@@ -194,44 +179,120 @@ export default function Home({
                     disabled={monkey.isRunning}
                     placeholder="猿に打たせるテキストを入力..."
                   />
-                )}
+                </div>
+              )}
             </div>
 
-            <Card className="w-full max-w-md p-6 bg-card overflow-hidden" data-testid="monkey-typing-animation">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card className="p-4" data-testid="typing-log-card">
+                <h3 className="text-xs font-bold text-muted-foreground mb-2 flex items-center gap-2 uppercase tracking-wider">
+                  <History className="w-3 h-3" />
+                  ログ
+                </h3>
+                <ScrollArea className="h-24 rounded-md border border-border p-3 bg-muted/20">
+                  <div className="flex flex-wrap gap-1 font-mono text-xs" data-testid="typing-log-content">
+                    {monkey.typingLog.length === 0 ? (
+                      <span className="text-muted-foreground italic">待機中</span>
+                    ) : (
+                      monkey.typingLog.map((char: string, i: number) => (
+                        <motion.span
+                          key={`${i}-${char}`}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                        >
+                          {char === " " ? "_" : char}
+                        </motion.span>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </Card>
+
+              <Card className="p-4" data-testid="found-words-card">
+                <h3 className="text-xs font-bold text-muted-foreground mb-2 flex items-center gap-2 uppercase tracking-wider">
+                  <Sparkles className="w-3 h-3" />
+                  発見した単語
+                </h3>
+                <ScrollArea className="h-24 rounded-md border border-border p-3 bg-muted/20">
+                  <div className="flex flex-wrap gap-2" data-testid="found-words-content">
+                    {monkey.foundWords.length === 0 ? (
+                      <span className="text-muted-foreground italic">なし</span>
+                    ) : (
+                      monkey.foundWords.map((word: string, i: number) => (
+                        <Badge key={`${i}-${word}`} variant="outline" className="text-[10px] h-5">
+                          {word}
+                        </Badge>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </Card>
+            </div>
+          </div>
+
+          <aside className="space-y-4">
+            <Card className="p-6 bg-card" data-testid="monkey-typing-animation">
               <div className="flex flex-col items-center justify-center space-y-4">
-                <div className="relative w-full aspect-square max-w-[200px] flex items-center justify-center">
+                <div className="relative w-32 h-32 flex items-center justify-center">
                   <motion.div
                     animate={monkey.isRunning ? {
-                      y: [0, -10, 0],
-                      scale: [1, 1.05, 1],
-                      rotate: [0, -2, 2, -2, 0],
-                    } : {
-                      y: [0, -2, 0]
-                    }}
-                    transition={{ 
-                      duration: monkey.isRunning ? 0.2 : 2, 
-                      repeat: Infinity 
-                    }}
-                    className="flex flex-col items-center gap-2"
+                      y: [0, -5, 0],
+                      scale: [1, 1.02, 1],
+                    } : {}}
+                    transition={{ duration: 0.2, repeat: Infinity }}
                   >
-                    <span className="text-9xl select-none" role="img" aria-label="monkey">
+                    <span className="text-8xl select-none" role="img" aria-label="monkey">
                       🐵
                     </span>
                   </motion.div>
                 </div>
-                <div className="text-center space-y-1">
-                  <div className={`text-lg font-bold ${monkey.isRunning ? 'text-primary animate-pulse' : 'text-muted-foreground'}`}>
-                    {monkey.isRunning ? "爆速タイピング中！" : "準備中..."}
+                <div className="text-center">
+                  <div className={`text-sm font-bold ${monkey.isRunning ? 'text-primary' : 'text-muted-foreground'}`}>
+                    {monkey.isRunning ? "タイピング中" : "待機中"}
                   </div>
                   {monkey.attemptsPerSecond > 0 && (
-                    <div className="text-xs text-muted-foreground font-mono">
+                    <div className="text-[10px] text-muted-foreground font-mono">
                       {monkey.attemptsPerSecond.toLocaleString()} keys/s
                     </div>
                   )}
                 </div>
               </div>
             </Card>
-          </div>
+
+            <Card className="p-4 bg-primary/5 border-primary/20">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-bold uppercase tracking-wider">単語図鑑</span>
+                </div>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[10px] font-bold">
+                    <span>進捗</span>
+                    <span>{((monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100).toFixed(4)}%</span>
+                  </div>
+                  <Progress value={(monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100} className="h-1.5" />
+                </div>
+              </div>
+            </Card>
+
+            {targetText && (
+              <Card className="p-4 bg-muted/30">
+                <h3 className="text-[10px] font-bold uppercase tracking-wider mb-2">目標</h3>
+                <div className="font-mono text-sm break-all leading-relaxed">
+                  {targetText.split("").map((char, index) => (
+                    <span
+                      key={index}
+                      className={index < monkey.matchedLength ? "text-primary font-bold" : "text-muted-foreground/50"}
+                    >
+                      {char}
+                    </span>
+                  ))}
+                </div>
+              </Card>
+            )}
+          </aside>
+        </div>
+      </main>
 
           <MonkeyDisplay
             currentAttempt={monkey.currentAttempt}

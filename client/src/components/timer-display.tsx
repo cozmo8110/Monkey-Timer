@@ -21,17 +21,17 @@ export function TimerDisplay({
   disabled = false,
 }: TimerDisplayProps) {
   return (
-    <div className="text-center space-y-4" data-testid="timer-display">
+    <div className="text-center space-y-2" data-testid="timer-display">
       <motion.div
         key={formattedTime}
-        initial={{ scale: 0.9, opacity: 0 }}
+        initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="font-mono text-7xl md:text-9xl font-black tracking-tighter tabular-nums text-primary drop-shadow-sm"
+        className="font-mono text-8xl md:text-[10rem] font-black tracking-tighter tabular-nums text-primary leading-none"
         data-testid="timer-value"
       >
         {formattedTime}
       </motion.div>
-      <div className="flex justify-center items-center gap-4">
+      <div className="flex justify-center items-center gap-4 pt-2">
         {!isRunning ? (
           <Button
             onClick={onStart}
