@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 
 const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-export type TimerMode = "targetWord" | "wordCount" | "timeTrial";
+export type TimerMode = "targetWord" | "wordCount" | "timeTrial" | "focus" | "break";
 
 export function useWordFinder() {
   const [isRunning, setIsRunning] = useState(false);
@@ -20,7 +20,10 @@ export function useWordFinder() {
   const [targetWord, setTargetWord] = useState("");
   const [targetWordCount, setTargetWordCount] = useState(10);
   const [timeTrialMinutes, setTimeTrialMinutes] = useState(1);
+  const [focusMinutes, setFocusMinutes] = useState(25);
+  const [breakMinutes, setBreakMinutes] = useState(5);
   const [predictedWords, setPredictedWords] = useState(5);
+  const [focusHistory, setFocusHistory] = useState<{type: "focus" | "break", duration: number, date: string, words: number}[]>([]);
   
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -30,17 +33,31 @@ export function useWordFinder() {
   const allTimeFoundWordsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    const saved = localStorage.getItem("monkey_found_words_finder");
-    if (saved) {
+    const savedWords = localStorage.getItem("monkey_found_words_finder");
+    if (savedWords) {
       try {
-        const parsed = JSON.parse(saved);
+        const parsed = JSON.parse(savedWords);
         allTimeFoundWordsRef.current = new Set(parsed);
+      } catch (e) {}
+    }
+    const savedHistory = localStorage.getItem("monkey_focus_history");
+    if (savedHistory) {
+      try {
+        setFocusHistory(JSON.parse(savedHistory));
       } catch (e) {}
     }
   }, []);
 
   const saveAllTimeWords = useCallback(() => {
     localStorage.setItem("monkey_found_words_finder", JSON.stringify(Array.from(allTimeFoundWordsRef.current)));
+  }, []);
+
+  const saveFocusHistory = useCallback((entry: typeof focusHistory[0]) => {
+    setFocusHistory(prev => {
+      const newHistory = [entry, ...prev].slice(0, 50);
+      localStorage.setItem("monkey_focus_history", JSON.stringify(newHistory));
+      return newHistory;
+    });
   }, []);
 
   useEffect(() => {
@@ -118,6 +135,10 @@ export function useWordFinder() {
     if (mode === "targetWord" && !targetWord.trim()) return;
     if (mode === "timeTrial") {
       setRemainingTime(timeTrialMinutes * 60);
+    } else if (mode === "focus") {
+      setRemainingTime(focusMinutes * 60);
+    } else if (mode === "break") {
+      setRemainingTime(breakMinutes * 60);
     }
     foundWordsRef.current = new Set();
     setIsRunning(true);
@@ -126,7 +147,7 @@ export function useWordFinder() {
     setCurrentText("");
     setTotalAttempts(0);
     setElapsedTime(0);
-  }, [mode, targetWord, timeTrialMinutes, isDictionaryLoading, dictionary.size]);
+  }, [mode, targetWord, timeTrialMinutes, focusMinutes, breakMinutes, isDictionaryLoading, dictionary.size]);
 
   const pause = useCallback(() => {
     setIsRunning(false);
@@ -172,11 +193,19 @@ export function useWordFinder() {
       timerRef.current = setInterval(() => {
         setElapsedTime(prev => prev + 1);
         
-        if (mode === "timeTrial") {
+        if (mode === "timeTrial" || mode === "focus" || mode === "break") {
           setRemainingTime(prev => {
             if (prev <= 1) {
               setIsCompleted(true);
               setIsRunning(false);
+              if (mode === "focus" || mode === "break") {
+                saveFocusHistory({
+                  type: mode as "focus" | "break",
+                  duration: mode === "focus" ? focusMinutes : breakMinutes,
+                  date: new Date().toISOString(),
+                  words: foundWordsRef.current.size
+                });
+              }
               return 0;
             }
             return prev - 1;
@@ -252,10 +281,11 @@ export function useWordFinder() {
     setTargetWord,
     targetWordCount,
     setTargetWordCount,
-    timeTrialMinutes,
-    setTimeTrialMinutes,
-    predictedWords,
-    setPredictedWords,
+    focusMinutes,
+    setFocusMinutes,
+    breakMinutes,
+    setBreakMinutes,
+    focusHistory,
     
     start,
     pause,
