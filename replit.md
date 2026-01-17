@@ -33,8 +33,16 @@ Preferred communication style: Simple, everyday language.
 ### Key Design Patterns
 - **Monorepo Structure**: Client code in `client/`, server in `server/`, shared types in `shared/`
 - **Path Aliases**: `@/` for client source, `@shared/` for shared code
-- **Custom Hooks**: `useMonkeyTyping` handles random character generation and matching logic; `useTimer` manages elapsed time
+- **Custom Hooks**: `useMonkeyTyping` handles random character generation and matching logic; `useTimer` manages elapsed time with Pomodoro support
 - **Component Composition**: Atomic UI components from shadcn/ui composed into feature components
+
+### Gift Box Reward System
+- **Trigger**: Awarded when a Pomodoro work cycle (25 minutes) completes
+- **Box Types**: Diamond (5%), Gold (15%), Silver (30%), Bronze (50%) with weighted random selection
+- **Word Counts**: Diamond=20, Gold=10, Silver=5, Bronze=1 words per box
+- **Word Selection**: Random 7+ letter words from English dictionary
+- **Storage**: Claimed words saved to localStorage under "monkey_found_words" key
+- **UI**: Animated gift box opening experience with Framer Motion
 
 ### Build and Development
 - **Development**: Vite dev server with HMR proxied through Express
