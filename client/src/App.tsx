@@ -9,6 +9,7 @@ import Home from "@/pages/home";
 import Mining from "@/pages/mining";
 import History from "@/pages/history";
 import Wordbook from "@/pages/wordbook";
+import SettingsPage from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
 import { useMiningGame } from "@/hooks/use-mining-game";
@@ -53,6 +54,7 @@ function Router({
       </Route>
       <Route path="/history" component={History} />
       <Route path="/encyclopedia" component={Wordbook} />
+      <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -151,8 +153,8 @@ function App() {
         {
           id: "typing_1000",
           type: "typing_count",
-          description: "合計1000回タイピングする",
-          target: 1000,
+          description: "合計100000回タイピングする",
+          target: 100000,
           current: 0,
           completed: false,
           rewardClaimed: false,
