@@ -84,14 +84,16 @@ function App() {
     // Random box type with weighted probability (bronze most common, diamond rarest)
     const rand = Math.random();
     let boxType: GiftBoxType;
-    if (rand < 0.05) {
+    if (rand < 0.01) {
+      boxType = "legendary"; // 1%
+    } else if (rand < 0.06) {
       boxType = "diamond"; // 5%
-    } else if (rand < 0.20) {
+    } else if (rand < 0.21) {
       boxType = "gold"; // 15%
-    } else if (rand < 0.50) {
+    } else if (rand < 0.51) {
       boxType = "silver"; // 30%
     } else {
-      boxType = "bronze"; // 50%
+      boxType = "bronze"; // 49%
     }
 
     const wordCount = GIFT_BOX_WORD_COUNTS[boxType];
