@@ -110,7 +110,7 @@ export default function Mining({ mining }: MiningProps) {
           <TabsContent value="mining" className="space-y-6">
             <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/30" data-testid="mining-control-card">
               <div className="flex flex-col items-center gap-5">
-                <div className="relative">
+                <div className="relative mb-4 group">
                   <motion.div
                     animate={mining.isRunning ? {
                       scale: [1, 1.1, 1],
@@ -124,6 +124,16 @@ export default function Mining({ mining }: MiningProps) {
                       {mining.isRunning ? "🐒" : "🐵"}
                     </span>
                   </motion.div>
+                  
+                  {/* Energy Gauge under the monkey */}
+                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-24 space-y-1">
+                    <div className="flex justify-between text-[10px] font-bold px-1">
+                      <span className="flex items-center gap-0.5"><Zap className="w-2.5 h-2.5 text-green-500" /></span>
+                      <span className="text-green-600 dark:text-green-400">{Math.floor(mining.energy)}</span>
+                    </div>
+                    <Progress value={(mining.energy / mining.maxEnergy) * 100} className="h-1.5 bg-green-500/20" />
+                  </div>
+
                   <AnimatePresence>
                     {mining.recentlyFound && (
                       <motion.div
@@ -207,11 +217,6 @@ export default function Mining({ mining }: MiningProps) {
                 )}
 
                 <div className="w-full max-w-md space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-green-500" />エナジー</span>
-                    <span>{Math.floor(mining.energy)} / {mining.maxEnergy}</span>
-                  </div>
-                  <Progress value={(mining.energy / mining.maxEnergy) * 100} className="h-2 bg-green-500/20" />
                   <p className="text-[10px] text-center text-muted-foreground italic">1文字打つごとに1エナジー消費します</p>
                 </div>
               </div>
