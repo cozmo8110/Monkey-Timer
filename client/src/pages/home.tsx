@@ -252,6 +252,28 @@ export default function Home() {
                   <Progress value={(monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100} className="h-2" />
                 </div>
               </div>
+
+              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                {[2, 3, 4, 5, 6, "7+"].map((len) => {
+                  const isPlus = len === "7+";
+                  const foundCount = monkey.allTimeFoundWords.filter(w => isPlus ? w.length >= 7 : w.length === len).length;
+                  const totalCount = monkey.dictionary.filter(w => isPlus ? w.length >= 7 : w.length === (len as number)).length;
+                  const percentage = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
+
+                  return (
+                    <div key={len.toString()} className="space-y-1">
+                      <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
+                        <span>{len}文字</span>
+                        <span>{foundCount} / {totalCount}</span>
+                      </div>
+                      <Progress value={percentage} className="h-1" />
+                      <div className="text-[10px] text-right text-muted-foreground/70">
+                        {percentage.toFixed(2)}%
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </CardContent>
           </Card>
 

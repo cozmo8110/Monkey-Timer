@@ -42,7 +42,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     fetch("https://raw.githubusercontent.com/dwyl/english-words/master/words_dictionary.json")
       .then(res => res.json())
       .then(data => {
-        const words = Object.keys(data).filter(w => w.length >= 3);
+        const words = Object.keys(data).filter(w => w.length >= 2);
         setDictionary(new Set(words));
         setTotalDictionaryCount(words.length);
       })
@@ -127,8 +127,8 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
       const match = checkMatch(newAttempt, targetText);
 
-      // Extract real words from the attempt (English words, 3+ chars)
-      const words = newAttempt.match(/[a-zA-Z]{3,}/g);
+      // Extract real words from the attempt (English words, 2+ chars)
+      const words = newAttempt.match(/[a-zA-Z]{2,}/g);
       if (words && dictionary.size > 0) {
         const lowerWords = words.map(w => w.toLowerCase()).filter(w => dictionary.has(w));
         
@@ -260,6 +260,8 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     typingLog,
     foundWords,
     allTimeFoundWordsCount: allTimeFoundWords.size,
+    allTimeFoundWords: Array.from(allTimeFoundWords),
+    dictionary: Array.from(dictionary),
     totalDictionaryCount,
     start,
     pause,
