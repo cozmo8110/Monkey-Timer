@@ -16,6 +16,8 @@ import { useTimer } from "@/hooks/use-timer";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { GiftBox } from "@/components/gift-box";
+import { type GiftBoxType, GIFT_BOX_WORD_COUNTS } from "@shared/schema";
 // @ts-ignore
 import missionCompleteMp3 from "@assets/gta-san-andreas-mission-complete-sound-hq_4ZVTov6_1768627936480.mp3";
 
@@ -60,8 +62,71 @@ function App() {
   const [hasStarted, setHasStarted] = useState(false);
   const [monkeyType, setMonkeyType] = useState<MonkeyType>("normal");
   
+  // Gift box state
+  const [showGiftBox, setShowGiftBox] = useState(false);
+  const [currentGiftBox, setCurrentGiftBox] = useState<{ type: GiftBoxType; words: string[] } | null>(null);
+  const [longWords, setLongWords] = useState<string[]>([]);
+
+  // Load 7+ letter words from dictionary
+  useEffect(() => {
+    fetch("https://raw.githubusercontent.com/dwyl/english-words/master/words_dictionary.json")
+      .then(res => res.json())
+      .then(data => {
+        const words = Object.keys(data).filter(w => w.length >= 7);
+        setLongWords(words);
+      })
+      .catch(err => console.error("Failed to load dictionary for gift boxes:", err));
+  }, []);
+
+  const generateGiftBox = useCallback(() => {
+    if (longWords.length === 0) return;
+    
+    // Random box type with weighted probability (bronze most common, diamond rarest)
+    const rand = Math.random();
+    let boxType: GiftBoxType;
+    if (rand < 0.05) {
+      boxType = "diamond"; // 5%
+    } else if (rand < 0.20) {
+      boxType = "gold"; // 15%
+    } else if (rand < 0.50) {
+      boxType = "silver"; // 30%
+    } else {
+      boxType = "bronze"; // 50%
+    }
+
+    const wordCount = GIFT_BOX_WORD_COUNTS[boxType];
+    const selectedWords: string[] = [];
+    const usedIndices = new Set<number>();
+
+    while (selectedWords.length < wordCount && usedIndices.size < longWords.length) {
+      const idx = Math.floor(Math.random() * longWords.length);
+      if (!usedIndices.has(idx)) {
+        usedIndices.add(idx);
+        selectedWords.push(longWords[idx]);
+      }
+    }
+
+    setCurrentGiftBox({ type: boxType, words: selectedWords });
+    setShowGiftBox(true);
+  }, [longWords]);
+
+  const handleClaimWords = useCallback((words: string[]) => {
+    // Add words to localStorage found words
+    const saved = localStorage.getItem("monkey_found_words");
+    let foundWords: string[] = [];
+    if (saved) {
+      try {
+        foundWords = JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse saved words");
+      }
+    }
+    const newWords = Array.from(new Set([...foundWords, ...words]));
+    localStorage.setItem("monkey_found_words", JSON.stringify(newWords));
+  }, []);
+
   const monkey = useMonkeyTyping(targetText, monkeyType);
-  const timer = useTimer();
+  const timer = useTimer(generateGiftBox);
   const mining = useMiningGame();
 
   const timerState = {
@@ -100,6 +165,15 @@ function App() {
               </div>
             </div>
             <Toaster />
+            {currentGiftBox && (
+              <GiftBox
+                isVisible={showGiftBox}
+                boxType={currentGiftBox.type}
+                words={currentGiftBox.words}
+                onClose={() => setShowGiftBox(false)}
+                onClaimWords={handleClaimWords}
+              />
+            )}
           </SidebarProvider>
         </TooltipProvider>
       </QueryClientProvider>
