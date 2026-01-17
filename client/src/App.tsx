@@ -17,16 +17,20 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { GiftBox } from "@/components/gift-box";
-import { type GiftBoxType, GIFT_BOX_WORD_COUNTS } from "@shared/schema";
+import { type GiftBoxType, GIFT_BOX_WORD_COUNTS, type DailyMission } from "@shared/schema";
 // @ts-ignore
 import missionCompleteMp3 from "@assets/gta-san-andreas-mission-complete-sound-hq_4ZVTov6_1768627936480.mp3";
 
 function Router({ 
   timerState, 
-  miningState 
+  miningState,
+  dailyMissions,
+  handleClaimReward
 }: { 
   timerState: any, 
-  miningState: any 
+  miningState: any,
+  dailyMissions: DailyMission[],
+  handleClaimReward: (id: string) => void
 }) {
   return (
     <Switch>
@@ -40,6 +44,8 @@ function Router({
           setTargetText={timerState.setTargetText}
           hasStarted={timerState.hasStarted}
           setHasStarted={timerState.setHasStarted}
+          dailyMissions={dailyMissions}
+          onClaimReward={handleClaimReward}
         />
       </Route>
       <Route path="/mining">
@@ -127,8 +133,92 @@ function App() {
     localStorage.setItem("monkey_found_words", JSON.stringify(newWords));
   }, []);
 
+  // Daily mission state
+  const [dailyMissions, setDailyMissions] = useState<DailyMission[]>([]);
+
+  // Initialize/Reset daily missions
+  useEffect(() => {
+    const saved = localStorage.getItem("monkey_daily_missions");
+    const lastReset = localStorage.getItem("monkey_mission_reset_date");
+    const today = new Date().toDateString();
+
+    if (!saved || lastReset !== today) {
+      const initialMissions: DailyMission[] = [
+        {
+          id: "typing_1000",
+          type: "typing_count",
+          description: "合計1000回タイピングする",
+          target: 1000,
+          current: 0,
+          completed: false,
+          rewardClaimed: false,
+          lastUpdated: new Date().toISOString()
+        },
+        {
+          id: "pomo_2",
+          type: "pomodoro_count",
+          description: "ポモドーロを2回完了する",
+          target: 2,
+          current: 0,
+          completed: false,
+          rewardClaimed: false,
+          lastUpdated: new Date().toISOString()
+        },
+        {
+          id: "word_long",
+          type: "word_length",
+          description: "10文字以上の単語を1つ見つける",
+          target: 1,
+          current: 0,
+          completed: false,
+          rewardClaimed: false,
+          lastUpdated: new Date().toISOString()
+        }
+      ];
+      setDailyMissions(initialMissions);
+      localStorage.setItem("monkey_daily_missions", JSON.stringify(initialMissions));
+      localStorage.setItem("monkey_mission_reset_date", today);
+    } else {
+      try {
+        setDailyMissions(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to parse daily missions");
+      }
+    }
+  }, []);
+
+  const updateMissionProgress = useCallback((type: DailyMission["type"], amount: number = 1, absolute: boolean = false) => {
+    setDailyMissions(prev => {
+      const next = prev.map(m => {
+        if (m.type === type && !m.completed) {
+          const newCurrent = absolute ? amount : m.current + amount;
+          const completed = newCurrent >= m.target;
+          return { ...m, current: Math.min(newCurrent, m.target), completed, lastUpdated: new Date().toISOString() };
+        }
+        return m;
+      });
+      localStorage.setItem("monkey_daily_missions", JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const handleClaimReward = useCallback((missionId: string) => {
+    setDailyMissions(prev => {
+      const next = prev.map(m => {
+        if (m.id === missionId && m.completed && !m.rewardClaimed) {
+          generateGiftBox();
+          return { ...m, rewardClaimed: true };
+        }
+        return m;
+      });
+      localStorage.setItem("monkey_daily_missions", JSON.stringify(next));
+      return next;
+    });
+  }, [generateGiftBox]);
+
   const handleFocusComplete = useCallback(() => {
     generateGiftBox();
+    updateMissionProgress("pomodoro_count", 1);
     
     // Record focus session
     const saved = localStorage.getItem("monkey_focus_history");
@@ -150,11 +240,18 @@ function App() {
     };
     
     localStorage.setItem("monkey_focus_history", JSON.stringify([newSession, ...history]));
-  }, [generateGiftBox]);
+  }, [generateGiftBox, updateMissionProgress]);
 
   const monkey = useMonkeyTyping(targetText, monkeyType);
   const timer = useTimer(handleFocusComplete);
   const mining = useMiningGame();
+
+  // Track typing progress
+  useEffect(() => {
+    if (monkey.totalAttempts > 0) {
+      updateMissionProgress("typing_count", 10); // Batch size is 10
+    }
+  }, [monkey.totalAttempts, updateMissionProgress]);
 
   const timerState = {
     monkey,
@@ -187,7 +284,12 @@ function App() {
                   </div>
                 </header>
                 <main className="flex-1 overflow-auto">
-                  <Router timerState={timerState} miningState={mining} />
+                  <Router 
+                    timerState={timerState} 
+                    miningState={mining} 
+                    dailyMissions={dailyMissions} 
+                    handleClaimReward={handleClaimReward} 
+                  />
                 </main>
               </div>
             </div>

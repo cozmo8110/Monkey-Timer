@@ -43,6 +43,19 @@ export const focusSessionSchema = z.object({
 });
 
 export type FocusSession = z.infer<typeof focusSessionSchema>;
+
+export const dailyMissionSchema = z.object({
+  id: z.string(),
+  type: z.enum(["typing_count", "pomodoro_count", "word_length"]),
+  description: z.string(),
+  target: z.number(),
+  current: z.number(),
+  completed: z.boolean(),
+  rewardClaimed: z.boolean(),
+  lastUpdated: z.string(),
+});
+
+export type DailyMission = z.infer<typeof dailyMissionSchema>;
 export const insertUserSchema = z.object({
   username: z.string(),
   password: z.string(),
