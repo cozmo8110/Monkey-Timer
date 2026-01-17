@@ -80,9 +80,16 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         // Genius monkey types the whole prediction at once
         newAttempt = geniusPrediction;
       } else {
-        const newChar = generateRandomChar();
-        newAttempt = prev + newChar;
-        setTypingLog((prevLog) => [newChar, ...prevLog].slice(0, 100));
+        // All other monkeys also type the target length at once
+        newAttempt = "";
+        for (let i = 0; i < targetText.length; i++) {
+          const char = generateRandomChar();
+          newAttempt += char;
+        }
+        // Log only the first char for history to keep it clean, 
+        // or a snippet if you prefer, but let's keep one random char per batch for visual
+        const randomLogChar = newAttempt[Math.floor(Math.random() * newAttempt.length)];
+        setTypingLog((prevLog) => [randomLogChar, ...prevLog].slice(0, 100));
       }
 
       const match = checkMatch(newAttempt, targetText);
