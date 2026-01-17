@@ -16,6 +16,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 // @ts-ignore
 import missionCompleteMp3 from "@assets/gta-san-andreas-mission-complete-sound-hq_4ZVTov6_1768627936480.mp3";
 
+import HistoryPage from "@/pages/history";
+import CollectionPage from "@/pages/collection";
+
 function Router({ 
   wordFinderState, 
   miningState 
@@ -30,6 +33,15 @@ function Router({
       </Route>
       <Route path="/mining">
         <Mining mining={miningState} />
+      </Route>
+      <Route path="/history">
+        <HistoryPage focusHistory={wordFinderState.focusHistory} />
+      </Route>
+      <Route path="/collection">
+        <CollectionPage 
+          allTimeFoundWords={wordFinderState.allTimeFoundWords} 
+          dictionarySize={wordFinderState.dictionarySize}
+        />
       </Route>
       <Route component={NotFound} />
     </Switch>

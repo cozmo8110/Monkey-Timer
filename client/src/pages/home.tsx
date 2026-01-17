@@ -458,68 +458,6 @@ export default function Home({ wordFinder }: HomeProps) {
             </ScrollArea>
           </Card>
 
-          <Card className="bg-primary/5 border-primary/20 overflow-hidden" data-testid="word-collection-card">
-            <CardContent className="p-6">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-primary/10">
-                    <BookOpen className="w-8 h-8 text-primary" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold flex items-center gap-2">
-                      単語図鑑 (全期間)
-                      <Badge variant="outline" className="ml-2 font-mono">
-                        {allTimeFoundWords.length}
-                      </Badge>
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                      猿がこれまでに発見した実在する英単語の記録
-                    </p>
-                  </div>
-                </div>
-                <div className="w-full md:w-64 space-y-2">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span>コンプリート率</span>
-                    <span>{((allTimeFoundWords.length / (dictionarySize || 1)) * 100).toFixed(4)}%</span>
-                  </div>
-                  <Progress value={(allTimeFoundWords.length / (dictionarySize || 1)) * 100} className="h-2" />
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                {[2, 3, 4, 5, 6, "7+"].map((len) => {
-                  const isPlus = len === "7+";
-                  const foundCount = allTimeFoundWords.filter(w => isPlus ? w.length >= 7 : w.length === len).length;
-                  const totalCount = dictionarySize ? Math.floor(dictionarySize / 6) : 0; 
-                  const percentage = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
-
-                  return (
-                    <div key={len.toString()} className="space-y-1">
-                      <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                        <span>{len}文字</span>
-                        <span>{foundCount}</span>
-                      </div>
-                      <Progress value={Math.min(percentage, 100)} className="h-1" />
-                    </div>
-                  );
-                })}
-              </div>
-
-              <ScrollArea className="h-48 mt-6 rounded-md border border-border p-3 bg-background">
-                <div className="flex flex-wrap gap-1.5">
-                  {allTimeFoundWords.length === 0 ? (
-                    <span className="text-muted-foreground italic text-sm">まだ単語は見つかっていません</span>
-                  ) : (
-                    allTimeFoundWords.slice().reverse().map((word: string, i: number) => (
-                      <Badge key={`${i}-${word}`} variant="secondary" className="text-xs">
-                        {word}
-                      </Badge>
-                    ))
-                  )}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
         </div>
       </main>
     </div>
