@@ -450,15 +450,23 @@ export default function Home({ wordFinder }: HomeProps) {
                   </div>
                 </div>
               </div>
-              <ScrollArea className="h-48 mt-4 rounded-md border border-border p-3 bg-background">
-                <div className="flex flex-wrap gap-1.5">
+              <ScrollArea className="h-64 mt-4 rounded-md border border-border bg-background">
+                <div className="divide-y divide-border">
                   {allTimeFoundWords.length === 0 ? (
-                    <span className="text-muted-foreground italic text-sm">まだ単語は見つかっていません</span>
+                    <div className="p-8 text-center text-muted-foreground italic">
+                      まだ単語は見つかっていません
+                    </div>
                   ) : (
                     allTimeFoundWords.slice().reverse().map((word: string, i: number) => (
-                      <Badge key={`${i}-${word}`} variant="secondary" className="text-xs">
-                        {word}
-                      </Badge>
+                      <div key={`${i}-${word}`} className="px-4 py-3 flex items-center justify-between hover:bg-muted/50 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs text-muted-foreground font-mono w-8">#{allTimeFoundWords.length - i}</span>
+                          <span className="font-bold text-lg tracking-tight">{word}</span>
+                        </div>
+                        <Badge variant="secondary" className="font-mono text-[10px] uppercase opacity-70">
+                          Found
+                        </Badge>
+                      </div>
                     ))
                   )}
                 </div>
