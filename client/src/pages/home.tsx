@@ -280,8 +280,7 @@ export default function Home({
                   return (
                     <div key={len.toString()} className="space-y-1">
                       <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                        <span>{len}文字</span>
-                        <span>{foundCount} / {totalCount}</span>
+                        {monkey.allTimeFoundWords.filter((w: string) => isPlus ? w.length >= 7 : w.length === len).length} / {monkey.dictionary.filter((w: string) => isPlus ? w.length >= 7 : w.length === (len as number)).length}
                       </div>
                       <Progress value={percentage} className="h-1" />
                       <div className="text-[10px] text-right text-muted-foreground/70">
