@@ -45,7 +45,8 @@ export default function Home({
 }: HomeProps) {
 
   const handleStart = useCallback(() => {
-    if (!targetText.trim()) return;
+    const isPomodoro = timer.mode === "pomodoro";
+    if (!isPomodoro && !targetText.trim()) return;
     setHasStarted(true);
     monkey.start();
     timer.start();
@@ -93,6 +94,15 @@ export default function Home({
     }
     setTargetText(text);
   }, [hasStarted, handleReset, setTargetText]);
+
+  // Use pomodoro monkey automatically if in pomodoro mode
+  useEffect(() => {
+    if (timer.mode === "pomodoro") {
+      setMonkeyType("pomodoro");
+    } else {
+      setMonkeyType("normal");
+    }
+  }, [timer.mode, setMonkeyType]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -153,38 +163,9 @@ export default function Home({
             onChange={handleTextChange}
             onClear={handleClearText}
             disabled={monkey.isRunning}
+            placeholder={timer.mode === "pomodoro" ? "目標（任意）を入力して、猿と一緒に集中しましょう" : "目標テキストを入力してください"}
           />
 
-          <Card className="p-4" data-testid="monkey-type-selector">
-            <h3 className="text-sm font-medium text-muted-foreground mb-3">猿のタイプを選択</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {MONKEY_TYPES.map((mt) => {
-                const Icon = mt.icon;
-                const isSelected = monkeyType === mt.type;
-                return (
-                  <Button
-                    key={mt.type}
-                    variant={isSelected ? "default" : "outline"}
-                    className="h-auto flex flex-col items-center gap-2 py-4"
-                    onClick={() => {
-                      if (!monkey.isRunning) {
-                        setMonkeyType(mt.type);
-                        monkey.reset();
-                        timer.reset();
-                        setHasStarted(false);
-                      }
-                    }}
-                    disabled={monkey.isRunning}
-                    data-testid={`button-monkey-type-${mt.type}`}
-                  >
-                    <Icon className="w-6 h-6" />
-                    <span className="font-medium">{mt.name}</span>
-                    <span className="text-xs opacity-70">{mt.description}</span>
-                  </Button>
-                );
-              })}
-            </div>
-          </Card>
 
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-6">
@@ -194,7 +175,7 @@ export default function Home({
                 onStart={handleStart}
                 onPause={handlePause}
                 onReset={handleReset}
-                disabled={!targetText.trim()}
+                disabled={timer.mode !== "pomodoro" && !targetText.trim()}
               />
               {timer.mode === "pomodoro" && (
                 <div className="text-center">
