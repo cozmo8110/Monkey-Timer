@@ -17,7 +17,7 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
     onPomodoroWorkCompleteRef.current = onPomodoroWorkComplete;
   }, [onPomodoroWorkComplete]);
 
-  const POMODORO_WORK_TIME = 0.1 * 60 * 1000; // 25 minutes
+  const POMODORO_WORK_TIME = 0.1 * 10 * 1000; // 25 minutes
   const POMODORO_BREAK_TIME = 5 * 60 * 1000; // 5 minutes
 
   const start = useCallback(() => {
@@ -67,13 +67,6 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
               setCompletedCycles(c => c + 1);
               if (onPomodoroWorkCompleteRef.current) {
                 onPomodoroWorkCompleteRef.current();
-              }
-              
-              // Play completion sound
-              if (typeof window !== "undefined" && (window as any).MISSION_COMPLETE_SOUND) {
-                const audio = new Audio((window as any).MISSION_COMPLETE_SOUND);
-                audio.volume = 1.0;
-                audio.play().catch(err => console.error("Audio play failed:", err));
               }
             }
             

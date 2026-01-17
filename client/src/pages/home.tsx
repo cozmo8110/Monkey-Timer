@@ -34,6 +34,13 @@ export default function Home({
   const handleStart = useCallback(() => {
     const isPomodoro = timer.mode === "pomodoro";
     if (!isPomodoro && !targetText.trim()) return;
+    
+    // Resume audio context or play a silent sound to unlock audio on mobile
+    if (typeof window !== "undefined") {
+      const silentAudio = new Audio();
+      silentAudio.play().catch(() => {});
+    }
+
     setHasStarted(true);
     monkey.start();
     timer.start();
