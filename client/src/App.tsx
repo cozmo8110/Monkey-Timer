@@ -148,8 +148,8 @@ function App() {
     // Roulette ticket logic: 10% chance
     let tickets = 0;
     let isSpecial = false;
-    if (Math.random() < 0.9) {
-      if (Math.random() < 0.5) {
+    if (Math.random() < 0.1) {
+      if (Math.random() < 0.2) {
         isSpecial = true;
         tickets = 1;
       } else {
