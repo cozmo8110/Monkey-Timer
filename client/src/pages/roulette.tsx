@@ -76,7 +76,7 @@ export default function Roulette({
       const winnerIdx = Math.floor(pointerAngle / 72);
       const winner = BOX_OPTIONS[winnerIdx % BOX_OPTIONS.length];
       
-      useTicket(isSpecial, winner.type);
+      useTicket(isSpecial, winner.type, isBulk);
     }, 5000);
   };
 
