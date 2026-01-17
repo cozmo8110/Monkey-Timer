@@ -33,7 +33,15 @@ export const GIFT_BOX_WORD_COUNTS: Record<GiftBoxType, number> = {
   bronze: 1,
 };
 
-export const users = null;
+export const focusSessionSchema = z.object({
+  id: z.string(),
+  startTime: z.string(),
+  endTime: z.string(),
+  durationMinutes: z.number(),
+  status: z.enum(["completed", "interrupted"]),
+});
+
+export type FocusSession = z.infer<typeof focusSessionSchema>;
 export const insertUserSchema = z.object({
   username: z.string(),
   password: z.string(),
