@@ -71,6 +71,64 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/translate-words", async (req, res) => {
+    try {
+      const { words } = req.body;
+      if (!words || !Array.isArray(words) || words.length === 0) {
+        return res.status(400).json({ error: "words array is required" });
+      }
+
+      const batchSize = 50;
+      const batch = words.slice(0, batchSize);
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a translator. Translate English words to Japanese. Output valid JSON only: {"word": "日本語訳", ...}.
+Be concise - use 1-3 words for each translation. If a word has multiple meanings, choose the most common one.
+IMPORTANT: Output ONLY a valid JSON object, no markdown, no code blocks, no explanations.`
+          },
+          {
+            role: "user",
+            content: `Translate these English words to Japanese and return as JSON: ${JSON.stringify(batch)}`
+          }
+        ],
+        max_tokens: 2000,
+        temperature: 0.1,
+        response_format: { type: "json_object" },
+      });
+
+      const content = response.choices[0]?.message?.content?.trim() || "{}";
+      let translations: Record<string, string> = {};
+      try {
+        translations = JSON.parse(content);
+      } catch (e) {
+        console.error("Failed to parse translations:", e);
+        try {
+          const jsonMatch = content.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            translations = JSON.parse(jsonMatch[0]);
+          }
+        } catch (e2) {
+          console.error("Fallback parse also failed:", e2);
+        }
+      }
+      
+      batch.forEach(word => {
+        if (!translations[word]) {
+          translations[word] = "-";
+        }
+      });
+
+      res.json({ translations });
+    } catch (error) {
+      console.error("Translation error:", error);
+      res.status(500).json({ error: "Translation failed", translations: {} });
+    }
+  });
+
   app.post("/api/genius-predict", async (req, res) => {
     try {
       const { targetText, feedback, currentMatched } = req.body;
