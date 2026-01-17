@@ -224,30 +224,58 @@ export default function Home() {
             isCompleted={monkey.isCompleted}
           />
 
-          <Card className="p-6" data-testid="typing-log-card">
-            <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
-              <History className="w-4 h-4" />
-              タイピング履歴 (最近の100文字)
-            </h3>
-            <ScrollArea className="h-32 rounded-md border border-border p-4 bg-muted/20">
-              <div className="flex flex-wrap gap-1 font-mono text-sm" data-testid="typing-log-content">
-                {monkey.typingLog.length === 0 ? (
-                  <span className="text-muted-foreground italic">まだ履歴はありません</span>
-                ) : (
-                  monkey.typingLog.map((char, i) => (
-                    <motion.span
-                      key={`${i}-${char}`}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="inline-block min-w-[0.8rem] text-center"
-                    >
-                      {char === " " ? <span className="text-muted-foreground/50">[sp]</span> : char}
-                    </motion.span>
-                  ))
-                )}
-              </div>
-            </ScrollArea>
-          </Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="p-6" data-testid="typing-log-card">
+              <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+                <History className="w-4 h-4" />
+                タイピング履歴 (最近の100文字)
+              </h3>
+              <ScrollArea className="h-48 rounded-md border border-border p-4 bg-muted/20">
+                <div className="flex flex-wrap gap-1 font-mono text-sm" data-testid="typing-log-content">
+                  {monkey.typingLog.length === 0 ? (
+                    <span className="text-muted-foreground italic">まだ履歴はありません</span>
+                  ) : (
+                    monkey.typingLog.map((char, i) => (
+                      <motion.span
+                        key={`${i}-${char}`}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="inline-block min-w-[0.8rem] text-center"
+                      >
+                        {char === " " ? <span className="text-muted-foreground/50">[sp]</span> : char}
+                      </motion.span>
+                    ))
+                  )}
+                </div>
+              </ScrollArea>
+            </Card>
+
+            <Card className="p-6" data-testid="found-words-card">
+              <h3 className="text-sm font-medium text-muted-foreground mb-4 flex items-center gap-2">
+                <Sparkles className="w-4 h-4" />
+                猿が偶然生み出した単語
+              </h3>
+              <ScrollArea className="h-48 rounded-md border border-border p-4 bg-muted/20">
+                <div className="flex flex-wrap gap-2" data-testid="found-words-content">
+                  {monkey.foundWords.length === 0 ? (
+                    <span className="text-muted-foreground italic">まだ単語は見つかっていません</span>
+                  ) : (
+                    monkey.foundWords.map((word, i) => (
+                      <motion.div
+                        key={`${i}-${word}`}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                      >
+                        <Badge variant="outline" className="bg-background">
+                          {word}
+                        </Badge>
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+              </ScrollArea>
+            </Card>
+          </div>
 
           {targetText && (
             <div className="bg-muted/30 rounded-lg p-4 border border-border">

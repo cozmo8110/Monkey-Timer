@@ -14,6 +14,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   const [isCompleted, setIsCompleted] = useState(false);
   const [attemptsPerSecond, setAttemptsPerSecond] = useState(0);
   const [typingLog, setTypingLog] = useState<string[]>([]);
+  const [foundWords, setFoundWords] = useState<string[]>([]);
   const [geniusPrediction, setGeniusPrediction] = useState("");
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const attemptsInLastSecond = useRef(0);
@@ -93,6 +94,18 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
       }
 
       const match = checkMatch(newAttempt, targetText);
+
+      // Extract words from the attempt (English words, 3+ chars)
+      const words = newAttempt.match(/[a-zA-Z]{3,}/g);
+      if (words) {
+        setFoundWords(prev => {
+          const newWords = words.filter(w => !prev.includes(w.toLowerCase()));
+          if (newWords.length > 0) {
+            return [...prev, ...newWords.map(w => w.toLowerCase())].slice(-50);
+          }
+          return prev;
+        });
+      }
 
       if (match === newAttempt.length && match > 0) {
         // Still matching the prefix
@@ -197,6 +210,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     isCompleted,
     attemptsPerSecond,
     typingLog,
+    foundWords,
     start,
     pause,
     reset,
