@@ -7,9 +7,12 @@ import { Celebration } from "@/components/celebration";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Banana, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X } from "lucide-react";
+import { Settings, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X, Plus, Minus } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 
 import { type FocusSession, type DailyMission, type GiftBoxType } from "@shared/schema";
 import { CheckCircle2, Gift } from "lucide-react";
@@ -128,7 +131,95 @@ export default function Home({
         <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-1.5 rounded-full bg-primary/10 flex items-center gap-2">
-              <Banana className="w-5 h-5 text-primary" />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    className="p-1 rounded-full hover:bg-primary/20 transition-colors"
+                    title="設定"
+                    data-testid="button-settings"
+                  >
+                    <Settings className="w-5 h-5 text-primary" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-64 p-4" align="start">
+                  <div className="space-y-4">
+                    <h4 className="font-bold text-sm">設定</h4>
+                    
+                    {timer.mode === "normal" ? (
+                      <div className="space-y-3">
+                        <Label className="text-xs text-muted-foreground uppercase font-bold">猿の種類</Label>
+                        <RadioGroup
+                          value={monkeyType}
+                          onValueChange={(val) => setMonkeyType(val as MonkeyType)}
+                          disabled={monkey.isRunning}
+                          className="grid grid-cols-1 gap-2"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="normal" id="type-normal" />
+                            <Label htmlFor="type-normal" className="text-sm font-medium">普通（a-z, スペース）</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="baka" id="type-baka" />
+                            <Label htmlFor="type-baka" className="text-sm font-medium">バカ（フルキーボード）</Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label className="text-xs text-muted-foreground uppercase font-bold">集中時間</Label>
+                          <div className="flex items-center justify-between">
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8"
+                              onClick={() => timer.adjustTime("work", -60000)}
+                              disabled={monkey.isRunning || timer.workMinutes <= 1}
+                            >
+                              <Minus className="w-3 h-3" />
+                            </Button>
+                            <span className="font-mono font-bold">{timer.workMinutes}分</span>
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8"
+                              onClick={() => timer.adjustTime("work", 60000)}
+                              disabled={monkey.isRunning}
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs text-muted-foreground uppercase font-bold">休憩時間</Label>
+                          <div className="flex items-center justify-between">
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8"
+                              onClick={() => timer.adjustTime("break", -60000)}
+                              disabled={monkey.isRunning || timer.breakMinutes <= 1}
+                            >
+                              <Minus className="w-3 h-3" />
+                            </Button>
+                            <span className="font-mono font-bold">{timer.breakMinutes}分</span>
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8"
+                              onClick={() => timer.adjustTime("break", 60000)}
+                              disabled={monkey.isRunning}
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </PopoverContent>
+              </Popover>
+
               <div className="w-[1px] h-4 bg-primary/20 mx-1" />
               <button
                 onClick={() => setShowRouletteModal(true)}
@@ -194,7 +285,7 @@ export default function Home({
                         ? "text-primary border-primary/20 bg-primary/5" 
                         : "text-green-600 border-green-200 bg-green-50 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/30"
                     }`}>
-                      {timer.pomodoroState === "work" ? "集中フェーズ (25分)" : "休憩フェーズ (5分)"}
+                      {timer.pomodoroState === "work" ? `集中フェーズ (${timer.workMinutes}分)` : `休憩フェーズ (${timer.breakMinutes}分)`}
                     </Badge>
                   </div>
                 )}
@@ -265,7 +356,7 @@ export default function Home({
                     transition={{ duration: 0.2, repeat: Infinity }}
                   >
                     <span className="text-7xl select-none" role="img" aria-label="monkey">
-                      🐵
+                      {monkeyType === "baka" ? "🤡" : "🐵"}
                     </span>
                   </motion.div>
                 </div>
