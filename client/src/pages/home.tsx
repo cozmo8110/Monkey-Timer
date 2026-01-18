@@ -162,6 +162,10 @@ export default function Home({
                             <RadioGroupItem value="baka" id="type-baka" />
                             <Label htmlFor="type-baka" className="text-sm font-medium">バカ（フルキーボード）</Label>
                           </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="genius" id="type-genius" />
+                            <Label htmlFor="type-genius" className="text-sm font-medium">天才（AIが予測）</Label>
+                          </div>
                         </RadioGroup>
                       </div>
                     ) : (
@@ -356,7 +360,7 @@ export default function Home({
                     transition={{ duration: 0.2, repeat: Infinity }}
                   >
                     <span className="text-7xl select-none" role="img" aria-label="monkey">
-                      {monkeyType === "baka" ? "🤡" : "🐵"}
+                      {monkeyType === "baka" ? "🤡" : monkeyType === "genius" ? "🎓" : "🐵"}
                     </span>
                   </motion.div>
                 </div>

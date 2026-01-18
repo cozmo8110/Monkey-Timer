@@ -58,6 +58,10 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
   }, [reset]);
 
   useEffect(() => {
+    reset();
+  }, [workTime, breakTime, mode]);
+
+  useEffect(() => {
     if (isRunning) {
       intervalRef.current = setInterval(() => {
         const currentElapsed = accumulatedTimeRef.current + (Date.now() - startTimeRef.current);
