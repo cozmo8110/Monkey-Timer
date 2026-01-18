@@ -17,8 +17,8 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
     onPomodoroWorkCompleteRef.current = onPomodoroWorkComplete;
   }, [onPomodoroWorkComplete]);
 
-  const POMODORO_WORK_TIME = 25 * 60 * 1000; // 25 minutes
-  const POMODORO_BREAK_TIME = 5 * 60 * 1000; // 5 minutes
+  const [workTime, setWorkTime] = useState(25 * 60 * 1000);
+  const [breakTime, setBreakTime] = useState(5 * 60 * 1000);
 
   const start = useCallback(() => {
     if (!isRunning) {
@@ -42,6 +42,16 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
     setPomodoroState("work");
   }, []);
 
+  const adjustTime = useCallback((type: "work" | "break", amountMs: number) => {
+    if (isRunning) return;
+    if (type === "work") {
+      setWorkTime(prev => Math.max(1 * 60 * 1000, prev + amountMs));
+    } else {
+      setBreakTime(prev => Math.max(1 * 60 * 1000, prev + amountMs));
+    }
+    reset();
+  }, [isRunning, reset]);
+
   const toggleMode = useCallback(() => {
     setMode(prev => prev === "normal" ? "pomodoro" : "normal");
     reset();
@@ -53,7 +63,7 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
         const currentElapsed = accumulatedTimeRef.current + (Date.now() - startTimeRef.current);
         
         if (mode === "pomodoro") {
-          const targetTime = pomodoroState === "work" ? POMODORO_WORK_TIME : POMODORO_BREAK_TIME;
+          const targetTime = pomodoroState === "work" ? workTime : breakTime;
           if (currentElapsed >= targetTime) {
             // Switch state
             const nextState = pomodoroState === "work" ? "break" : "work";
@@ -108,7 +118,7 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
 
   const formatTime = useCallback((ms: number, timerMode: TimerMode, pState: "work" | "break") => {
     if (timerMode === "pomodoro") {
-      const targetTime = pState === "work" ? POMODORO_WORK_TIME : POMODORO_BREAK_TIME;
+      const targetTime = pState === "work" ? workTime : breakTime;
       const remaining = Math.max(0, targetTime - ms);
       const totalSeconds = Math.floor(remaining / 1000);
       const minutes = Math.floor(totalSeconds / 60);
@@ -131,9 +141,12 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
     mode,
     pomodoroState,
     completedCycles,
+    workMinutes: Math.floor(workTime / 60000),
+    breakMinutes: Math.floor(breakTime / 60000),
     start,
     pause,
     reset,
     toggleMode,
+    adjustTime,
   };
 }
