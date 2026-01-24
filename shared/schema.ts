@@ -1,4 +1,5 @@
 import { z } from "zod";
+export * from "./models/auth";
 
 export const typingSessionSchema = z.object({
   id: z.string(),
