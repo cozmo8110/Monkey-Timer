@@ -2,7 +2,18 @@ import { useState, useCallback, useRef, useEffect } from "react";
 
 export type TimerMode = "normal" | "pomodoro";
 
-export function useTimer(onPomodoroWorkComplete?: () => void) {
+type TimerCallbacks = {
+  onPomodoroWorkComplete?: () => void;
+  onWorkCycleEnd?: () => void;
+  onBreakEnd?: () => void;
+};
+
+export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
+  const normalizedCallbacks = typeof callbacks === 'function' 
+    ? { onPomodoroWorkComplete: callbacks }
+    : callbacks || {};
+    
+  const { onPomodoroWorkComplete, onWorkCycleEnd, onBreakEnd } = normalizedCallbacks;
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState<TimerMode>("normal");
@@ -12,10 +23,14 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
   const startTimeRef = useRef<number>(0);
   const accumulatedTimeRef = useRef<number>(0);
   const onPomodoroWorkCompleteRef = useRef(onPomodoroWorkComplete);
+  const onWorkCycleEndRef = useRef(onWorkCycleEnd);
+  const onBreakEndRef = useRef(onBreakEnd);
 
   useEffect(() => {
     onPomodoroWorkCompleteRef.current = onPomodoroWorkComplete;
-  }, [onPomodoroWorkComplete]);
+    onWorkCycleEndRef.current = onWorkCycleEnd;
+    onBreakEndRef.current = onBreakEnd;
+  }, [onPomodoroWorkComplete, onWorkCycleEnd, onBreakEnd]);
 
   const [workTime, setWorkTime] = useState(25 * 60 * 1000);
   const [breakTime, setBreakTime] = useState(5 * 60 * 1000);
@@ -81,6 +96,13 @@ export function useTimer(onPomodoroWorkComplete?: () => void) {
               setCompletedCycles(c => c + 1);
               if (onPomodoroWorkCompleteRef.current) {
                 onPomodoroWorkCompleteRef.current();
+              }
+              if (onWorkCycleEndRef.current) {
+                onWorkCycleEndRef.current();
+              }
+            } else {
+              if (onBreakEndRef.current) {
+                onBreakEndRef.current();
               }
             }
             

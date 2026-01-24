@@ -12,10 +12,14 @@ import History from "@/pages/history";
 import Wordbook from "@/pages/wordbook";
 import Roulette from "@/pages/roulette";
 import SettingsPage from "@/pages/settings";
+import StatsPage from "@/pages/stats";
+import AchievementsPage from "@/pages/achievements";
 import NotFound from "@/pages/not-found";
 import { useMonkeyTyping, type MonkeyType } from "@/hooks/use-monkey-typing";
 import { useMiningGame } from "@/hooks/use-mining-game";
 import { useTimer } from "@/hooks/use-timer";
+import { useSound } from "@/hooks/use-sound";
+import { useNotifications } from "@/hooks/use-notifications";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -65,6 +69,8 @@ function Router({
       </Route>
       <Route path="/history" component={History} />
       <Route path="/encyclopedia" component={Wordbook} />
+      <Route path="/stats" component={StatsPage} />
+      <Route path="/achievements" component={AchievementsPage} />
       <Route path="/roulette">
         <Roulette 
           tickets={rouletteTickets} 
@@ -328,6 +334,19 @@ function App() {
     });
   }, [generateGiftBox]);
 
+  const { playTimerComplete, playBreakComplete, vibrate } = useSound();
+  const { showTimerComplete, showBreakComplete } = useNotifications();
+
+  const handleWorkCycleEnd = useCallback(() => {
+    playTimerComplete();
+    showTimerComplete();
+  }, [playTimerComplete, showTimerComplete]);
+
+  const handleBreakEnd = useCallback(() => {
+    playBreakComplete();
+    showBreakComplete();
+  }, [playBreakComplete, showBreakComplete]);
+
   const handleFocusComplete = useCallback(() => {
     generateGiftBox();
     updateMissionProgress("pomodoro_count", 1);
@@ -383,7 +402,11 @@ function App() {
   }, []);
 
   const monkey = useMonkeyTyping(targetText, monkeyType);
-  const timer = useTimer(handleFocusComplete);
+  const timer = useTimer({
+    onPomodoroWorkComplete: handleFocusComplete,
+    onWorkCycleEnd: handleWorkCycleEnd,
+    onBreakEnd: handleBreakEnd,
+  });
   const mining = useMiningGame(handleMiningTicketFound);
 
   // Track typing progress

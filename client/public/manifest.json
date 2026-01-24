@@ -1,0 +1,27 @@
+{
+  "name": "猿のタイピング集中タイマー",
+  "short_name": "猿タイマー",
+  "description": "無限の猿定理に基づいた楽しい集中タイマー。ポモドーロテクニックで生産性を高めましょう。",
+  "theme_color": "#f97316",
+  "background_color": "#0a0a0a",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "ja"
+}
