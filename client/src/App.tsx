@@ -124,19 +124,31 @@ function App() {
       return;
     }
     
-    // Random box type with weighted probability (bronze most common, diamond rarest)
+    // Calculate dynamic probabilities based on work duration
+    // Standard is 25 min. Max probability at 60 min.
+    const workMinutes = timer.workMinutes || 25;
+    const factor = Math.min(1, workMinutes / 60);
+    
+    // Legendary: 1% base, up to 10%
+    const legendaryProb = 0.01 + (0.09 * factor);
+    // Diamond: 5% base, up to 20%
+    const diamondProb = 0.05 + (0.15 * factor);
+    // Gold: 15% base, up to 40%
+    const goldProb = 0.15 + (0.25 * factor);
+    
     const rand = Math.random();
     let boxType: GiftBoxType;
-    if (rand < 0.01) {
-      boxType = "legendary"; // 1%
-    } else if (rand < 0.06) {
-      boxType = "diamond"; // 5%
-    } else if (rand < 0.21) {
-      boxType = "gold"; // 15%
-    } else if (rand < 0.51) {
-      boxType = "silver"; // 30%
+    
+    if (rand < legendaryProb) {
+      boxType = "legendary";
+    } else if (rand < legendaryProb + diamondProb) {
+      boxType = "diamond";
+    } else if (rand < legendaryProb + diamondProb + goldProb) {
+      boxType = "gold";
+    } else if (rand < 0.8) { // silver probability remains relatively high
+      boxType = "silver";
     } else {
-      boxType = "bronze"; // 49%
+      boxType = "bronze";
     }
 
     const wordCount = GIFT_BOX_WORD_COUNTS[boxType];
