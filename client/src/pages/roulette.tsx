@@ -36,27 +36,12 @@ export default function Roulette({
     setIsSpinning(true);
     setActiveTicketType(isSpecial ? "special" : "normal");
     
-    // Spin logic:
-    // Each segment is 72 degrees.
-    // Index: 0: legendary, 1: diamond, 2: gold, 3: silver, 4: bronze
-    // The pointer is at the TOP (0 degrees).
-    // The wheel rotates CLOCKWISE.
-    // If we rotate by R degrees, the segment at the top will be the one that was at -R mod 360.
-    // Wait, let's keep it simple:
-    // A segment i covers [i*72, (i+1)*72] degrees on the INITIAL wheel.
-    // After rotation R, the segment at the top is the one where (i*72 + R) % 360 covers the top point (which is usually considered 0 or 360).
-    // Let's pick a target item index 'targetIdx'.
-    // We want the mid of this segment to be at the top.
-    // The mid of segment targetIdx is targetIdx * 72 + 36.
-    // To bring this to the top (0 deg), we need to rotate by - (targetIdx * 72 + 36).
-    // To make it positive: 360 - (targetIdx * 72 + 36).
+    // Play sound effect with user interaction
+    const spinAudio = new Audio("https://actions.google.com/sounds/v1/science_fiction/high_tech_scanner_waiting.ogg");
+    spinAudio.loop = true;
+    spinAudio.play().catch(e => console.error("Roulette sound play failed:", e));
     
     const targetIdx = Math.floor(Math.random() * BOX_OPTIONS.length);
-    
-    // Play sound effect
-    const audio = new Audio("https://actions.google.com/sounds/v1/science_fiction/high_tech_scanner_waiting.ogg");
-    audio.loop = true;
-    audio.play().catch(e => console.warn("Roulette sound failed", e));
     
     const spins = 5 + Math.floor(Math.random() * 3);
     const segmentCenter = targetIdx * 72 + 36;
@@ -70,7 +55,7 @@ export default function Roulette({
     setRotation(newRotation);
 
     setTimeout(() => {
-      audio.pause();
+      spinAudio.pause();
       const finishAudio = new Audio("https://actions.google.com/sounds/v1/cartoon/clown_horn.ogg");
       finishAudio.play().catch(e => console.warn("Finish sound failed", e));
       
