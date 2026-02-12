@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Settings, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X, Plus, Minus } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -179,56 +180,38 @@ export default function Home({
                         </RadioGroup>
                       </div>
                     ) : (
-                      <div className="space-y-4">
-                        <div className="space-y-2">
-                          <Label className="text-xs text-muted-foreground uppercase font-bold">集中時間</Label>
-                          <div className="flex items-center justify-between">
-                            <Button
-                              size="icon"
-                              variant="outline"
-                              className="h-8 w-8"
-                              onClick={() => timer.adjustTime("work", -60000)}
-                              disabled={monkey.isRunning || timer.workMinutes <= 1}
-                            >
-                              <Minus className="w-3 h-3" />
-                            </Button>
-                            <span className="font-mono font-bold">{timer.workMinutes}分</span>
-                            <Button
-                              size="icon"
-                              variant="outline"
-                              className="h-8 w-8"
-                              onClick={() => timer.adjustTime("work", 60000)}
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <div className="flex justify-between items-center">
+                              <Label className="text-xs text-muted-foreground uppercase font-bold">集中時間</Label>
+                              <span className="font-mono font-bold text-primary">{timer.workMinutes}分</span>
+                            </div>
+                            <Slider
+                              value={[timer.workMinutes]}
+                              min={1}
+                              max={60}
+                              step={1}
+                              onValueChange={(val) => timer.adjustTime("work", (val[0] - timer.workMinutes) * 60000)}
                               disabled={monkey.isRunning}
-                            >
-                              <Plus className="w-3 h-3" />
-                            </Button>
+                              className="py-2"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex justify-between items-center">
+                              <Label className="text-xs text-muted-foreground uppercase font-bold">休憩時間</Label>
+                              <span className="font-mono font-bold text-green-600">{timer.breakMinutes}分</span>
+                            </div>
+                            <Slider
+                              value={[timer.breakMinutes]}
+                              min={1}
+                              max={30}
+                              step={1}
+                              onValueChange={(val) => timer.adjustTime("break", (val[0] - timer.breakMinutes) * 60000)}
+                              disabled={monkey.isRunning}
+                              className="py-2"
+                            />
                           </div>
                         </div>
-                        <div className="space-y-2">
-                          <Label className="text-xs text-muted-foreground uppercase font-bold">休憩時間</Label>
-                          <div className="flex items-center justify-between">
-                            <Button
-                              size="icon"
-                              variant="outline"
-                              className="h-8 w-8"
-                              onClick={() => timer.adjustTime("break", -60000)}
-                              disabled={monkey.isRunning || timer.breakMinutes <= 1}
-                            >
-                              <Minus className="w-3 h-3" />
-                            </Button>
-                            <span className="font-mono font-bold">{timer.breakMinutes}分</span>
-                            <Button
-                              size="icon"
-                              variant="outline"
-                              className="h-8 w-8"
-                              onClick={() => timer.adjustTime("break", 60000)}
-                              disabled={monkey.isRunning}
-                            >
-                              <Plus className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
                     )}
                   </div>
                 </PopoverContent>
