@@ -101,10 +101,10 @@ function App() {
 
   // Roulette tickets
   const [rouletteTickets, setRouletteTickets] = useState(() => {
-    return parseInt(localStorage.getItem("monkey_roulette_tickets") || "0");
+    try { return parseInt(localStorage.getItem("monkey_roulette_tickets") || "0"); } catch { return 0; }
   });
   const [specialTickets, setSpecialTickets] = useState(() => {
-    return parseInt(localStorage.getItem("monkey_special_tickets") || "0");
+    try { return parseInt(localStorage.getItem("monkey_special_tickets") || "0"); } catch { return 0; }
   });
 
   // Load 7+ letter words from dictionary
