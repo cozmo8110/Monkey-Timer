@@ -1,7 +1,9 @@
+import { BookOpen, Search, Hash, Loader2, Lock, ChevronLeft, ChevronRight, HelpCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { BookOpen, Search, Hash, Loader2, Lock, ChevronLeft, ChevronRight } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useState, useMemo, useEffect, useCallback } from "react";
@@ -176,9 +178,26 @@ export default function Wordbook() {
             <BookOpen className="w-6 h-6 text-primary" />
             単語帳
           </h1>
-          <Badge variant="outline" className="font-mono text-sm" data-testid="wordbook-total-stats">
-            {totalFound.toLocaleString()} / {totalWords.toLocaleString()}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="font-mono text-sm" data-testid="wordbook-total-stats">
+              {totalFound.toLocaleString()} / {totalWords.toLocaleString()}
+            </Badge>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <HelpCircle className="w-5 h-5 text-muted-foreground" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-4">
+                <h4 className="font-bold text-sm border-b pb-1 mb-2">📖 単語帳の使い方</h4>
+                <div className="text-xs space-y-2 text-muted-foreground">
+                  <p>猿が打ち出した全ての英単語がここに記録されます。</p>
+                  <p><span className="font-bold text-foreground">ロック解除:</span> 猿が実際にその単語を打ち出すと、和訳が表示されるようになります。</p>
+                  <p><span className="font-bold text-foreground">検索:</span> 特定の単語や和訳で絞り込むことができます。</p>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
         <Progress value={overallPercentage} className="h-2" data-testid="wordbook-progress" />
         <div className="text-xs text-muted-foreground text-right" data-testid="wordbook-percentage">

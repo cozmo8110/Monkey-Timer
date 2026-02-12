@@ -1,7 +1,9 @@
+import { Clock, Calendar, History as HistoryIcon, TrendingUp, CheckCircle2, HelpCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Calendar, History as HistoryIcon, TrendingUp, CheckCircle2 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import { useState, useEffect, useMemo } from "react";
 import { format, parseISO, differenceInDays, startOfDay } from "date-fns";
 import { ja } from "date-fns/locale";
@@ -37,12 +39,28 @@ export default function FocusHistory() {
 
   return (
     <div className="p-4 h-screen flex flex-col gap-4 overflow-hidden" data-testid="history-page">
-      <div className="flex flex-col gap-1 shrink-0">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <HistoryIcon className="w-6 h-6 text-primary" />
-          集中タイム記録
-        </h1>
-        <p className="text-sm text-muted-foreground">過去のポモドーロセッションの履歴です</p>
+      <div className="flex items-center justify-between shrink-0">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-bold flex items-center gap-2">
+            <HistoryIcon className="w-6 h-6 text-primary" />
+            集中タイム記録
+          </h1>
+          <p className="text-sm text-muted-foreground">過去のポモドーロセッションの履歴です</p>
+        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <HelpCircle className="w-5 h-5 text-muted-foreground" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-4">
+            <h4 className="font-bold text-sm border-b pb-1 mb-2">📜 記録について</h4>
+            <div className="text-xs space-y-2 text-muted-foreground">
+              <p>完了したポモドーロセッションの履歴を確認できます。</p>
+              <p><span className="font-bold text-foreground">統計:</span> 合計集中時間や日々の平均セッション数などが表示されます。</p>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 shrink-0">

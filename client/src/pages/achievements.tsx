@@ -1,20 +1,10 @@
+import { Trophy, Star, Flame, Clock, Zap, Target, Crown, Sparkles, Lock, Medal, Award, HelpCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Trophy, 
-  Star, 
-  Flame, 
-  Clock, 
-  Zap, 
-  Target, 
-  Crown, 
-  Sparkles,
-  Lock,
-  Medal,
-  Award
-} from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import { useState, useEffect, useMemo } from "react";
 import { 
   parseISO, 
@@ -186,14 +176,30 @@ export default function AchievementsPage() {
 
   return (
     <div className="p-4 h-screen flex flex-col gap-4 overflow-hidden" data-testid="achievements-page">
-      <div className="flex flex-col gap-1 shrink-0">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-primary" />
-          実績
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {unlockedCount}/{totalCount} 解除済み
-        </p>
+      <div className="flex items-center justify-between mb-1 shrink-0">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-bold flex items-center gap-2">
+            <Trophy className="w-6 h-6 text-primary" />
+            実績
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {unlockedCount}/{totalCount} 解除済み
+          </p>
+        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <HelpCircle className="w-5 h-5 text-muted-foreground" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-4">
+            <h4 className="font-bold text-sm border-b pb-1 mb-2">🏆 実績について</h4>
+            <div className="text-xs space-y-2 text-muted-foreground">
+              <p>アプリでの活動に応じて様々な称号を獲得できます。</p>
+              <p><span className="font-bold text-foreground">レベル:</span> 集中した時間（XP）に応じてレベルが上がります。</p>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <Card className="shrink-0">
