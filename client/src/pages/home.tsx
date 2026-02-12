@@ -232,7 +232,7 @@ export default function Home({
                             </Button>
                             <div className="flex-1 flex flex-col gap-1">
                               <Slider
-                                value={[timer.workMinutes]}
+                                value={[timer.breakMinutes]}
                                 min={1}
                                 max={30}
                                 step={1}
@@ -385,8 +385,8 @@ export default function Home({
                         {monkey.attemptsPerSecond.toLocaleString()} k/s
                       </div>
                     )}
-                    <div className={`text-[9px] font-bold uppercase tracking-wider ${monkey.isRunning ? 'text-primary' : 'text-muted-foreground'}`}>
-                      {monkey.isRunning ? "Typing" : "Idle"}
+                    <div className={`text-[9px] font-bold uppercase tracking-wider ${monkey.isRunning && !monkey.isCompleted ? 'text-primary' : 'text-muted-foreground'}`}>
+                      {monkey.isRunning && !monkey.isCompleted ? "Typing" : "Idle"}
                     </div>
                   </div>
                 </div>
