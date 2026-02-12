@@ -52,10 +52,11 @@ export default function Roulette({
     // To make it positive: 360 - (targetIdx * 72 + 36).
     
     const targetIdx = Math.floor(Math.random() * BOX_OPTIONS.length);
-    // The pointer is at the top (0 degrees). 
-    // We want the wheel to STOP such that targetIdx is at the top.
-    // Index i covers [i*72, (i+1)*72] degrees on the wheel.
-    // After rotation R, the angle at the pointer is (360 - (R % 360)) % 360.
+    
+    // Play sound effect
+    const audio = new Audio("https://actions.google.com/sounds/v1/science_fiction/high_tech_scanner_waiting.ogg");
+    audio.loop = true;
+    audio.play().catch(e => console.warn("Roulette sound failed", e));
     
     const spins = 5 + Math.floor(Math.random() * 3);
     const segmentCenter = targetIdx * 72 + 36;
@@ -69,6 +70,10 @@ export default function Roulette({
     setRotation(newRotation);
 
     setTimeout(() => {
+      audio.pause();
+      const finishAudio = new Audio("https://actions.google.com/sounds/v1/cartoon/clown_horn.ogg");
+      finishAudio.play().catch(e => console.warn("Finish sound failed", e));
+      
       setIsSpinning(false);
       // Determine winner from the FINAL rotation to ensure consistency with visual
       const finalRotation = newRotation;

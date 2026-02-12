@@ -180,38 +180,82 @@ export default function Home({
                         </RadioGroup>
                       </div>
                     ) : (
-                        <div className="space-y-4">
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <Label className="text-xs text-muted-foreground uppercase font-bold">集中時間</Label>
-                              <span className="font-mono font-bold text-primary">{timer.workMinutes}分</span>
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label className="text-xs text-muted-foreground uppercase font-bold">集中時間</Label>
+                          <div className="flex items-center justify-between gap-4">
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8 shrink-0"
+                              onClick={() => timer.adjustTime("work", -60000)}
+                              disabled={monkey.isRunning || timer.workMinutes <= 1}
+                            >
+                              <Minus className="w-3 h-3" />
+                            </Button>
+                            <div className="flex-1 flex flex-col gap-1">
+                              <Slider
+                                value={[timer.workMinutes]}
+                                min={1}
+                                max={60}
+                                step={1}
+                                onValueChange={(val) => timer.adjustTime("work", (val[0] - timer.workMinutes) * 60000)}
+                                disabled={monkey.isRunning}
+                                className="py-2"
+                              />
+                              <div className="text-center">
+                                <span className="font-mono font-bold text-xs text-primary">{timer.workMinutes}分</span>
+                              </div>
                             </div>
-                            <Slider
-                              value={[timer.workMinutes]}
-                              min={1}
-                              max={60}
-                              step={1}
-                              onValueChange={(val) => timer.adjustTime("work", (val[0] - timer.workMinutes) * 60000)}
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8 shrink-0"
+                              onClick={() => timer.adjustTime("work", 60000)}
                               disabled={monkey.isRunning}
-                              className="py-2"
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <Label className="text-xs text-muted-foreground uppercase font-bold">休憩時間</Label>
-                              <span className="font-mono font-bold text-green-600">{timer.breakMinutes}分</span>
-                            </div>
-                            <Slider
-                              value={[timer.breakMinutes]}
-                              min={1}
-                              max={30}
-                              step={1}
-                              onValueChange={(val) => timer.adjustTime("break", (val[0] - timer.breakMinutes) * 60000)}
-                              disabled={monkey.isRunning}
-                              className="py-2"
-                            />
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
                           </div>
                         </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs text-muted-foreground uppercase font-bold">休憩時間</Label>
+                          <div className="flex items-center justify-between gap-4">
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8 shrink-0"
+                              onClick={() => timer.adjustTime("break", -60000)}
+                              disabled={monkey.isRunning || timer.breakMinutes <= 1}
+                            >
+                              <Minus className="w-3 h-3" />
+                            </Button>
+                            <div className="flex-1 flex flex-col gap-1">
+                              <Slider
+                                value={[timer.workMinutes]}
+                                min={1}
+                                max={30}
+                                step={1}
+                                onValueChange={(val) => timer.adjustTime("break", (val[0] - timer.breakMinutes) * 60000)}
+                                disabled={monkey.isRunning}
+                                className="py-2"
+                              />
+                              <div className="text-center">
+                                <span className="font-mono font-bold text-xs text-green-600">{timer.breakMinutes}分</span>
+                              </div>
+                            </div>
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8 shrink-0"
+                              onClick={() => timer.adjustTime("break", 60000)}
+                              disabled={monkey.isRunning}
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </PopoverContent>
