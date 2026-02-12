@@ -32,40 +32,33 @@ export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
     onBreakEndRef.current = onBreakEnd;
   }, [onPomodoroWorkComplete, onWorkCycleEnd, onBreakEnd]);
 
-  const [workTime, setWorkTime] = useState(25 * 60 * 1000);
-  const [breakTime, setBreakTime] = useState(5 * 60 * 1000);
+  const [workMinutes, setWorkMinutes] = useState(() => {
+    const saved = localStorage.getItem("monkey_pomodoro_work");
+    return saved ? parseInt(saved) : 25;
+  });
+  const [breakMinutes, setBreakMinutes] = useState(() => {
+    const saved = localStorage.getItem("monkey_pomodoro_break");
+    return saved ? parseInt(saved) : 5;
+  });
 
-  const start = useCallback(() => {
-    if (!isRunning) {
-      startTimeRef.current = Date.now();
-      setIsRunning(true);
-    }
-  }, [isRunning]);
-
-  const pause = useCallback(() => {
-    if (isRunning) {
-      accumulatedTimeRef.current += Date.now() - startTimeRef.current;
-      setIsRunning(false);
-    }
-  }, [isRunning]);
-
-  const reset = useCallback(() => {
-    setIsRunning(false);
-    setElapsedTime(0);
-    accumulatedTimeRef.current = 0;
-    startTimeRef.current = 0;
-    setPomodoroState("work");
-  }, []);
+  const [workTime, setWorkTime] = useState(workMinutes * 60 * 1000);
+  const [breakTime, setBreakTime] = useState(breakMinutes * 60 * 1000);
 
   const adjustTime = useCallback((type: "work" | "break", amountMs: number) => {
     if (isRunning) return;
     if (type === "work") {
-      setWorkTime(prev => Math.max(1 * 60 * 1000, prev + amountMs));
+      const nextMinutes = Math.max(1, Math.floor((workTime + amountMs) / 60000));
+      setWorkMinutes(nextMinutes);
+      setWorkTime(nextMinutes * 60 * 1000);
+      localStorage.setItem("monkey_pomodoro_work", nextMinutes.toString());
     } else {
-      setBreakTime(prev => Math.max(1 * 60 * 1000, prev + amountMs));
+      const nextMinutes = Math.max(1, Math.floor((breakTime + amountMs) / 60000));
+      setBreakMinutes(nextMinutes);
+      setBreakTime(nextMinutes * 60 * 1000);
+      localStorage.setItem("monkey_pomodoro_break", nextMinutes.toString());
     }
     reset();
-  }, [isRunning, reset]);
+  }, [isRunning, reset, workTime, breakTime]);
 
   const toggleMode = useCallback(() => {
     setMode(prev => prev === "normal" ? "pomodoro" : "normal");
@@ -167,8 +160,8 @@ export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
     mode,
     pomodoroState,
     completedCycles,
-    workMinutes: Math.floor(workTime / 60000),
-    breakMinutes: Math.floor(breakTime / 60000),
+    workMinutes,
+    breakMinutes,
     start,
     pause,
     reset,
