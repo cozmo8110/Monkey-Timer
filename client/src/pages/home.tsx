@@ -99,6 +99,16 @@ export default function Home({
     timer.pause();
   }, [monkey, timer]);
 
+  useEffect(() => {
+    if (timer.mode === "pomodoro") {
+      if (timer.pomodoroState === "break") {
+        monkey.pause();
+      } else if (timer.isRunning && !monkey.isRunning) {
+        monkey.start();
+      }
+    }
+  }, [timer.pomodoroState, timer.isRunning, timer.mode, monkey]);
+
   const handleReset = useCallback(() => {
     setHasStarted(false);
     monkey.reset();
