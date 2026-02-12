@@ -52,6 +52,11 @@ export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
     setPomodoroState("work");
   }, []);
 
+  useEffect(() => {
+    setWorkTime(workMinutes * 60 * 1000);
+    setBreakTime(breakMinutes * 60 * 1000);
+  }, [workMinutes, breakMinutes]);
+
   const toggleMode = useCallback(() => {
     setMode(prev => prev === "normal" ? "pomodoro" : "normal");
     reset();
@@ -107,10 +112,25 @@ export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
           if (currentElapsed >= targetTime) {
             // Switch state
             const nextState = pomodoroState === "work" ? "break" : "work";
-            setPomodoroState(nextState);
+            
+            // Notification before reset state
+            if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+              try {
+                const title = nextState === "work" ? "休憩終了！" : "作業終了！ギフトボックス獲得！";
+                const options = {
+                  body: nextState === "work" ? "作業を再開しましょう。" : "5分間の休憩です。ギフトボックスを確認してください！",
+                  icon: "/favicon.png"
+                };
+                new Notification(title, options);
+              } catch (err) {
+                console.error("Failed to show notification:", err);
+              }
+            }
+
             accumulatedTimeRef.current = 0;
             startTimeRef.current = Date.now();
             setElapsedTime(0);
+            setPomodoroState(nextState);
             
             // Work cycle completed - trigger gift box
             if (pomodoroState === "work") {
@@ -124,25 +144,6 @@ export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
             } else {
               if (onBreakEndRef.current) {
                 onBreakEndRef.current();
-              }
-            }
-            
-            // Notification with safety check
-            if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
-              try {
-                const title = nextState === "work" ? "休憩終了！" : "作業終了！ギフトボックス獲得！";
-                const options = {
-                  body: nextState === "work" ? "作業を再開しましょう。" : "5分間の休憩です。ギフトボックスを確認してください！",
-                  icon: "/favicon.png"
-                };
-                
-                if ('ServiceWorkerRegistration' in window && 'showNotification' in ServiceWorkerRegistration.prototype) {
-                  // Service worker check for some mobile browsers
-                } else {
-                  new Notification(title, options);
-                }
-              } catch (err) {
-                console.error("Failed to show notification:", err);
               }
             }
             return;
