@@ -40,7 +40,7 @@ export function useNotifications() {
     if (!isSupported) return false;
     
     try {
-      const result = await Notification.requestPermission();
+      const result = await (Notification as any).requestPermission();
       setPermission(result);
       return result === "granted";
     } catch (e) {
