@@ -7,7 +7,7 @@ import { Celebration } from "@/components/celebration";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Settings, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X, Plus, Minus } from "lucide-react";
+import { Settings, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X, Plus, Minus, HelpCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
@@ -302,6 +302,24 @@ export default function Home({
               ポモドーロ
             </button>
           </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                <HelpCircle className="w-5 h-5 text-muted-foreground" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 p-4">
+              <div className="space-y-3">
+                <h4 className="font-bold text-sm border-b pb-1">🐒 遊び方</h4>
+                <div className="space-y-2 text-xs leading-relaxed">
+                  <p><span className="font-bold text-primary">目標:</span> 猿がランダムにキーを叩き、あなたが入力した「目標テキスト」を完成させるのを見守ります。</p>
+                  <p><span className="font-bold text-primary">通常モード:</span> 自由なテキストを入力して、猿のタイピング速度や一致率を楽しめます。</p>
+                  <p><span className="font-bold text-primary">ポモドーロモード:</span> 集中時間中に猿がひたすらタイピングし、完了するとご褒美のギフトボックスがもらえます。</p>
+                  <p><span className="font-bold text-primary">図鑑:</span> 猿がたまたま打ち出した英単語は図鑑に登録されます。全コンプリートを目指しましょう！</p>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
           <ThemeToggle />
         </div>
       </header>
@@ -345,86 +363,67 @@ export default function Home({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4 shrink-0">
-              <Card className="p-3">
-                <h3 className="text-[10px] font-bold text-muted-foreground mb-1 flex items-center gap-2 uppercase tracking-wider">
-                  <History className="w-3 h-3" />
-                  ログ
-                </h3>
-                <ScrollArea className="h-20 rounded border border-border p-2 bg-muted/20">
-                  <div className="flex flex-wrap gap-0.5 font-mono text-[10px]">
-                    {monkey.typingLog.length === 0 ? (
-                      <span className="text-muted-foreground italic">待機中</span>
-                    ) : (
-                      monkey.typingLog.map((char: string, i: number) => (
-                        <motion.span key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                          {char === " " ? "_" : char}
-                        </motion.span>
-                      ))
-                    )}
-                  </div>
-                </ScrollArea>
-              </Card>
-
-              <Card className="p-3">
-                <h3 className="text-[10px] font-bold text-muted-foreground mb-1 flex items-center gap-2 uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" />
-                  単語
-                </h3>
-                <ScrollArea className="h-20 rounded border border-border p-2 bg-muted/20">
-                  <div className="flex flex-wrap gap-1">
-                    {monkey.foundWords.length === 0 ? (
-                      <span className="text-muted-foreground italic text-[10px]">なし</span>
-                    ) : (
-                      monkey.foundWords.map((word: string, i: number) => (
-                        <Badge key={i} variant="outline" className="text-[9px] h-4 px-1 leading-none">
-                          {word}
-                        </Badge>
-                      ))
-                    )}
-                  </div>
-                </ScrollArea>
-              </Card>
-            </div>
           </div>
 
           <aside className="space-y-4 shrink-0 lg:overflow-y-auto pr-1">
-            <Card className="p-4 bg-card">
-              <div className="flex flex-col items-center justify-center space-y-2">
-                <div className="relative w-24 h-24 flex items-center justify-center">
-                  <motion.div
-                    animate={monkey.isRunning ? { y: [0, -3, 0] } : {}}
-                    transition={{ duration: 0.2, repeat: Infinity }}
-                  >
-                    <span className="text-7xl select-none" role="img" aria-label="monkey">
-                      {monkeyType === "baka" ? "🤡" : monkeyType === "genius" ? "🎓" : "🐵"}
-                    </span>
-                  </motion.div>
-                </div>
-                <div className="text-center">
-                  <div className={`text-xs font-bold ${monkey.isRunning ? 'text-primary' : 'text-muted-foreground'}`}>
-                    {monkey.isRunning ? "タイピング中" : "待機中"}
+            <Card className="p-4 bg-card relative overflow-hidden">
+              <div className="flex gap-4">
+                <div className="flex flex-col items-center justify-center gap-2 w-24 shrink-0">
+                  <div className="relative w-20 h-20 flex items-center justify-center">
+                    <motion.div
+                      animate={monkey.isRunning ? { y: [0, -3, 0] } : {}}
+                      transition={{ duration: 0.2, repeat: Infinity }}
+                    >
+                      <span className="text-6xl select-none" role="img" aria-label="monkey">
+                        {monkeyType === "baka" ? "🤡" : monkeyType === "genius" ? "🎓" : "🐵"}
+                      </span>
+                    </motion.div>
                   </div>
-                  {monkey.attemptsPerSecond > 0 && (
-                    <div className="text-[9px] text-muted-foreground font-mono">
-                      {monkey.attemptsPerSecond.toLocaleString()} k/s
+                  <div className="text-center">
+                    {monkey.attemptsPerSecond > 0 && (
+                      <div className="text-[10px] text-primary font-black font-mono">
+                        {monkey.attemptsPerSecond.toLocaleString()} k/s
+                      </div>
+                    )}
+                    <div className={`text-[9px] font-bold uppercase tracking-wider ${monkey.isRunning ? 'text-primary' : 'text-muted-foreground'}`}>
+                      {monkey.isRunning ? "Typing" : "Idle"}
                     </div>
-                  )}
+                  </div>
+                </div>
+
+                <div className="flex-1 flex flex-col gap-2 min-w-0">
+                  <div className="flex items-center gap-2 text-muted-foreground border-b border-border/50 pb-1">
+                    <History className="w-3 h-3" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider">打った文字</span>
+                  </div>
+                  <ScrollArea className="h-24 rounded bg-muted/20">
+                    <div className="p-2 flex flex-wrap gap-0.5 font-mono text-[11px] break-all leading-tight">
+                      {monkey.typingLog.length === 0 ? (
+                        <span className="text-muted-foreground italic text-[10px]">待機中</span>
+                      ) : (
+                        monkey.typingLog.map((char: string, i: number) => (
+                          <motion.span key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                            {char === " " ? "_" : char}
+                          </motion.span>
+                        ))
+                      )}
+                    </div>
+                  </ScrollArea>
                 </div>
               </div>
             </Card>
 
             <Card className="p-3 bg-primary/5 border-primary/20">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 shrink-0">
                   <BookOpen className="w-3 h-3 text-primary" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">図鑑進捗</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider">図鑑</span>
                 </div>
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[9px] font-bold">
-                    <span>{((monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100).toFixed(4)}%</span>
-                  </div>
-                  <Progress value={(monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100} className="h-1" />
+                <div className="flex-1 flex items-center gap-3">
+                  <Progress value={(monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100} className="h-1.5" />
+                  <span className="text-[10px] font-bold font-mono min-w-[50px] text-right">
+                    {((monkey.allTimeFoundWordsCount / (monkey.totalDictionaryCount || 1)) * 100).toFixed(4)}%
+                  </span>
                 </div>
               </div>
             </Card>

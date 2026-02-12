@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, AlertTriangle, Bell, Volume2, Moon, Sun, Monitor, Languages } from "lucide-react";
+import { Trash2, AlertTriangle, Bell, Volume2, Moon, Sun, Monitor, Languages, HelpCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/theme-provider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -70,8 +71,22 @@ export default function SettingsPage() {
 
   return (
     <div className="p-4 max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-2 mb-6">
+      <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">設定</h1>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <HelpCircle className="w-5 h-5 text-muted-foreground" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-4">
+            <h4 className="font-bold text-sm border-b pb-1 mb-2">⚙️ 設定について</h4>
+            <div className="text-xs space-y-2 text-muted-foreground">
+              <p>アプリの通知やサウンド、見た目をカスタマイズできます。</p>
+              <p><span className="font-bold text-foreground">データの管理:</span> 全ての進捗（図鑑や履歴）をリセットできます。やり直したい時に使用してください。</p>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <Card>

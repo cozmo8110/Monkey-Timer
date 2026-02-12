@@ -1,38 +1,13 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Badge } from "@/components/ui/badge";
+import { Zap, Timer, TrendingUp, History, Globe, Sparkles, HelpCircle, Pickaxe, Play, Pause, RotateCcw, BookOpen, ShoppingBag, Target, Coins, Award, Check, Lock, Gauge, Keyboard, Gem, Brain, Banana, ZapIcon, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { UPGRADES, MISSIONS, type Upgrade, type Mission } from "@/hooks/use-mining-game";
-import { 
-  Pickaxe, 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  Sparkles, 
-  Zap, 
-  BookOpen,
-  Timer,
-  ShoppingBag,
-  Target,
-  Coins,
-  TrendingUp,
-  Award,
-  Check,
-  Lock,
-  Gauge,
-  Keyboard,
-  Gem,
-  Brain,
-  Banana,
-  ZapIcon,
-  Trash2
-} from "lucide-react";
 import { Link } from "wouter";
+import { UPGRADES, MISSIONS } from "@/hooks/use-mining-game";
 
 interface MiningProps {
   mining: ReturnType<typeof import("@/hooks/use-mining-game").useMiningGame>;
@@ -85,6 +60,21 @@ export default function Mining({ mining }: MiningProps) {
                 <span className="hidden sm:inline">タイマー</span>
               </Button>
             </Link>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <HelpCircle className="w-5 h-5 text-muted-foreground" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-4">
+                <h4 className="font-bold text-sm border-b pb-1 mb-2">⛏️ モンキーマイニングの遊び方</h4>
+                <div className="text-xs space-y-2 text-muted-foreground leading-relaxed">
+                  <p><span className="font-bold text-foreground">採掘:</span> 猿がランダムに文字を打ち、単語を発見するとポイントを獲得します。</p>
+                  <p><span className="font-bold text-foreground">エナジー:</span> 文字を打つごとにエナジーを消費します。バナナで回復可能です。</p>
+                  <p><span className="font-bold text-foreground">ショップ:</span> 貯めたポイントで採掘速度や運、倍率をアップグレードできます。</p>
+                </div>
+              </PopoverContent>
+            </Popover>
             <ThemeToggle />
           </div>
         </div>
