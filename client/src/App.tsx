@@ -453,8 +453,11 @@ function App() {
             <div className="flex h-screen w-full overflow-hidden relative">
               <AppSidebar />
               <div className="flex flex-col flex-1 overflow-hidden">
-                <header className="flex items-center justify-between p-2 border-b bg-background">
-                  <SidebarTrigger data-testid="button-sidebar-toggle" />
+                <header className="flex items-center justify-between p-2 border-b bg-background lg:h-14 lg:px-6">
+                  <div className="flex items-center gap-4">
+                    <SidebarTrigger data-testid="button-sidebar-toggle" />
+                    <h1 className="text-sm font-bold lg:text-lg tracking-tight">Monkey Typing</h1>
+                  </div>
                   <div className="flex items-center gap-2">
                     <ThemeToggle />
                   </div>
