@@ -154,8 +154,9 @@ function App() {
     // Roulette ticket logic: 10% chance
     let tickets = 0;
     let isSpecial = false;
+    const isSpecialTicketRoll = Math.random() < 0.2;
     if (Math.random() < 0.1) {
-      if (Math.random() < 0.2) {
+      if (isSpecialTicketRoll) {
         isSpecial = true;
         tickets = 1;
       } else {
@@ -338,13 +339,13 @@ function App() {
   const { showTimerComplete, showBreakComplete } = useNotifications();
 
   const handleWorkCycleEnd = useCallback(() => {
-    playTimerComplete();
-    showTimerComplete();
+    playTimerComplete?.();
+    showTimerComplete?.();
   }, [playTimerComplete, showTimerComplete]);
 
   const handleBreakEnd = useCallback(() => {
-    playBreakComplete();
-    showBreakComplete();
+    playBreakComplete?.();
+    showBreakComplete?.();
   }, [playBreakComplete, showBreakComplete]);
 
   const handleFocusComplete = useCallback(() => {
