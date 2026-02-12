@@ -309,8 +309,8 @@ export default function Home({
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-4 overflow-hidden flex flex-col">
         <div className="grid lg:grid-cols-[1fr,300px] gap-4 flex-1 overflow-hidden">
           <div className="flex flex-col gap-4 overflow-hidden">
-            <div className="flex-1 flex flex-col items-center justify-center gap-6 bg-muted/5 rounded-2xl border border-border/50 p-6 overflow-hidden min-h-[300px]">
-              <div className="w-full overflow-hidden">
+            <div className="flex-1 flex flex-col items-center justify-center gap-6 p-6 overflow-hidden min-h-[300px]">
+              <div className="w-full overflow-visible">
                 <TimerDisplay
                   formattedTime={timer.formattedTime}
                   isRunning={monkey.isRunning}
