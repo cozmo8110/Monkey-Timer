@@ -297,9 +297,15 @@ function App() {
       localStorage.setItem("monkey_mission_reset_date", today);
     } else {
       try {
-        setDailyMissions(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setDailyMissions(parsed);
+        } else {
+          setDailyMissions([]);
+        }
       } catch (e) {
         console.error("Failed to parse daily missions");
+        setDailyMissions([]);
       }
     }
   }, []);
@@ -325,6 +331,8 @@ function App() {
       if (!Array.isArray(prev)) return [];
       const next = prev.map(m => {
         if (m.id === missionId && m.completed && !m.rewardClaimed) {
+          // generateGiftBox uses current state of longWords via closure if called directly
+          // Using setTimeout to ensure state updates don't conflict
           setTimeout(() => generateGiftBox(), 0);
           return { ...m, rewardClaimed: true };
         }
@@ -431,13 +439,13 @@ function App() {
   const style = {
     "--sidebar-width": "16rem",
     "--sidebar-width-icon": "4rem",
-  };
+  } as React.CSSProperties;
 
   return (
     <ThemeProvider defaultTheme="light" storageKey="monkey-typing-theme">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <SidebarProvider style={style as React.CSSProperties}>
+          <SidebarProvider style={style}>
             <div className="flex h-screen w-full overflow-hidden relative">
               <AppSidebar />
               <div className="flex flex-col flex-1 overflow-hidden">
@@ -447,7 +455,7 @@ function App() {
                     <ThemeToggle />
                   </div>
                 </header>
-                <main className="flex-1 overflow-auto">
+                <main className="flex-1 overflow-auto bg-background">
                   <Router 
                     timerState={timerState} 
                     miningState={mining} 
