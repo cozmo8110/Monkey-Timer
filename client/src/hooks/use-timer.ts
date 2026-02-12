@@ -74,8 +74,10 @@ export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
         return next;
       });
     }
-    reset();
-  }, [isRunning, reset]);
+    setElapsedTime(0);
+    accumulatedTimeRef.current = 0;
+    startTimeRef.current = 0;
+  }, [isRunning]);
 
   const start = useCallback(() => {
     if (!isRunning) {

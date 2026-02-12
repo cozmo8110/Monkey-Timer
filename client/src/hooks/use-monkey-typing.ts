@@ -108,6 +108,9 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
     // In pomodoro mode, only type during work sessions
     if (monkeyType === "pomodoro" && isPausedByPomodoro) return;
     
+    // Safety check for isPausedByPomodoro not being set correctly
+    // or if we just want to be sure it doesn't type during break
+    
     // Allow typing without target text in pomodoro mode
     if (!targetText && monkeyType !== "pomodoro") return;
     if (isCompleted) return;
