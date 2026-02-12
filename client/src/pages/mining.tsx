@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Zap, Timer, TrendingUp, History, Globe, Sparkles, HelpCircle, Pickaxe, Play, Pause, RotateCcw, BookOpen, ShoppingBag, Target, Coins, Award, Check, Lock, Gauge, Keyboard, Gem, Brain, Banana, ZapIcon, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
