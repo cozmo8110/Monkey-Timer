@@ -26,7 +26,7 @@ export function TimerDisplay({
         key={formattedTime}
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="font-mono text-8xl md:text-[10rem] font-black tracking-tighter tabular-nums text-primary leading-none"
+        className="font-mono text-7xl md:text-9xl font-black tracking-tighter tabular-nums text-primary leading-none"
         data-testid="timer-value"
       >
         {formattedTime}

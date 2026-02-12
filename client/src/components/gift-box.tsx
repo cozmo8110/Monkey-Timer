@@ -81,6 +81,10 @@ export function GiftBox({ isVisible, boxType, words, tickets = 0, isSpecialTicke
   }, [isVisible]);
 
   const handleOpen = () => {
+    // Play opening sound
+    const audio = new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flick.ogg");
+    audio.play().catch(e => console.warn("Gift box sound failed", e));
+    
     setIsOpened(true);
     setTimeout(() => setShowWords(true), 500);
   };
