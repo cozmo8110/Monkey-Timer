@@ -56,19 +56,7 @@ export default function SettingsPage() {
   }, [language]);
 
   const handleResetData = () => {
-    const keysToRemove = [
-      "monkey_found_words",
-      "monkey_focus_history",
-      "monkey_daily_missions",
-      "monkey_mission_reset_date",
-      "monkey_mining_stats",
-      "monkey_mining_last_update",
-      "monkey_sound_enabled",
-      "monkey_notifications_enabled",
-      "monkey_language"
-    ];
-    
-    keysToRemove.forEach(key => localStorage.removeItem(key));
+    localStorage.clear();
     
     toast({
       title: "データをリセットしました",
