@@ -44,30 +44,56 @@ export function useTimer(callbacks?: TimerCallbacks | (() => void)) {
   const [workTime, setWorkTime] = useState(workMinutes * 60 * 1000);
   const [breakTime, setBreakTime] = useState(breakMinutes * 60 * 1000);
 
-  const adjustTime = useCallback((type: "work" | "break", amountMs: number) => {
-    if (isRunning) return;
-    if (type === "work") {
-      const nextMinutes = Math.max(1, Math.floor((workTime + amountMs) / 60000));
-      setWorkMinutes(nextMinutes);
-      setWorkTime(nextMinutes * 60 * 1000);
-      localStorage.setItem("monkey_pomodoro_work", nextMinutes.toString());
-    } else {
-      const nextMinutes = Math.max(1, Math.floor((breakTime + amountMs) / 60000));
-      setBreakMinutes(nextMinutes);
-      setBreakTime(nextMinutes * 60 * 1000);
-      localStorage.setItem("monkey_pomodoro_break", nextMinutes.toString());
-    }
-    reset();
-  }, [isRunning, reset, workTime, breakTime]);
+  const reset = useCallback(() => {
+    setIsRunning(false);
+    setElapsedTime(0);
+    accumulatedTimeRef.current = 0;
+    startTimeRef.current = 0;
+    setPomodoroState("work");
+  }, []);
 
   const toggleMode = useCallback(() => {
     setMode(prev => prev === "normal" ? "pomodoro" : "normal");
     reset();
   }, [reset]);
 
+  const adjustTime = useCallback((type: "work" | "break", amountMs: number) => {
+    if (isRunning) return;
+    if (type === "work") {
+      setWorkMinutes(prev => {
+        const next = Math.max(1, prev + Math.floor(amountMs / 60000));
+        localStorage.setItem("monkey_pomodoro_work", next.toString());
+        setWorkTime(next * 60 * 1000);
+        return next;
+      });
+    } else {
+      setBreakMinutes(prev => {
+        const next = Math.max(1, prev + Math.floor(amountMs / 60000));
+        localStorage.setItem("monkey_pomodoro_break", next.toString());
+        setBreakTime(next * 60 * 1000);
+        return next;
+      });
+    }
+    reset();
+  }, [isRunning, reset]);
+
+  const start = useCallback(() => {
+    if (!isRunning) {
+      startTimeRef.current = Date.now();
+      setIsRunning(true);
+    }
+  }, [isRunning]);
+
+  const pause = useCallback(() => {
+    if (isRunning) {
+      accumulatedTimeRef.current += Date.now() - startTimeRef.current;
+      setIsRunning(false);
+    }
+  }, [isRunning]);
+
   useEffect(() => {
     reset();
-  }, [workTime, breakTime, mode]);
+  }, [workMinutes, breakMinutes, mode, reset]);
 
   useEffect(() => {
     if (isRunning) {
