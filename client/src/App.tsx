@@ -143,11 +143,13 @@ function App() {
     const selectedWords: string[] = [];
     const usedIndices = new Set<number>();
 
-    while (selectedWords.length < wordCount && usedIndices.size < longWords.length) {
-      const idx = Math.floor(Math.random() * longWords.length);
+    while (selectedWords.length < wordCount && usedIndices.size < (longWords?.length || 0)) {
+      const idx = Math.floor(Math.random() * (longWords?.length || 0));
       if (!usedIndices.has(idx)) {
         usedIndices.add(idx);
-        selectedWords.push(longWords[idx]);
+        if (longWords && longWords[idx]) {
+          selectedWords.push(longWords[idx]);
+        }
       }
     }
 
@@ -238,11 +240,13 @@ function App() {
     const selectedWords: string[] = [];
     const usedIndices = new Set<number>();
 
-    while (selectedWords.length < wordCount && usedIndices.size < longWords.length) {
-      const idx = Math.floor(Math.random() * longWords.length);
+    while (selectedWords.length < wordCount && usedIndices.size < (longWords?.length || 0)) {
+      const idx = Math.floor(Math.random() * (longWords?.length || 0));
       if (!usedIndices.has(idx)) {
         usedIndices.add(idx);
-        selectedWords.push(longWords[idx]);
+        if (longWords && longWords[idx]) {
+          selectedWords.push(longWords[idx]);
+        }
       }
     }
 
