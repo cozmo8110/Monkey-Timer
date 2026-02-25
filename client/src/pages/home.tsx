@@ -336,6 +336,7 @@ export default function Home({
                   onPause={handlePause}
                   onReset={handleReset}
                   disabled={timer.mode !== "pomodoro" && !targetText.trim()}
+                  isBreak={timer.mode === "pomodoro" && timer.pomodoroState === "break"}
                 />
                 {timer.mode === "pomodoro" && (
                   <div className="flex justify-center mt-4">
