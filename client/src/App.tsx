@@ -43,7 +43,7 @@ function Router({
   handleClaimReward: (id: string) => void,
   rouletteTickets: number,
   specialTickets: number,
-  useRouletteTicket: (isSpecial: boolean, forcedType: GiftBoxType) => void
+  useRouletteTicket: (isSpecial: boolean, forcedType: GiftBoxType) => void,
 }) {
   return (
     <Switch>
@@ -62,6 +62,11 @@ function Router({
           rouletteTickets={rouletteTickets}
           specialTickets={specialTickets}
           useRouletteTicket={useRouletteTicket}
+          bananaCount={timerState.bananaCount}
+          speedMultiplier={timerState.speedMultiplier}
+          addBanana={timerState.addBanana}
+          consumeBananas={timerState.consumeBananas}
+          resetSpeedMultiplier={timerState.resetSpeedMultiplier}
         />
       </Route>
       <Route path="/mining">
@@ -125,16 +130,35 @@ function App() {
     }
     
     // Calculate dynamic probabilities based on work duration
-    // Standard is 25 min. Max probability at 60 min.
     const workMinutes = timer.workMinutes || 25;
     const factor = Math.min(1, workMinutes / 60);
-    
-    // Legendary: 1% base, up to 10%
-    const legendaryProb = 0.01 + (0.09 * factor);
-    // Diamond: 5% base, up to 20%
-    const diamondProb = 0.05 + (0.15 * factor);
-    // Gold: 15% base, up to 40%
-    const goldProb = 0.15 + (0.25 * factor);
+
+    // Streak bonus
+    let streakBonus = 0;
+    try {
+      const histSaved = localStorage.getItem("monkey_focus_history");
+      if (histSaved) {
+        const hist = JSON.parse(histSaved);
+        const days = Array.from(new Set(hist.map((s: any) => new Date(s.startTime).toDateString())))
+          .sort((a: any, b: any) => new Date(b).getTime() - new Date(a).getTime());
+        let streak = 0;
+        let checkDate = new Date(); checkDate.setHours(0, 0, 0, 0);
+        for (const dayStr of days as string[]) {
+          const day = new Date(dayStr); day.setHours(0, 0, 0, 0);
+          const diff = Math.round((checkDate.getTime() - day.getTime()) / (86400000));
+          if (diff === 0 || diff === 1) { streak++; checkDate = day; } else break;
+        }
+        if (streak >= 7) streakBonus = 0.05;
+        else if (streak >= 3) streakBonus = 0.02;
+      }
+    } catch (_) {}
+
+    // Legendary: 1% base, up to 10%, +streak bonus
+    const legendaryProb = 0.01 + (0.09 * factor) + streakBonus;
+    // Diamond: 5% base, up to 20%, +streak bonus
+    const diamondProb = 0.05 + (0.15 * factor) + streakBonus;
+    // Gold: 15% base, up to 40%, +streak bonus
+    const goldProb = 0.15 + (0.25 * factor) + streakBonus;
     
     const rand = Math.random();
     let boxType: GiftBoxType;
@@ -426,7 +450,32 @@ function App() {
     });
   }, []);
 
-  const monkey = useMonkeyTyping(targetText, monkeyType);
+  // Banana boost state
+  const [bananaCount, setBananaCount] = useState(0);
+  const [speedMultiplier, setSpeedMultiplier] = useState(1);
+
+  const addBanana = useCallback(() => {
+    setBananaCount(prev => {
+      if (prev >= 3) return prev;
+      return prev + 1;
+    });
+  }, []);
+
+  const consumeBananas = useCallback(() => {
+    setBananaCount(prev => {
+      if (prev > 0) {
+        setSpeedMultiplier(1 + prev * 0.5);
+        return 0;
+      }
+      return prev;
+    });
+  }, []);
+
+  const resetSpeedMultiplier = useCallback(() => {
+    setSpeedMultiplier(1);
+  }, []);
+
+  const monkey = useMonkeyTyping(targetText, monkeyType, speedMultiplier);
   const timer = useTimer({
     onPomodoroWorkComplete: handleFocusComplete,
     onWorkCycleEnd: handleWorkCycleEnd,
@@ -449,7 +498,12 @@ function App() {
     targetText,
     setTargetText,
     hasStarted,
-    setHasStarted
+    setHasStarted,
+    bananaCount,
+    speedMultiplier,
+    addBanana,
+    consumeBananas,
+    resetSpeedMultiplier,
   };
 
   const style = {

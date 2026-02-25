@@ -5,7 +5,7 @@ export type MonkeyType = "normal" | "baka" | "genius" | "pomodoro";
 const LOWERCASE_ALPHABET = "abcdefghijklmnopqrstuvwxyz ";
 const FULL_KEYBOARD = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;':\",./<>?`~ ";
 
-export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "normal") {
+export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "normal", speedMultiplier: number = 1) {
   const [currentAttempt, setCurrentAttempt] = useState("");
   const [totalAttempts, setTotalAttempts] = useState(0);
   const [matchedLength, setMatchedLength] = useState(0);
@@ -39,7 +39,6 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   }, [allTimeFoundWords]);
 
   useEffect(() => {
-    // Load a common English word list
     fetch("https://raw.githubusercontent.com/dwyl/english-words/master/words_dictionary.json")
       .then(res => res.json())
       .then(data => {
@@ -105,18 +104,11 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
   }, [targetText, matchedLength]);
 
   const typeNextBatch = useCallback(() => {
-    // In pomodoro mode, only type during work sessions
     if (monkeyType === "pomodoro" && isPausedByPomodoro) return;
-    
-    // Safety check for isPausedByPomodoro not being set correctly
-    // or if we just want to be sure it doesn't type during break
-    
-    // Allow typing without target text in pomodoro mode
     if (!targetText && monkeyType !== "pomodoro") return;
     if (isCompleted) return;
 
-    // Type 10 characters per batch to increase perceived speed and reduce React updates
-    const batchSize = 10;
+    const batchSize = Math.max(10, Math.round(10 * speedMultiplier));
     
     setCurrentAttempt((prev) => {
       let newAttempt = "";
@@ -125,7 +117,6 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
       for (let b = 0; b < batchSize; b++) {
         let currentBatchAttempt = "";
-        // In pomodoro mode without target, we just type random strings of length 10
         const typingLength = targetText ? targetText.length : 10;
         for (let i = 0; i < typingLength; i++) {
           const char = generateRandomChar();
@@ -134,7 +125,6 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
         const match = targetText ? checkMatch(currentBatchAttempt, targetText) : 0;
         
-        // Extract real words from the attempt
         const words = currentBatchAttempt.match(/[a-zA-Z]{2,}/g);
         if (words && dictionary.size > 0) {
           const lowerWords = words.map(w => w.toLowerCase()).filter(w => dictionary.has(w));
@@ -183,16 +173,14 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         }
       }
 
-      // Visual log update (just one char from the last batch for performance)
       const logChar = newAttempt[Math.floor(Math.random() * newAttempt.length)] || generateRandomChar();
       setTypingLog((prevLog) => [logChar, ...prevLog].slice(0, 50));
 
       return foundMatch ? newAttempt : "";
     });
-  }, [targetText, monkeyType, isPausedByPomodoro, generateRandomChar, checkMatch, longestMatch, isCompleted, dictionary]);
+  }, [targetText, monkeyType, isPausedByPomodoro, generateRandomChar, checkMatch, longestMatch, isCompleted, dictionary, speedMultiplier]);
 
   const start = useCallback(() => {
-    // Allow starting without targetText if in pomodoro mode
     if (!targetText && monkeyType !== "pomodoro") return;
     if (isCompleted) return;
     setIsRunning(true);
@@ -218,9 +206,8 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
 
   useEffect(() => {
     if (isRunning && !isCompleted) {
-      // 10ms interval with 10 chars per batch = 1000 chars/sec
-      const interval = 10;
-      intervalRef.current = setInterval(typeNextBatch, interval);
+      const intervalMs = Math.max(5, Math.round(10 / speedMultiplier));
+      intervalRef.current = setInterval(typeNextBatch, intervalMs);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -231,7 +218,7 @@ export function useMonkeyTyping(targetText: string, monkeyType: MonkeyType = "no
         clearInterval(intervalRef.current);
       }
     };
-  }, [isRunning, isCompleted, typeNextBatch]);
+  }, [isRunning, isCompleted, typeNextBatch, speedMultiplier]);
 
   useEffect(() => {
     if (isRunning) {

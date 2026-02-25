@@ -36,6 +36,23 @@ Preferred communication style: Simple, everyday language.
 - **Custom Hooks**: `useMonkeyTyping` handles random character generation and matching logic; `useTimer` manages elapsed time with Pomodoro support
 - **Component Composition**: Atomic UI components from shadcn/ui composed into feature components
 
+### Costume System
+- **Unlock Conditions**: Pomodoro count, consecutive day streak, or word discovery count
+- **Costumes**: シルクハット(1 pomo), キャップ(5 pomo), サンタ(3-day streak), 魔法使い(50 words), 王冠(7-day streak), 忍者(500 words), 軍帽(30 pomo)
+- **Storage**: Selected costume saved to localStorage under "monkey_costume" key
+- **UI**: Emoji overlay shown above the monkey on the home card; costume picker dialog accessible via "着替え" button
+
+### Banana Break System
+- **Trigger**: During Pomodoro break phase, a banana button appears (max 3 bananas)
+- **Effect**: Each banana = +50% speed multiplier for the next work session (3 bananas = ×2.5)
+- **Implementation**: `speedMultiplier` state in App.tsx passed to `useMonkeyTyping`; hook uses it to reduce interval ms and increase batch size
+- **UI**: 🍌 icons fill up in the break phase; "バナナブースト ×N.N" badge shown during boosted work session
+
+### Consecutive Streak System
+- **Tracking**: `calculateStreak()` reads from `monkey_focus_history` in localStorage and counts consecutive calendar days
+- **Streak Bonus**: 3+ days = +2% to rare box probabilities; 7+ days = +5% bonus (applied in generateGiftBox)
+- **UI**: Streak card in sidebar shows current streak with color (yellow ≥3, orange ≥7) and fire/star emoji
+
 ### Gift Box Reward System
 - **Trigger**: Awarded when a Pomodoro work cycle (25 minutes) completes
 - **Box Types**: Diamond (5%), Gold (15%), Silver (30%), Bronze (50%) with weighted random selection

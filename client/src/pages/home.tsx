@@ -7,18 +7,54 @@ import { Celebration } from "@/components/celebration";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Settings, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X, Plus, Minus, HelpCircle } from "lucide-react";
+import { Settings, History, Sparkles, BookOpen, Clock, Ticket, RotateCw, X, Plus, Minus, HelpCircle, Flame, Shirt } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import { type FocusSession, type DailyMission, type GiftBoxType } from "@shared/schema";
 import { CheckCircle2, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Roulette from "./roulette";
+
+const COSTUMES = [
+  { id: "none", name: "なし", overlay: "", unlockType: "always", unlockCount: 0, description: "" },
+  { id: "tophat", name: "シルクハット", overlay: "🎩", unlockType: "pomodoro", unlockCount: 1, description: "ポモドーロ1回達成" },
+  { id: "cap", name: "キャップ", overlay: "🧢", unlockType: "pomodoro", unlockCount: 5, description: "ポモドーロ5回達成" },
+  { id: "santa", name: "サンタ", overlay: "🎅", unlockType: "streak", unlockCount: 3, description: "3日連続達成" },
+  { id: "wizard", name: "魔法使い帽", overlay: "🧙", unlockType: "words", unlockCount: 50, description: "単語50個発見" },
+  { id: "crown", name: "王冠", overlay: "👑", unlockType: "streak", unlockCount: 7, description: "7日連続達成" },
+  { id: "ninja", name: "忍者", overlay: "🥷", unlockType: "words", unlockCount: 500, description: "単語500個発見" },
+  { id: "military", name: "軍帽", overlay: "🪖", unlockType: "pomodoro", unlockCount: 30, description: "ポモドーロ30回達成" },
+];
+
+function calculateStreak(history: any[]): number {
+  if (!history || history.length === 0) return 0;
+  const days = Array.from(new Set(
+    history.map((s: any) => new Date(s.startTime).toDateString())
+  )).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+
+  let streak = 0;
+  let checkDate = new Date();
+  checkDate.setHours(0, 0, 0, 0);
+
+  for (const dayStr of days) {
+    const day = new Date(dayStr);
+    day.setHours(0, 0, 0, 0);
+    const diff = Math.round((checkDate.getTime() - day.getTime()) / (1000 * 60 * 60 * 24));
+    if (diff === 0 || diff === 1) {
+      streak++;
+      checkDate = day;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
 
 export default function Home({
   monkey,
@@ -33,7 +69,12 @@ export default function Home({
   onClaimReward,
   rouletteTickets = 0,
   specialTickets = 0,
-  useRouletteTicket
+  useRouletteTicket,
+  bananaCount = 0,
+  speedMultiplier = 1,
+  addBanana,
+  consumeBananas,
+  resetSpeedMultiplier,
 }: {
   monkey: any;
   timer: any;
@@ -48,24 +89,68 @@ export default function Home({
   rouletteTickets?: number;
   specialTickets?: number;
   useRouletteTicket: (isSpecial: boolean, forcedType: GiftBoxType) => void;
+  bananaCount?: number;
+  speedMultiplier?: number;
+  addBanana?: () => void;
+  consumeBananas?: () => void;
+  resetSpeedMultiplier?: () => void;
 }) {
   const [showRouletteModal, setShowRouletteModal] = useState(false);
+  const [showCostumePicker, setShowCostumePicker] = useState(false);
+  const [selectedCostume, setSelectedCostume] = useState<string>(() => {
+    try { return localStorage.getItem("monkey_costume") || "none"; } catch { return "none"; }
+  });
+
+  const streak = useMemo(() => {
+    try {
+      const saved = localStorage.getItem("monkey_focus_history");
+      if (!saved) return 0;
+      return calculateStreak(JSON.parse(saved));
+    } catch { return 0; }
+  }, [timer.completedCycles]);
+
+  const pomodoroCount = useMemo(() => {
+    try {
+      const saved = localStorage.getItem("monkey_focus_history");
+      if (!saved) return 0;
+      return JSON.parse(saved).length;
+    } catch { return 0; }
+  }, [timer.completedCycles]);
+
+  const wordsFound = monkey.allTimeFoundWordsCount || 0;
+
+  const unlockedCostumes = useMemo(() => {
+    return COSTUMES.filter(c => {
+      if (c.unlockType === "always") return true;
+      if (c.unlockType === "pomodoro") return pomodoroCount >= c.unlockCount;
+      if (c.unlockType === "streak") return streak >= c.unlockCount;
+      if (c.unlockType === "words") return wordsFound >= c.unlockCount;
+      return false;
+    });
+  }, [pomodoroCount, streak, wordsFound]);
+
+  const currentCostume = COSTUMES.find(c => c.id === selectedCostume) || COSTUMES[0];
+
+  const handleSelectCostume = useCallback((id: string) => {
+    setSelectedCostume(id);
+    localStorage.setItem("monkey_costume", id);
+    setShowCostumePicker(false);
+  }, []);
 
   const handleStart = useCallback(() => {
     const isPomodoro = timer.mode === "pomodoro";
     if (!isPomodoro && !targetText.trim()) return;
     
-    // Resume audio context or play a silent sound to unlock audio on mobile
     if (typeof window !== "undefined") {
       const silentAudio = new Audio();
       silentAudio.play().catch(() => {});
     }
 
+    consumeBananas?.();
     setHasStarted(true);
     monkey.start();
     timer.start();
     
-    // Safety check for Notification API
     if (typeof window !== "undefined" && "Notification" in window) {
       if (Notification.permission === "default") {
         Notification.requestPermission().catch(err => {
@@ -73,7 +158,7 @@ export default function Home({
         });
       }
     }
-  }, [targetText, monkey, timer, setHasStarted]);
+  }, [targetText, monkey, timer, setHasStarted, consumeBananas]);
 
   useEffect(() => {
     if (monkey.isCompleted) {
@@ -339,14 +424,55 @@ export default function Home({
                   isBreak={timer.mode === "pomodoro" && timer.pomodoroState === "break"}
                 />
                 {timer.mode === "pomodoro" && (
-                  <div className="flex justify-center mt-4">
+                  <div className="flex flex-col items-center gap-3 mt-4">
                     <Badge variant="outline" className={`px-4 py-1 text-sm font-semibold border-2 ${
                       timer.pomodoroState === "work" 
                         ? "text-primary border-primary/20 bg-primary/5" 
-                        : "text-green-600 border-green-200 bg-green-50 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/30"
+                        : "text-cyan-600 border-cyan-200 bg-cyan-50 dark:bg-cyan-900/20 dark:text-cyan-400 dark:border-cyan-900/30"
                     }`}>
                       {timer.pomodoroState === "work" ? `集中フェーズ (${timer.workMinutes}分)` : `休憩フェーズ (${timer.breakMinutes}分)`}
                     </Badge>
+                    {timer.pomodoroState === "break" && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex flex-col items-center gap-2"
+                      >
+                        <p className="text-xs text-muted-foreground font-medium">🍌 バナナをあげて次の集中を強化！</p>
+                        <div className="flex items-center gap-2">
+                          <div className="flex gap-1">
+                            {[0, 1, 2].map(i => (
+                              <span key={i} className={`text-2xl transition-all ${i < bananaCount ? "opacity-100 scale-110" : "opacity-25"}`}>🍌</span>
+                            ))}
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-3 text-xs border-yellow-400 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
+                            onClick={addBanana}
+                            disabled={bananaCount >= 3}
+                            data-testid="button-add-banana"
+                          >
+                            {bananaCount >= 3 ? "満タン！" : "あげる"}
+                          </Button>
+                        </div>
+                        {bananaCount > 0 && (
+                          <p className="text-[10px] text-yellow-600 font-bold">
+                            次のセッションの速度 ×{(1 + bananaCount * 0.5).toFixed(1)}
+                          </p>
+                        )}
+                      </motion.div>
+                    )}
+                    {timer.pomodoroState === "work" && speedMultiplier > 1 && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="flex items-center gap-1 px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 dark:border-yellow-700"
+                      >
+                        <span className="text-base">🍌</span>
+                        <span className="text-xs font-bold text-yellow-700 dark:text-yellow-400">バナナブースト ×{speedMultiplier.toFixed(1)}</span>
+                      </motion.div>
+                    )}
                   </div>
                 )}
               </div>
@@ -371,6 +497,11 @@ export default function Home({
               <div className="flex gap-4">
                 <div className="flex flex-col items-center justify-center gap-2 w-24 shrink-0">
                   <div className="relative w-20 h-20 flex items-center justify-center">
+                    {currentCostume.overlay && (
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-2xl z-10 select-none" role="img">
+                        {currentCostume.overlay}
+                      </span>
+                    )}
                     <motion.div
                       animate={monkey.isRunning ? { y: [0, -3, 0] } : {}}
                       transition={{ duration: 0.2, repeat: Infinity }}
@@ -389,6 +520,14 @@ export default function Home({
                     <div className={`text-[9px] font-bold uppercase tracking-wider ${monkey.isRunning && !monkey.isCompleted ? 'text-primary' : 'text-muted-foreground'}`}>
                       {monkey.isRunning && !monkey.isCompleted ? "Typing" : "Idle"}
                     </div>
+                    <button
+                      onClick={() => setShowCostumePicker(true)}
+                      className="mt-1 flex items-center gap-0.5 text-[9px] text-muted-foreground hover:text-primary transition-colors"
+                      data-testid="button-costume-picker"
+                    >
+                      <Shirt className="w-2.5 h-2.5" />
+                      着替え
+                    </button>
                   </div>
                 </div>
 
@@ -427,6 +566,34 @@ export default function Home({
                   </span>
                 </div>
               </div>
+            </Card>
+
+            <Card className={`p-3 border ${streak >= 7 ? "bg-orange-50 border-orange-200 dark:bg-orange-900/20 dark:border-orange-900/30" : streak >= 3 ? "bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-700/30" : "bg-muted/30"}`}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Flame className={`w-3 h-3 ${streak >= 7 ? "text-orange-500" : streak >= 3 ? "text-yellow-500" : "text-muted-foreground"}`} />
+                  <span className="text-[10px] font-bold uppercase tracking-wider">連続記録</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className={`font-black font-mono text-sm ${streak >= 7 ? "text-orange-500" : streak >= 3 ? "text-yellow-500" : "text-foreground"}`}>
+                    {streak}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">日</span>
+                  {streak >= 3 && (
+                    <span className="text-base ml-1">
+                      {streak >= 7 ? "🔥" : "⭐"}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {streak >= 3 && (
+                <p className="text-[9px] text-muted-foreground mt-1">
+                  {streak >= 7 ? "🎁 ボーナス確率が大幅アップ中！" : "🎁 ボーナス確率がアップ中！"}
+                </p>
+              )}
+              {streak === 0 && (
+                <p className="text-[9px] text-muted-foreground mt-1">毎日ポモドーロを続けよう！</p>
+              )}
             </Card>
 
             {dailyMissions && dailyMissions.length > 0 && (
@@ -540,6 +707,56 @@ export default function Home({
           </motion.div>
         )}
       </AnimatePresence>
+
+      <Dialog open={showCostumePicker} onOpenChange={setShowCostumePicker}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shirt className="w-5 h-5" />
+              コスチュームを選ぼう
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-3 py-2">
+            {COSTUMES.map(costume => {
+              const isUnlocked = unlockedCostumes.some(c => c.id === costume.id);
+              const isSelected = selectedCostume === costume.id;
+              return (
+                <button
+                  key={costume.id}
+                  onClick={() => isUnlocked && handleSelectCostume(costume.id)}
+                  disabled={!isUnlocked}
+                  data-testid={`button-costume-${costume.id}`}
+                  className={`relative flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                    isSelected
+                      ? "border-primary bg-primary/10"
+                      : isUnlocked
+                        ? "border-border hover:border-primary/50 hover:bg-muted/50"
+                        : "border-border/30 bg-muted/20 opacity-50 cursor-not-allowed"
+                  }`}
+                >
+                  <div className="relative w-12 h-12 flex items-center justify-center">
+                    {costume.overlay && (
+                      <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-lg z-10">{costume.overlay}</span>
+                    )}
+                    <span className="text-4xl">🐵</span>
+                  </div>
+                  <span className="text-[11px] font-bold">{costume.name}</span>
+                  {!isUnlocked && costume.description && (
+                    <span className="text-[9px] text-muted-foreground text-center leading-tight">{costume.description}</span>
+                  )}
+                  {isSelected && (
+                    <span className="absolute top-1.5 right-1.5 text-[9px] font-bold text-primary bg-primary/10 rounded px-1">ON</span>
+                  )}
+                  {!isUnlocked && (
+                    <span className="absolute top-1.5 right-1.5 text-base">🔒</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[10px] text-muted-foreground text-center">ポモドーロ達成・連続記録・単語発見でアンロック！</p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
