@@ -10,6 +10,7 @@ interface TimerDisplayProps {
   onPause: () => void;
   onReset: () => void;
   disabled?: boolean;
+  isBreak?: boolean;
 }
 
 export function TimerDisplay({
@@ -19,6 +20,7 @@ export function TimerDisplay({
   onPause,
   onReset,
   disabled = false,
+  isBreak = false,
 }: TimerDisplayProps) {
   return (
     <div className="text-center space-y-2" data-testid="timer-display">
@@ -26,7 +28,9 @@ export function TimerDisplay({
         key={formattedTime}
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="font-mono text-8xl md:text-[12rem] font-black tracking-tighter tabular-nums text-primary leading-none"
+        className={`font-mono text-8xl md:text-[12rem] font-black tracking-tighter tabular-nums leading-none ${
+          isBreak ? "text-cyan-400 dark:text-cyan-400" : "text-primary"
+        }`}
         data-testid="timer-value"
       >
         {formattedTime}
